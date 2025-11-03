@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { I18nProvider } from '../src/i18n/I18nProvider';
 
 function RootLayoutNav() {
     const { user, isLoading } = useAuth();
@@ -24,8 +25,10 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
     return (
-        <AuthProvider>
-            <RootLayoutNav />
-        </AuthProvider>
+        <I18nProvider>
+            <AuthProvider>
+                <RootLayoutNav />
+            </AuthProvider>
+        </I18nProvider>
     );
 }

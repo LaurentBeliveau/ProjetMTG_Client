@@ -1,13 +1,15 @@
+import React, { useEffect } from "react";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
+import { useTranslation } from "../../src/i18n/I18nProvider";
 import colors from "../../src/theme/colors";
 
 export default function LogoutScreen() {
   const router = useRouter();
   const { logout } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const performLogout = async () => {
@@ -23,10 +25,8 @@ export default function LogoutScreen() {
         color={colors.accent}
         style={styles.spinner}
       />
-      <Text style={styles.title}>Déconnexion...</Text>
-      <Text style={styles.body}>
-        Vous allez être redirigé vers la page de connexion.
-      </Text>
+      <Text style={styles.title}>{t('logout.title')}</Text>
+      <Text style={styles.body}>{t('logout.body')}</Text>
     </SafeAreaView>
   );
 }

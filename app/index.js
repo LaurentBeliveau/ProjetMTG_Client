@@ -1,48 +1,72 @@
-import React from 'react';
+import React, {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
+import {useRouter} from 'expo-router';
 import HeaderLogo from '../src/components/HeaderLogo';
 import ActionButton from '../src/components/ActionButton';
 import colors from '../src/theme/colors';
-import { useRouter } from 'expo-router';
+import Dialog from '../src/components/DialogPopUp';
+import {useTranslation} from '../src/i18n/I18nProvider';
 import { useAuth } from '../src/context/AuthContext';
 
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
+    const [foundOpen, setFoundOpen] = useState(false);
     const router = useRouter();
+    const {t, language, setLanguage} = useTranslation();
     const { user } = useAuth();
 
-    return (<LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
-        <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
-            <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
-                <Text style={styles.welcomeText}>Bienvenue,</Text>
-                <Text style={styles.usernameText}>{user?.username || 'Invité'}</Text>
-            </View>
-            <Pressable
-                onPress={() => router.push('/(auth)/logout')}
-                style={[styles.logout, {top: top + 12, right: 24}]}>
-                <Text style={styles.logoutText}>Logout</Text>
-            </Pressable>
-            <View style={styles.logoBlock}>
-                <HeaderLogo/>
-                <View style={styles.accentLine}/>
-            </View>
-            <View style={styles.buttons}>
-                <ActionButton label="Create Game" onPress={() => router.push('/create')}/>
-                <ActionButton label="Join Game" onPress={() => console.log('Join pressed')}/>
-                <ActionButton label="My Decks" onPress={() => console.log('Decks pressed')}/>
-                <ActionButton label="Stats" onPress={() => console.log('Stats pressed')}/>
-                <ActionButton label="Friends" onPress={() => console.log('Friends pressed')}/>
-            </View>
-            <Pressable
-                onPress={() => console.log('Toggle language')}
-                style={[styles.lang, {bottom: bottom + 36, right: 36}]}>
-                <Text style={styles.langText}>FR</Text>
-            </Pressable>
-        </SafeAreaView>
-    </LinearGradient>);
+    const dialogUserName = useMemo(() => user?.username || 'UserTest', [user]);
+
+    const toggleLanguage = () => {
+        setLanguage(language === 'en' ? 'fr' : 'en');
+    };
+
+    return (
+        <LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
+            <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
+                <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
+                    <Text style={styles.welcomeText}>Bienvenue,</Text>
+                    <Text style={styles.usernameText}>{user?.username || 'Invité'}</Text>
+                </View>
+                <Pressable
+                    onPress={() => router.push('/(auth)/logout')}
+                    style={[styles.logout, {top: top + 12, right: 24}]}
+                >
+                    <Text style={styles.logoutText}>{t('home.logout')}</Text>
+                </Pressable>
+                <View style={styles.logoBlock}>
+                    <HeaderLogo/>
+                    <View style={styles.accentLine}/>
+                </View>
+                <View style={styles.buttons}>
+                    <ActionButton label={t('home.createGame')} onPress={() => router.push('/create')}/>
+                    <ActionButton label={t('home.joinGame')} onPress={() => setFoundOpen(true)}/>
+                    <ActionButton label={t('home.myDecks')} onPress={() => console.log('Decks pressed')}/>
+                    <ActionButton label={t('home.stats')} onPress={() => console.log('Stats pressed')}/>
+                    <ActionButton label={t('home.friends')} onPress={() => console.log('Friends pressed')}/>
+                </View>
+                <Pressable
+                    onPress={toggleLanguage}
+                    style={[styles.lang, {bottom: bottom + 36, right: 36}]}
+                >
+                    <Text style={styles.langText}>{t('home.languageToggle')}</Text>
+                </Pressable>
+                <Dialog
+                    visible={foundOpen}
+                    onClose={() => setFoundOpen(false)}
+                    title={t('home.dialog.title', {name: dialogUserName})}
+                    actions={[
+                        {label: t('home.dialog.viewStats'), variant: 'ghost', onPress: () => console.log('stats')},
+                        {label: t('home.dialog.addFriend'), variant: 'primary', onPress: () => console.log('add friend')}
+                    ]}
+                />
+            </SafeAreaView>
+        </LinearGradient>
+    );
 }
+
 const styles = StyleSheet.create({
     gradient: {flex: 1},
     safe: {
