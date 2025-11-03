@@ -14,7 +14,7 @@ export default function Home() {
     return (<LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
         <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
             <Pressable
-                onPress={() => console.log('Logout pressed')}
+                onPress={() => router.push('/(auth)/login')}
                 style={[styles.logout, {top: top + 12, right: 24}]}>
                 <Text style={styles.logoutText}>Logout</Text>
             </Pressable>
