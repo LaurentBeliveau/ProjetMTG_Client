@@ -8,14 +8,16 @@ import ActionButton from '../src/components/ActionButton';
 import colors from '../src/theme/colors';
 import Dialog from '../src/components/DialogPopUp';
 import {useTranslation} from '../src/i18n/I18nProvider';
+import { useAuth } from '../src/context/AuthContext';
 
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
     const [foundOpen, setFoundOpen] = useState(false);
     const router = useRouter();
     const {t, language, setLanguage} = useTranslation();
+    const { user } = useAuth();
 
-    const dialogUserName = useMemo(() => 'UserTest', []);
+    const dialogUserName = useMemo(() => user?.username || 'UserTest', [user]);
 
     const toggleLanguage = () => {
         setLanguage(language === 'en' ? 'fr' : 'en');
@@ -24,8 +26,12 @@ export default function Home() {
     return (
         <LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
             <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
+                <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
+                    <Text style={styles.welcomeText}>Bienvenue,</Text>
+                    <Text style={styles.usernameText}>{user?.username || 'Invité'}</Text>
+                </View>
                 <Pressable
-                    onPress={() => console.log('Logout pressed')}
+                    onPress={() => router.push('/(auth)/logout')}
                     style={[styles.logout, {top: top + 12, right: 24}]}
                 >
                     <Text style={styles.logoutText}>{t('home.logout')}</Text>
@@ -69,6 +75,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 16,
         gap: 32
+    },
+    userInfo: {
+        position: 'absolute',
+        zIndex: 10,
+    },
+    welcomeText: {
+        color: colors.secondaryText,
+        fontSize: 12,
+        letterSpacing: 0.4,
+    },
+    usernameText: {
+        color: colors.text,
+        fontSize: 16,
+        fontWeight: '700',
+        letterSpacing: 0.4,
     },
     logout: {
         position: 'absolute',
