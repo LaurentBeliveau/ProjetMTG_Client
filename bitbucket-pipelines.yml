@@ -1,0 +1,36 @@
+image: node:20
+
+options:
+  max-time: 10  # prevents stuck builds
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Lint Check
+          caches:
+            - node
+          script:
+            - echo "Installing dependencies..."
+            - npm ci
+            - echo "Running lint..."
+            - npm run lint
+          condition:
+            changesets:
+              includePaths:
+                - '**/*.js'
+                - '**/*.jsx'
+                - '**/*.ts'
+                - '**/*.tsx'
+          after-script:
+            - echo "Lint job completed."
+
+      - step:
+          name: Build Check
+          caches:
+            - node
+          script:
+            - npm ci
+            - npx expo export --platform web
+          after-script:
+            - echo "Build check completed."

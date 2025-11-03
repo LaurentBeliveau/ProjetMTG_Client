@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Commander Ledger",
+    "slug": "commander-ledger",
+    "scheme": "commanderledger",
+    "orientation": "default",
+    "icon": "./assets/logo/commander-ledger.png",
+    "splash": {
+      "image": "./assets/logo/commander-ledger.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F0F0F"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo/commander-ledger.png",
+        "backgroundColor": "#0F0F0F"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "replace-with-your-id"
+      }
+    }
+  }
+}
