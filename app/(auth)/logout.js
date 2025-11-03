@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { useRouter } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../src/context/AuthContext";
@@ -7,7 +6,6 @@ import { useTranslation } from "../../src/i18n/I18nProvider";
 import colors from "../../src/theme/colors";
 
 export default function LogoutScreen() {
-  const router = useRouter();
   const { logout } = useAuth();
   const { t } = useTranslation();
 
@@ -16,7 +14,7 @@ export default function LogoutScreen() {
       await logout();
     };
     performLogout();
-  }, []);
+  }, [logout]);
 
   return (
     <SafeAreaView style={styles.container}>

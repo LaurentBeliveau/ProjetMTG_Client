@@ -1,8 +1,7 @@
-import React from 'react';
-import {StyleSheet, Text} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import {useTranslation} from '../../../src/i18n/I18nProvider';
 
 export default function CreateGameScreen() {
     const {t} = useTranslation();

@@ -1,25 +1,24 @@
-import React, { useState } from 'react';
+import { Link } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
   TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { Link, router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { Colors, Spacing, Typography } from '../../src/theme/design-tokens';
-import { Button } from '../../src/components/ui/button';
-import { TextInput, PasswordInput } from '../../src/components/ui/text-input';
-import { useAuth } from '../../src/context/AuthContext';
+  View,
+} from "react-native";
+import { Button } from "../../src/components/ui/button";
+import { PasswordInput, TextInput } from "../../src/components/ui/text-input";
+import { useAuth } from "../../src/context/AuthContext";
+import { Colors, Spacing, Typography } from "../../src/theme/design-tokens";
 
 export default function LoginScreen() {
   const { login, loginAnonymous } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -28,15 +27,16 @@ export default function LoginScreen() {
     const regexEmail = /\S+@\S+\.\S+/;
 
     if (!email) {
-      newErrors.email = 'L\'email est requis';
+      newErrors.email = "L'email est requis";
     } else if (!regexEmail.test(email)) {
-      newErrors.email = 'L\'email est invalide';
+      newErrors.email = "L'email est invalide";
     }
 
     if (!password) {
-      newErrors.password = 'Le mot de passe est requis';
+      newErrors.password = "Le mot de passe est requis";
     } else if (password.length < 6) {
-      newErrors.password = 'Le mot de passe doit contenir au moins 6 caractères';
+      newErrors.password =
+        "Le mot de passe doit contenir au moins 6 caractères";
     }
 
     setErrors(newErrors);
@@ -67,7 +67,7 @@ export default function LoginScreen() {
     <View style={styles.container}>
       <StatusBar style="light" />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardView}
       >
         <ScrollView
@@ -99,7 +99,8 @@ export default function LoginScreen() {
               value={password}
               onChangeText={(text) => {
                 setPassword(text);
-                if (errors.password) setErrors({ ...errors, password: undefined });
+                if (errors.password)
+                  setErrors({ ...errors, password: undefined });
               }}
               error={errors.password}
               autoCapitalize="none"
@@ -131,7 +132,9 @@ export default function LoginScreen() {
             />
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Vous n&apos;avez pas de compte? </Text>
+              <Text style={styles.footerText}>
+                Vous n&apos;avez pas de compte?{" "}
+              </Text>
               <Link href="/(auth)/register" asChild>
                 <TouchableOpacity>
                   <Text style={styles.footerLink}>S&apos;inscrire</Text>
@@ -155,13 +158,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.xxxl,
   },
   formContainer: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   formTitle: {
     fontSize: Typography.h2.fontSize,
@@ -174,8 +177,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginVertical: Spacing.xl,
   },
   dividerLine: {
@@ -189,9 +192,9 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.lg,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginTop: Spacing.xl,
   },
   footerText: {
@@ -201,6 +204,6 @@ const styles = StyleSheet.create({
   footerLink: {
     color: Colors.primary,
     fontSize: Typography.body.fontSize,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

@@ -18,7 +18,7 @@ function RootLayoutNav() {
         } else if (user && inAuthGroup) {
             router.replace('/');
         }
-    }, [user, segments, isLoading]);
+    }, [user, segments, isLoading, router]);
 
     return <Stack screenOptions={{ headerShown: false }} />;
 }

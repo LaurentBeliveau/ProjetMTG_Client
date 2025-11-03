@@ -19,14 +19,34 @@ import { useFriendAPI } from "./api/useFriendApi";
 const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 
 export function useApiClient() {
+    // Call all hooks unconditionally to respect React hooks rules
+    const authMock = useAuthMock();
+    const deckMock = useDeckMock();
+    const gameMock = useGameMock();
+    const playerMock = usePlayerMock();
+    const turnMock = useTurnMock();
+    const gameStatMock = useGameStatMock();
+    const colorMock = useColorMock();
+    const friendMock = useFriendMock();
+
+    const authAPI = useAuthAPI();
+    const deckAPI = useDeckAPI();
+    const gameAPI = useGameAPI();
+    const playerAPI = usePlayerAPI();
+    const turnAPI = useTurnAPI();
+    const gameStatAPI = useGameStatAPI();
+    const colorAPI = useColorAPI();
+    const friendAPI = useFriendAPI();
+
+    // Return the appropriate implementation based on env
     return {
-        auth: isMock ? useAuthMock() : useAuthAPI(),
-        deck: isMock ? useDeckMock() : useDeckAPI(),
-        game: isMock ? useGameMock() : useGameAPI(),
-        player: isMock ? usePlayerMock() : usePlayerAPI(),
-        turn: isMock ? useTurnMock() : useTurnAPI(),
-        gameStat: isMock ? useGameStatMock() : useGameStatAPI(),
-        color: isMock ? useColorMock() : useColorAPI(),
-        friend: isMock ? useFriendMock() : useFriendAPI(),
+        auth: isMock ? authMock : authAPI,
+        deck: isMock ? deckMock : deckAPI,
+        game: isMock ? gameMock : gameAPI,
+        player: isMock ? playerMock : playerAPI,
+        turn: isMock ? turnMock : turnAPI,
+        gameStat: isMock ? gameStatMock : gameStatAPI,
+        color: isMock ? colorMock : colorAPI,
+        friend: isMock ? friendMock : friendAPI,
     };
 }
