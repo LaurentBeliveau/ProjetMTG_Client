@@ -2,12 +2,17 @@ import React from 'react';
 import {StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import colors from '../../src/theme/colors';
+import {useTranslation} from '../../src/i18n/I18nProvider';
 
 export default function StatsScreen() {
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Stats</Text>
-        <Text style={styles.body}>Track performance metrics here.</Text>
-    </SafeAreaView>);
+    const {t} = useTranslation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('stats.title')}</Text>
+            <Text style={styles.body}>{t('stats.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({

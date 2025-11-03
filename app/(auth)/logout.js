@@ -3,17 +3,23 @@ import {StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import colors from '../../src/theme/colors';
+import {useTranslation} from '../../src/i18n/I18nProvider';
 
 export default function LogoutScreen() {
     const router = useRouter();
+    const {t} = useTranslation();
+
     useEffect(() => {
         const timeout = setTimeout(() => router.replace('/'), 1500);
         return () => clearTimeout(timeout);
     }, [router]);
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Logging out...</Text>
-        <Text style={styles.body}>You will be redirected shortly.</Text>
-    </SafeAreaView>);
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('logout.title')}</Text>
+            <Text style={styles.body}>{t('logout.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
