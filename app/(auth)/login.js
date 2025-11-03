@@ -7,14 +7,17 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Colors, Spacing, Typography } from '../../src/theme/design-tokens';
 import { Button } from '../../src/components/ui/button';
 import { TextInput, PasswordInput } from '../../src/components/ui/text-input';
+import { useAuth } from '../../src/context/AuthContext';
 
 export default function LoginScreen() {
+  const { login, loginAnonymous } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,12 +47,20 @@ export default function LoginScreen() {
     if (!validateForm()) return;
 
     setLoading(true);
-    // TODO: implémenter la logique de connexion avec l'api
-    setTimeout(() => {
-      console.log('Login with:', { email, password });
-      setLoading(false);
-      router.push('/');
-    }, 1500);
+    const result = await login(email, password);
+    setLoading(false);
+
+    if (!result.success) {
+      setErrors({ ...errors, password: result.error });
+    }
+    // Navigation will be handled by the auth context
+  };
+
+  const handleAnonymousLogin = async () => {
+    setLoading(true);
+    await loginAnonymous();
+    setLoading(false);
+    // Navigation will be handled by the auth context
   };
 
   return (
@@ -113,7 +124,8 @@ export default function LoginScreen() {
             <Button
               title="Continuer en tant qu'anonyme"
               variant="secondary"
-              onPress={() => router.push('/')}
+              onPress={handleAnonymousLogin}
+              loading={loading}
               fullWidth
               size="large"
             />

@@ -6,15 +6,21 @@ import HeaderLogo from '../src/components/HeaderLogo';
 import ActionButton from '../src/components/ActionButton';
 import colors from '../src/theme/colors';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../src/context/AuthContext';
 
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
     const router = useRouter();
+    const { user } = useAuth();
 
     return (<LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
         <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
+            <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
+                <Text style={styles.welcomeText}>Bienvenue,</Text>
+                <Text style={styles.usernameText}>{user?.username || 'Invité'}</Text>
+            </View>
             <Pressable
-                onPress={() => router.push('/(auth)/login')}
+                onPress={() => router.push('/(auth)/logout')}
                 style={[styles.logout, {top: top + 12, right: 24}]}>
                 <Text style={styles.logoutText}>Logout</Text>
             </Pressable>
@@ -45,6 +51,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 16,
         gap: 32
+    },
+    userInfo: {
+        position: 'absolute',
+        zIndex: 10,
+    },
+    welcomeText: {
+        color: colors.secondaryText,
+        fontSize: 12,
+        letterSpacing: 0.4,
+    },
+    usernameText: {
+        color: colors.text,
+        fontSize: 16,
+        fontWeight: '700',
+        letterSpacing: 0.4,
     },
     logout: {
         position: 'absolute',
