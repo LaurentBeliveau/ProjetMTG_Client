@@ -26,7 +26,7 @@ export default function Home() {
                 <ActionButton label="Create Game" onPress={() => router.push('/create')}/>
                 <ActionButton label="Join Game" onPress={() => console.log('Join pressed')}/>
                 <ActionButton label="My Decks" onPress={() => console.log('Decks pressed')}/>
-                <ActionButton label="Stats" onPress={() => console.log('Stats pressed')}/>
+                <ActionButton label="Stats" onPress={() => router.push('/stats')}/>
                 <ActionButton label="Friends" onPress={() => console.log('Friends pressed')}/>
             </View>
             <Pressable
