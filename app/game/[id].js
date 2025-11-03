@@ -6,7 +6,8 @@ import colors from '../../src/theme/colors';
 
 export default function GameScreen() {
     const {id} = useLocalSearchParams();
-    return (<SafeAreaView style={styles.container}>
+    return (
+        <SafeAreaView style={styles.container}>
         <Text style={styles.title}>Game {id}</Text>
         <Text style={styles.body}>Show game details for the selected match.</Text>
     </SafeAreaView>);
