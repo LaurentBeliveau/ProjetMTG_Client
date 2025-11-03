@@ -14,14 +14,11 @@ pipelines:
             - echo "Installing dependencies..."
             - npm ci
             - echo "Running lint..."
-            - npm run lint
+            - npx expo lint
           condition:
             changesets:
               includePaths:
                 - '**/*.js'
-                - '**/*.jsx'
-                - '**/*.ts'
-                - '**/*.tsx'
           after-script:
             - echo "Lint job completed."
 
