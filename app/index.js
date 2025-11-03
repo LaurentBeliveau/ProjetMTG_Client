@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -6,9 +6,11 @@ import HeaderLogo from '../src/components/HeaderLogo';
 import ActionButton from '../src/components/ActionButton';
 import colors from '../src/theme/colors';
 import { useRouter } from 'expo-router';
+import Dialog from "../src/components/DialogPopUp";
 
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
+    const [foundOpen, setFoundOpen] = useState(false);
     const router = useRouter();
 
     return (<LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
@@ -24,7 +26,7 @@ export default function Home() {
             </View>
             <View style={styles.buttons}>
                 <ActionButton label="Create Game" onPress={() => router.push('/create')}/>
-                <ActionButton label="Join Game" onPress={() => console.log('Join pressed')}/>
+                <ActionButton label="Join Game" onPress={() => setFoundOpen(true)}/>
                 <ActionButton label="My Decks" onPress={() => console.log('Decks pressed')}/>
                 <ActionButton label="Stats" onPress={() => console.log('Stats pressed')}/>
                 <ActionButton label="Friends" onPress={() => console.log('Friends pressed')}/>
@@ -34,6 +36,15 @@ export default function Home() {
                 style={[styles.lang, {bottom: bottom + 36, right: 36}]}>
                 <Text style={styles.langText}>FR</Text>
             </Pressable>
+            <Dialog
+                visible={foundOpen}
+                onClose={() => setFoundOpen(false)}
+                title="You found UserTest !"
+                actions={[
+                    { label: "View stats", variant: "primary", onPress: () => console.log("stats") },
+                    { label: "Add friend", variant: "primary", onPress: () => console.log("add friend") },
+                ]}
+            />
         </SafeAreaView>
     </LinearGradient>);
 }
