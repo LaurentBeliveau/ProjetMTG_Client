@@ -42,7 +42,7 @@ export default function Home() {
                 </View>
                 <View style={styles.buttons}>
                     <ActionButton label={t('home.createGame')} onPress={() => router.push('/create')}/>
-                    <ActionButton label={t('home.joinGame')} onPress={() => setFoundOpen(true)}/>
+                    <ActionButton label={t('home.joinGame')} onPress={() => router.push('/join')}/>
                     <ActionButton label={t('home.myDecks')} onPress={() => console.log('Decks pressed')}/>
                     <ActionButton label={t('home.stats')} onPress={() => console.log('Stats pressed')}/>
                     <ActionButton label={t('home.friends')} onPress={() => console.log('Friends pressed')}/>
