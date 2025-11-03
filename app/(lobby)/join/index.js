@@ -2,12 +2,17 @@ import React from 'react';
 import {StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import colors from '../../../src/theme/colors';
+import {useTranslation} from '../../../src/i18n/I18nProvider';
 
 export default function JoinGameScreen() {
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Join Game</Text>
-        <Text style={styles.body}>Connect this screen to your join flow.</Text>
-    </SafeAreaView>);
+    const {t} = useTranslation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('join.title')}</Text>
+            <Text style={styles.body}>{t('join.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
