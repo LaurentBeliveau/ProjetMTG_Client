@@ -1,95 +1,100 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useApiClient } from "../hook/useApiClient";
 
 const AuthContext = createContext(null);
-
-// Test user credentials
-const TEST_USER = {
-  email: 'test@example.com',
-  password: 'test123',
-  user: {
-    id: '1',
-    email: 'test@example.com',
-    username: 'TestPlayer',
-  }
-};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { auth } = useApiClient();
 
-  // Check for existing session on mount
   useEffect(() => {
     checkAuthStatus();
   }, []);
 
   const checkAuthStatus = async () => {
     try {
-      const userData = await AsyncStorage.getItem('@user');
+      const userData = await AsyncStorage.getItem("@user");
       if (userData) {
         setUser(JSON.parse(userData));
       }
     } catch (error) {
-      console.error('Error checking auth status:', error);
+      console.error("Error checking auth status:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
   const login = async (email, password) => {
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    const { data, error } = await auth.login(email, password);
 
-    // Check credentials against test user
-    if (email === TEST_USER.email && password === TEST_USER.password) {
-      await AsyncStorage.setItem('@user', JSON.stringify(TEST_USER.user));
-      setUser(TEST_USER.user);
-      return { success: true };
-    } else {
+    if (error) {
       return {
         success: false,
-        error: 'Email ou mot de passe incorrect'
+        error: error,
       };
     }
+
+    // Store user data in AsyncStorage
+    const userData = {
+      id: data.uuid,
+      email: data.email,
+      username: data.username,
+    };
+
+    await AsyncStorage.setItem("@user", JSON.stringify(userData));
+    setUser(userData);
+    return { success: true };
   };
 
   const loginAnonymous = async () => {
     // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     const anonymousUser = {
-      id: 'anonymous',
-      username: 'Invité',
+      id: "anonymous",
+      username: "Invité",
       isAnonymous: true,
     };
 
-    await AsyncStorage.setItem('@user', JSON.stringify(anonymousUser));
+    await AsyncStorage.setItem("@user", JSON.stringify(anonymousUser));
     setUser(anonymousUser);
     return { success: true };
   };
 
   const logout = async () => {
     try {
-      await AsyncStorage.removeItem('@user');
+      // Call API logout (même si c'est juste pour la forme)
+      await auth.logout();
+
+      // Remove user from AsyncStorage
+      await AsyncStorage.removeItem("@user");
       setUser(null);
     } catch (error) {
-      console.error('Error logging out:', error);
+      console.error("Error logging out:", error);
     }
   };
 
-  const register = async (email, password, username) => {
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  const register = async (username, email, password) => {
+    const { data, error } = await auth.register(username, email, password);
 
-    // For now, just create a new user and log them in
-    const newUser = {
-      id: Date.now().toString(),
-      email,
-      username,
+    if (error) {
+      return {
+        success: false,
+        error: error,
+      };
+    }
+
+    // Store user data in AsyncStorage
+    const userData = {
+      id: data.uuid,
+      email: data.email,
+      username: data.username,
     };
 
-    await AsyncStorage.setItem('@user', JSON.stringify(newUser));
-    setUser(newUser);
+    await AsyncStorage.setItem("@user", JSON.stringify(userData));
+    setUser(userData);
     return { success: true };
   };
 
@@ -102,7 +107,7 @@ export function AuthProvider({ children }) {
         loginAnonymous,
         logout,
         register,
-        isAuthenticated: !!user
+        isAuthenticated: !!user,
       }}
     >
       {children}
@@ -113,7 +118,7 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
