@@ -2,7 +2,7 @@ image: node:20
 
 options:
   max-time: 10  # prevents stuck builds
-
+branches: [main, develop]
 pipelines:
   pull-requests:
     '**':
@@ -15,10 +15,6 @@ pipelines:
             - npm ci
             - echo "Running lint..."
             - npx expo lint
-          condition:
-            changesets:
-              includePaths:
-                - '**/*.js'
           after-script:
             - echo "Lint job completed."
 
