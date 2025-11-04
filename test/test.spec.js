@@ -20,7 +20,7 @@ test('App loads without runtime errors', async ({ page }) => {
         }
     });
 
-    await page.goto('http://localhost:3000');
+    await page.goto('http://localhost:3000', { waitUntil: 'networkidle' });
     const title = await page.title();
     expect(title).toContain('Commander Ledger');
 

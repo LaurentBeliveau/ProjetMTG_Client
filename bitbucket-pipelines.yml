@@ -19,7 +19,7 @@ pipelines:
             - echo "Lint job completed."
 
       - step:
-          name: Build Check
+          name: Build and Console Error Check
           caches:
             - node
           script:
