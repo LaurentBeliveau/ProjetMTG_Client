@@ -2,12 +2,17 @@ import React from 'react';
 import {StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import colors from '../../src/theme/colors';
+import {useTranslation} from '../../src/i18n/I18nProvider';
 
 export default function FriendsScreen() {
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Friends</Text>
-        <Text style={styles.body}>Show your friends list here.</Text>
-    </SafeAreaView>);
+    const {t} = useTranslation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('friends.title')}</Text>
+            <Text style={styles.body}>{t('friends.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({

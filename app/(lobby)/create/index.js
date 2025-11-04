@@ -1,13 +1,17 @@
-import React from 'react';
-import {StyleSheet, Text} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
 
 export default function CreateGameScreen() {
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Create Game</Text>
-        <Text style={styles.body}>Hook up your create game form here.</Text>
-    </SafeAreaView>);
+    const {t} = useTranslation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('create.title')}</Text>
+            <Text style={styles.body}>{t('create.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({

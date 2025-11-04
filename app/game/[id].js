@@ -3,13 +3,18 @@ import {StyleSheet, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useLocalSearchParams} from 'expo-router';
 import colors from '../../src/theme/colors';
+import {useTranslation} from '../../src/i18n/I18nProvider';
 
 export default function GameScreen() {
     const {id} = useLocalSearchParams();
-    return (<SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Game {id}</Text>
-        <Text style={styles.body}>Show game details for the selected match.</Text>
-    </SafeAreaView>);
+    const {t} = useTranslation();
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>{t('game.title', {id})}</Text>
+            <Text style={styles.body}>{t('game.body')}</Text>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
