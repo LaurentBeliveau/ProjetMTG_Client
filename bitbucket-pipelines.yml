@@ -26,6 +26,7 @@ pipelines:
             - npm install
             - npx expo export --platform web
             - npx serve web -l 3000 &
+            - npx playwright install
             - npx playwright install-deps
             - npx playwright test
           after-script:
