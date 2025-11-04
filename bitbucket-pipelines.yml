@@ -12,7 +12,7 @@ pipelines:
             - node
           script:
             - echo "Installing dependencies..."
-            - npm ci
+            - npm install
             - echo "Running lint..."
             - npx expo lint
           after-script:
@@ -23,7 +23,7 @@ pipelines:
           caches:
             - node
           script:
-            - npm ci
+            - npm install
             - npx expo export --platform web
             - npx serve web -l 3000 &
             - npx playwright install
