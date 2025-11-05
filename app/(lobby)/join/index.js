@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, Pressable, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { useTranslation } from '../../../src/i18n/I18nProvider';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Spacing, Typography, BorderRadius } from '../../../src/theme/design-tokens';
 import { TextInput } from '../../../src/components/ui/text-input';
 import { Button } from '../../../src/components/ui/button';
 
 export default function JoinGameScreen() {
-    const { t } = useTranslation();
     const router = useRouter();
+    const insets = useSafeAreaInsets();
 
     const [gameCode, setGameCode] = useState('');
     const [selectedColor, setSelectedColor] = useState(null);
@@ -64,16 +64,22 @@ export default function JoinGameScreen() {
                         <Text style={styles.formTitle}>Rejoindre une partie</Text>
                         <Text style={styles.subtitle}>Bring out your commander!</Text>
 
-                        {/* Game Code Input */}
-                        <TextInput
-                            label="Code de la partie"
-                            placeholder="Entrez le code"
-                            value={gameCode}
-                            onChangeText={setGameCode}
-                            keyboardType="numeric"
-                            maxLength={6}
-                            style={styles.codeInput}
-                        />
+                        <View style={styles.formContent}>
+                            {/* Game Code Input */}
+                            <View style={styles.inputSection}>
+                                <TextInput
+                                    label="Code de la partie"
+                                    placeholder="Entrez le code"
+                                    value={gameCode}
+                                    onChangeText={setGameCode}
+                                    keyboardType="numeric"
+                                    maxLength={6}
+                                    style={styles.codeInput}
+                                />
+                            </View>
+
+                        {/* Separator */}
+                        <View style={styles.separator} />
 
                         {/* Color Selector */}
                         <View style={styles.section}>
@@ -139,19 +145,22 @@ export default function JoinGameScreen() {
                                 </View>
                             )}
                         </View>
+                        </View>
 
-                        {/* Join Button */}
-                        <Button
-                            title="Rejoindre la partie"
-                            onPress={handleJoinGame}
-                            loading={loading}
-                            disabled={!gameCode || !selectedColor || !selectedDeck}
-                            fullWidth
-                            size="large"
-                            style={styles.joinButton}
-                        />
                     </View>
             </ScrollView>
+
+            {/* Fixed Join Button at bottom */}
+            <View style={[styles.fixedButtonContainer, { paddingBottom: insets.bottom + Spacing.xl }]}>
+                <Button
+                    title="Rejoindre la partie"
+                    onPress={handleJoinGame}
+                    loading={loading}
+                    disabled={!gameCode || !selectedColor || !selectedDeck}
+                    fullWidth
+                    size="large"
+                />
+            </View>
         </View>
     );
 }
@@ -164,7 +173,7 @@ const styles = StyleSheet.create({
     backButton: {
         position: 'absolute',
         top: Spacing.xxxl,
-        right: Spacing.xl,
+        right: Spacing.md,
         zIndex: 10,
         paddingVertical: Spacing.sm,
         paddingHorizontal: Spacing.md,
@@ -177,12 +186,11 @@ const styles = StyleSheet.create({
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xxxl * 2,
-        paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xxxl * 3,
+        paddingBottom: 100, // Space for fixed button
     },
     formContainer: {
-        minHeight: '100%',
-        justifyContent: 'center',
+        // Removed centering to place content higher on screen
     },
     formTitle: {
         fontSize: Typography.h2.fontSize,
@@ -203,7 +211,7 @@ const styles = StyleSheet.create({
         letterSpacing: 4,
     },
     section: {
-        marginBottom: Spacing.xl,
+        // Section styling, spacing handled by parent gap
     },
     sectionLabel: {
         color: Colors.text.secondary,
@@ -291,7 +299,28 @@ const styles = StyleSheet.create({
         color: Colors.text.primary,
         fontWeight: '600',
     },
-    joinButton: {
-        marginTop: Spacing.xxl,
+    formContent: {
+        marginTop: Spacing.xl,
+        gap: Spacing.xxl,
+    },
+    inputSection: {
+        // Container for code input
+    },
+    separator: {
+        height: 1,
+        backgroundColor: Colors.border.default,
+        marginTop: Spacing.xs,
+        marginBottom: Spacing.md,
+    },
+    fixedButtonContainer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: Colors.background.primary,
+        paddingHorizontal: Spacing.xl,
+        paddingTop: Spacing.md,
+        borderTopWidth: 1,
+        borderTopColor: Colors.border.default,
     },
 });
