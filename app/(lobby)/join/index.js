@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, Pressable, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from '../../../src/i18n/I18nProvider';
 import { Colors, Spacing, Typography, BorderRadius } from '../../../src/theme/design-tokens';
 import { TextInput } from '../../../src/components/ui/text-input';
 import { Button } from '../../../src/components/ui/button';
@@ -10,6 +11,7 @@ import { Button } from '../../../src/components/ui/button';
 export default function JoinGameScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    const { t } = useTranslation();
 
     const [gameCode, setGameCode] = useState('');
     const [selectedColor, setSelectedColor] = useState(null);
@@ -51,7 +53,7 @@ export default function JoinGameScreen() {
 
             {/* Back button */}
             <Pressable style={styles.backButton} onPress={() => router.back()}>
-                <Text style={styles.backButtonText}>← Retour</Text>
+                <Text style={styles.backButtonText}>{t('join.back')}</Text>
             </Pressable>
 
             <ScrollView
@@ -61,15 +63,15 @@ export default function JoinGameScreen() {
             >
                     <View style={styles.formContainer}>
                         {/* Title */}
-                        <Text style={styles.formTitle}>Rejoindre une partie</Text>
-                        <Text style={styles.subtitle}>Bring out your commander!</Text>
+                        <Text style={styles.formTitle}>{t('join.pageTitle')}</Text>
+                        <Text style={styles.subtitle}>{t('join.subtitle')}</Text>
 
                         <View style={styles.formContent}>
                             {/* Game Code Input */}
                             <View style={styles.inputSection}>
                                 <TextInput
-                                    label="Code de la partie"
-                                    placeholder="Entrez le code"
+                                    label={t('join.codeLabel')}
+                                    placeholder={t('join.codePlaceholder')}
                                     value={gameCode}
                                     onChangeText={setGameCode}
                                     keyboardType="numeric"
@@ -83,7 +85,7 @@ export default function JoinGameScreen() {
 
                         {/* Color Selector */}
                         <View style={styles.section}>
-                            <Text style={styles.sectionLabel}>Choisir une couleur</Text>
+                            <Text style={styles.sectionLabel}>{t('join.colorLabel')}</Text>
                             <View style={styles.colorGrid}>
                                 {mtgColors.map((color) => (
                                     <Pressable
@@ -107,13 +109,13 @@ export default function JoinGameScreen() {
 
                         {/* Deck Selector */}
                         <View style={styles.section}>
-                            <Text style={styles.sectionLabel}>Choisir un deck</Text>
+                            <Text style={styles.sectionLabel}>{t('join.deckLabel')}</Text>
                             <Pressable
                                 style={styles.deckButton}
                                 onPress={() => setDeckMenuOpen(!deckMenuOpen)}
                             >
                                 <Text style={styles.deckButtonText}>
-                                    {selectedDeck ? `Deck ${selectedDeck}` : 'Sélectionner un deck'}
+                                    {selectedDeck ? `Deck ${selectedDeck}` : t('join.deckPlaceholder')}
                                 </Text>
                                 <Text style={styles.deckButtonIcon}>
                                     {deckMenuOpen ? '▲' : '▼'}
@@ -153,7 +155,7 @@ export default function JoinGameScreen() {
             {/* Fixed Join Button at bottom */}
             <View style={[styles.fixedButtonContainer, { paddingBottom: insets.bottom + Spacing.xl }]}>
                 <Button
-                    title="Rejoindre la partie"
+                    title={t('join.button')}
                     onPress={handleJoinGame}
                     loading={loading}
                     disabled={!gameCode || !selectedColor || !selectedDeck}
