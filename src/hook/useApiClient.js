@@ -1,0 +1,52 @@
+import { useAuthMock } from './mock/useAuthMock';
+import { useDeckMock } from './mock/useDeckMock';
+import { useGameMock } from './mock/useGameMock';
+import { usePlayerMock } from './mock/usePlayerMock';
+import { useTurnMock } from './mock/useTurnMock';
+import { useGameStatMock } from './mock/useGameStatMock';
+import { useColorMock } from './mock/useColorMock';
+import { useFriendMock } from './mock/useFriendMock';
+
+import { useAuthAPI} from "./api/useAuthApi";
+import { useDeckAPI} from "./api/useDeckApi";
+import { useGameAPI} from "./api/useGameApi";
+import { usePlayerAPI } from "./api/usePlayerApi";
+import { useTurnAPI } from "./api/useTurnApi";
+import { useGameStatAPI } from "./api/useGameStatApi";
+import { useColorAPI } from "./api/useColorApi";
+import { useFriendAPI } from "./api/useFriendApi";
+
+const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
+
+export function useApiClient() {
+    // Call all hooks unconditionally to respect React hooks rules
+    const authMock = useAuthMock();
+    const deckMock = useDeckMock();
+    const gameMock = useGameMock();
+    const playerMock = usePlayerMock();
+    const turnMock = useTurnMock();
+    const gameStatMock = useGameStatMock();
+    const colorMock = useColorMock();
+    const friendMock = useFriendMock();
+
+    const authAPI = useAuthAPI();
+    const deckAPI = useDeckAPI();
+    const gameAPI = useGameAPI();
+    const playerAPI = usePlayerAPI();
+    const turnAPI = useTurnAPI();
+    const gameStatAPI = useGameStatAPI();
+    const colorAPI = useColorAPI();
+    const friendAPI = useFriendAPI();
+
+    // Return the appropriate implementation based on env
+    return {
+        auth: isMock ? authMock : authAPI,
+        deck: isMock ? deckMock : deckAPI,
+        game: isMock ? gameMock : gameAPI,
+        player: isMock ? playerMock : playerAPI,
+        turn: isMock ? turnMock : turnAPI,
+        gameStat: isMock ? gameStatMock : gameStatAPI,
+        color: isMock ? colorMock : colorAPI,
+        friend: isMock ? friendMock : friendAPI,
+    };
+}
