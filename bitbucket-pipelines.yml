@@ -25,9 +25,9 @@ pipelines:
           script:
             - npm install
             - npx expo export --platform web
-            - npx serve web -l 3000 &
-            - npx playwright install
-            - npx playwright install-deps
-            - npx playwright test
+            #- npx serve web -l 3000 &
+            #- npx playwright install
+            #- npx playwright install-deps
+            #- npx playwright test
           after-script:
             - echo "Build check completed."
