@@ -16,6 +16,15 @@ export const translations = {
 
         'join.title': 'Join Game',
         'join.body': 'Connect this screen to your join flow.',
+        'join.pageTitle': 'Join a Game',
+        'join.subtitle': 'Bring out your commander!',
+        'join.codeLabel': 'Game Code',
+        'join.codePlaceholder': 'Enter code',
+        'join.colorLabel': 'Choose a color',
+        'join.deckLabel': 'Choose a deck',
+        'join.deckPlaceholder': 'Select a deck',
+        'join.button': 'Join Game',
+        'join.back': '← Back',
 
         'decks.title': 'My Decks',
         'decks.body': 'List and manage decks here.',
@@ -49,6 +58,15 @@ export const translations = {
 
         'join.title': 'Rejoindre une partie',
         'join.body': 'Connectez cet écran à votre parcours de participation.',
+        'join.pageTitle': 'Rejoindre une partie',
+        'join.subtitle': 'Sortez votre commandant !',
+        'join.codeLabel': 'Code de la partie',
+        'join.codePlaceholder': 'Entrez le code',
+        'join.colorLabel': 'Choisir une couleur',
+        'join.deckLabel': 'Choisir un deck',
+        'join.deckPlaceholder': 'Sélectionner un deck',
+        'join.button': 'Rejoindre la partie',
+        'join.back': '← Retour',
 
         'decks.title': 'Mes decks',
         'decks.body': 'Listez et gérez vos decks ici.',
