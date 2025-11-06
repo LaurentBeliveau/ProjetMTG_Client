@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useLocalSearchParams} from 'expo-router';
-import colors from '../../src/theme/colors';
-import {useTranslation} from '../../src/i18n/I18nProvider';
+//import {useLocalSearchParams} from 'expo-router';
+//import colors from '../../src/theme/colors';
+//import {useTranslation} from '../../src/i18n/I18nProvider';
 import {StyleSheet, Alert, View, Text, TouchableOpacity} from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';

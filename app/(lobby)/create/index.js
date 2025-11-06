@@ -2,12 +2,12 @@ import {FlatList, StyleSheet, Text, TouchableOpacity, View, Image} from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import PageHeader from "../../../src/components/ui/PageHeader";
 import React, {useEffect, useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
 import {Ionicons} from "@expo/vector-icons";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
 import {useRouter} from "expo-router";
+import {AppHeader} from "../../../src/components/AppHeader";
 
 export default function CreateGameScreen() {
     const {t} = useTranslation();
@@ -112,7 +112,7 @@ export default function CreateGameScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <PageHeader></PageHeader>
+            <AppHeader onBack={() => router.back()}></AppHeader>
 
             <Text style={styles.pin}>PIN : {pin}</Text>
 
