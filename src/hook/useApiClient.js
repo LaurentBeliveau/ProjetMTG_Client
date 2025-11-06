@@ -18,6 +18,7 @@ import { useColorAPI } from "./api/useColorApi";
 import { useFriendAPI } from "./api/useFriendApi";
 
 const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
+console.log('USE_MOCK', process.env.EXPO_PUBLIC_USE_MOCK)
 
 export function useApiClient() {
     // Call all hooks unconditionally to respect React hooks rules

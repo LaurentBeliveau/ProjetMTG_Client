@@ -3,7 +3,7 @@
     "name": "Commander Ledger",
     "slug": "commander-ledger",
     "scheme": "commanderledger",
-    "orientation": "default",
+    "orientation": "portrait",
     "icon": "./assets/logo/commander-ledger.png",
     "splash": {
       "image": "./assets/logo/commander-ledger.png",
