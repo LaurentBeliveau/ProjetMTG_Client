@@ -8,8 +8,8 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
 
 export default function GameScreen() {
-    const {id} = useLocalSearchParams();
-    const {t} = useTranslation();
+    //const {id} = useLocalSearchParams();
+    //const {t} = useTranslation();
 //TODO: gerer les couleurs personnalisées des joueurs
     const [players, setPlayers] = useState([
         { id: 1, name: 'Joueur 1', life: 20, isTurn: true },

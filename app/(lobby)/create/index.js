@@ -14,7 +14,7 @@ export default function CreateGameScreen() {
     const router = useRouter();
     const { player, game, deck } = useApiClient();
     const [players, setPlayers] = useState([]);
-    const [decks, setDecks] = useState([]);
+    const [setDecks] = useState([]);
     const [gameId, setGameId] = useState(null);
     const [pin] = useState('316 002'); // fake pin
 
