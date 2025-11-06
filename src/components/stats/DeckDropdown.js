@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import colors from "../theme/colors";
+import colors from "../../theme/colors";
 
-export default function DeckDropdown({ decks, selectedDeck, onSelect }) {
+export default function DeckDropdown({ decks, onSelect }) {
     const [open, setOpen] = useState(false);
 
     return (

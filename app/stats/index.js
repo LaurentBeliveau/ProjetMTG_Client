@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, StyleSheet, View, Text, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { SafeAreaView, StyleSheet, Text } from 'react-native';
 import colors from '../../src/theme/colors';
-import ActionButton from '../../src/components/ActionButton';
-import DeckDropdown from '../../src/components/DeckDropdown';
-import DeckStatsBox from '../../src/components/DeckStatsBox';
-import UserStatsBox from "../../src/components/UserStatsBox";
+import DeckDropdown from '../../src/components/stats/DeckDropdown';
+import DeckStatsBox from '../../src/components/stats/DeckStatsBox';
+import UserStatsBox from "../../src/components/stats/UserStatsBox";
+import PageHeader from "../../src/components/ui/PageHeader";
 import { useApiClient } from "../../src/hook/useApiClient";
 
 export default function StatsScreen() {
-    const router = useRouter();
     const { deck, userMock} = useApiClient();
 
     const [user, setUser] = useState(null);
@@ -17,13 +15,11 @@ export default function StatsScreen() {
     const [selectedDeck, setSelectedDeck] = useState(null);
 
     // va falloir changer la récupération du uuid
-    console.log(userMock.getUserDetail('1'))
 
     useEffect(() => {
         // Mock: load user 1
         const userData = userMock.getUserDetail('1');
         setUser(userData);
-        console.log(user);
 
         const fetchDecks = async () => {
             const { data } = await deck.getDecks();
@@ -34,16 +30,11 @@ export default function StatsScreen() {
         fetchDecks();
     }, []);
 
-    //if (!user || !selectedDeck) return null;
+    if (!user || !selectedDeck) return null;
 
     return (
         <SafeAreaView style={styles.container}>
-            {/* Top Header */}
-            <View style={styles.header}>
-                <TouchableOpacity >
-                    <ActionButton label={"Back"} onPress={() => router.push('/')}/>
-                </TouchableOpacity>
-            </View>
+            <PageHeader></PageHeader>
 
             {/* Title */}
             <Text style={styles.title}>Stats</Text>
@@ -97,4 +88,9 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.3,
         shadowRadius: 4,
     },
+    backButton: {
+        alignSelf: 'flex-end',
+        margin: 10,
+        padding: 10
+    }
 });

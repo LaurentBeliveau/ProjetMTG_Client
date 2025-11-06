@@ -1,27 +1,29 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import colors from "../theme/colors";
+import colors from "../../theme/colors";
+import {useTranslation} from "../../i18n/I18nProvider";
 
 export default function DeckStatsBox({ deck }) {
+    const {t} = useTranslation();
     const { info, stats } = deck;
 
     return (
         <View style={styles.box}>
             <View style={styles.row}>
-                <Text style={styles.text}><b>Name</b> : {info.name}</Text>
-                <Text style={styles.text}><b>Game played</b> : {stats.game_played.toString()}</Text>
+                <Text style={styles.text}><b>{t('stats.name')}</b> : {info.name}</Text>
+                <Text style={styles.text}><b>{t('stats.gamePlayed')}</b> : {stats.game_played.toString()}</Text>
             </View>
             <View style={styles.row}>
-                <Text style={styles.text}><b>Price</b> : {info.price}$</Text>
-                <Text style={styles.text}><b>Win Rate</b> : {Math.round(stats.win_rate * 100)}%</Text>
+                <Text style={styles.text}><b>{t('stats.price')}</b> : {info.price}$</Text>
+                <Text style={styles.text}><b>{t('stats.wR')}</b> : {Math.round(stats.win_rate * 100)}%</Text>
             </View>
             <View style={styles.row}>
-                <Text style={styles.text}><b>Salt</b> : {info.salt}</Text>
-                <Text style={styles.text}><b>Win</b> : {stats.win.toString()}</Text>
+                <Text style={styles.text}><b>{t('stats.salt')}</b> : {info.salt}</Text>
+                <Text style={styles.text}><b>{t('stats.win')}</b> : {stats.win.toString()}</Text>
             </View>
             <View style={styles.row}>
                 <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-                    <Text style={styles.text}><b>Colors</b> :</Text>
+                    <Text style={styles.text}><b>{t('stats.colors')}</b> :</Text>
                     <View style={styles.colors}>
                         {info.colors.map((c) => (
                             <View
@@ -32,9 +34,10 @@ export default function DeckStatsBox({ deck }) {
                     </View>
                 </View>
 
-                <Text style={styles.text}><b>Lost</b> : {stats.lose.toString()}</Text>
+                <Text style={styles.text}><b>{t('stats.lost')}</b> : {stats.lose.toString()}</Text>
             </View>
         </View>
+
     );
 }
 
