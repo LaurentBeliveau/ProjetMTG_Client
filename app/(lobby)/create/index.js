@@ -12,17 +12,31 @@ import {useRouter} from "expo-router";
 export default function CreateGameScreen() {
     const {t} = useTranslation();
     const router = useRouter();
-    const { player, game } = useApiClient();
+    const { player, game, deck } = useApiClient();
     const [players, setPlayers] = useState([]);
+    const [decks, setDecks] = useState([]);
     const [gameId, setGameId] = useState(null);
     const [pin] = useState('316 002'); // fake pin
 
     useEffect(() => {
-        const fetchPlayers = async () => {
-            const { data, error } = await player.getPlayers(gameId);
-            if (!error && data) setPlayers(data);
+        const fetchData = async () => {
+            const [{ data: playerData, error: playerError }, { data: deckData, error: deckError }] =
+                await Promise.all([player.getPlayers(gameId), deck.getDecks()]);
+
+            if (!playerError && !deckError && playerData && deckData) {
+                // merge player and deck info
+                const merged = playerData.map((p) => {
+                    const playerDeck = deckData.find((d) => d.id === p.deck_id);
+                    return {
+                        ...p,
+                        deck: playerDeck || null,
+                    };
+                });
+                setPlayers(merged);
+                setDecks(deckData);
+            }
         };
-        fetchPlayers();
+        fetchData();
     }, []);
 
     const addPlayer = async () => {
@@ -143,14 +157,14 @@ export default function CreateGameScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background || '#1A1A1A',
+        backgroundColor: colors.background,
         alignItems: 'center',
         paddingHorizontal: 16,
     },
     pin: {
         fontSize: 30,
-        color: '#333',
-        backgroundColor: '#999',
+        color: colors.background,
+        backgroundColor: colors.box,
         paddingHorizontal: 20,
         paddingVertical: 5,
         borderRadius: 6,
@@ -178,13 +192,13 @@ const styles = StyleSheet.create({
         width: '90%',
     },
     addButton: {
-        backgroundColor: '#7B0000',
+        backgroundColor: colors.surface,
         borderRadius: 50,
         padding: 10,
         marginVertical: 10,
     },
     startButton: {
-        backgroundColor: '#7B0000',
+        backgroundColor: colors.surface,
         borderRadius: 8,
         paddingVertical: 10,
         paddingHorizontal: 60,
