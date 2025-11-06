@@ -157,56 +157,11 @@ export default function CreateGameScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background,
-        alignItems: 'center',
-        paddingHorizontal: 16,
-    },
-    pin: {
-        fontSize: 30,
-        color: colors.background,
-        backgroundColor: colors.box,
-        paddingHorizontal: 20,
-        paddingVertical: 5,
-        borderRadius: 6,
-        marginTop: 10,
-        fontWeight: 'bold',
-    },
-    previewContainer: {
-        backgroundColor: '#d3d3d3',
-        width: '90%',
-        height: 120,
-        marginVertical: 20,
         justifyContent: 'center',
         alignItems: 'center',
-        borderRadius: 8,
+        backgroundColor: colors.background,
+        padding: 24
     },
-    previewImage: {
-        position: 'absolute',
-        width: '100%',
-        height: '100%',
-    },
-    previewText: {
-        color: '#444',
-    },
-    list: {
-        width: '90%',
-    },
-    addButton: {
-        backgroundColor: colors.surface,
-        borderRadius: 50,
-        padding: 10,
-        marginVertical: 10,
-    },
-    startButton: {
-        backgroundColor: colors.surface,
-        borderRadius: 8,
-        paddingVertical: 10,
-        paddingHorizontal: 60,
-        marginTop: 10,
-    },
-    startText: {
-        color: 'white',
-        fontSize: 20,
-        fontWeight: 'bold',
-    },
+    title: {color: colors.text, fontSize: 24, fontWeight: '700', marginBottom: 12},
+    body: {color: colors.secondaryText, fontSize: 16, textAlign: 'center'}
 });

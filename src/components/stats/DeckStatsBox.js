@@ -4,78 +4,138 @@ import colors from "../../theme/colors";
 import {useTranslation} from "../../i18n/I18nProvider";
 
 export default function DeckStatsBox({ deck }) {
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const { info, stats } = deck;
 
-    return (
-        <View style={styles.box}>
-            <View style={styles.row}>
-                <Text style={styles.text}><b>{t('stats.name')}</b> : {info.name}</Text>
-                <Text style={styles.text}><b>{t('stats.gamePlayed')}</b> : {stats.game_played.toString()}</Text>
-            </View>
-            <View style={styles.row}>
-                <Text style={styles.text}><b>{t('stats.price')}</b> : {info.price}$</Text>
-                <Text style={styles.text}><b>{t('stats.wR')}</b> : {Math.round(stats.win_rate * 100)}%</Text>
-            </View>
-            <View style={styles.row}>
-                <Text style={styles.text}><b>{t('stats.salt')}</b> : {info.salt}</Text>
-                <Text style={styles.text}><b>{t('stats.win')}</b> : {stats.win.toString()}</Text>
-            </View>
-            <View style={styles.row}>
-                <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-                    <Text style={styles.text}><b>{t('stats.colors')}</b> :</Text>
-                    <View style={styles.colors}>
-                        {info.colors.map((c) => (
-                            <View
-                                key={c.hex}
-                                style={[styles.colorBox, { backgroundColor: c.hex }]}
-                            />
-                        ))}
-                    </View>
-                </View>
+    const statItems = [
+        { label: t('stats.gamePlayed'), value: stats.game_played },
+        { label: t('stats.win'), value: stats.win },
+        { label: t('stats.lost'), value: stats.lose },
+        { label: t('stats.wR'), value: `${Math.round(stats.win_rate * 100)}%` },
+        { label: t('stats.price'), value: `${info.price}$` },
+        { label: t('stats.salt'), value: info.salt },
+    ];
 
-                <Text style={styles.text}><b>{t('stats.lost')}</b> : {stats.lose.toString()}</Text>
+    return (
+        <View style={styles.card}>
+            <View style={styles.headerRow}>
+                <Text style={styles.deckName}>{info.name}</Text>
+                <View style={styles.metaBadge}>
+                    <Text style={styles.metaText}>{`${statItems[3].value}`}</Text>
+                </View>
+            </View>
+
+            <View style={styles.statGrid}>
+                {statItems.map((item) => (
+                    <View key={item.label} style={styles.statItem}>
+                        <Text style={styles.statLabel}>{item.label}</Text>
+                        <Text style={styles.statValue}>{item.value}</Text>
+                    </View>
+                ))}
+            </View>
+
+            <View style={styles.colorsSection}>
+                <Text style={styles.colorsLabel}>{t('stats.colors')}</Text>
+                <View style={styles.colors}>
+                    {info.colors.map((c) => (
+                        <View
+                            key={c.hex}
+                            style={[styles.colorBox, { backgroundColor: c.hex }]}
+                        />
+                    ))}
+                </View>
             </View>
         </View>
-
     );
 }
 
 const styles = StyleSheet.create({
-    box: {
-        width: '90%',
-        backgroundColor: colors.box,
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 20,
-        elevation: 2,
+    card: {
+        width: '100%',
+        backgroundColor: colors.surfaceHover,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: colors.accent,
+        padding: 20,
+        gap: 20,
         shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 3,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.35,
+        shadowRadius: 8,
+        elevation: 4,
     },
-    row: {
+    headerRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginVertical: 4,
     },
-    text: {
+    deckName: {
         color: colors.text,
-        fontSize: 14,
+        fontSize: 20,
+        fontWeight: '700',
+    },
+    metaBadge: {
+        borderRadius: 999,
+        borderWidth: 1,
+        borderColor: colors.accent,
+        paddingHorizontal: 14,
+        paddingVertical: 4,
+    },
+    metaText: {
+        color: colors.accent,
+        fontSize: 12,
+        fontWeight: '700',
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
+    },
+    statGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+    },
+    statItem: {
+        width: '48%',
+        backgroundColor: colors.surface,
+        borderRadius: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 14,
+    },
+    statLabel: {
+        color: colors.secondaryText,
+        fontSize: 12,
+        letterSpacing: 0.4,
+        textTransform: 'uppercase',
+        marginBottom: 8,
+    },
+    statValue: {
+        color: colors.text,
+        fontSize: 18,
+        fontWeight: '700',
+    },
+    colorsSection: {
+        gap: 12,
+    },
+    colorsLabel: {
+        color: colors.secondaryText,
+        fontSize: 12,
+        letterSpacing: 0.4,
+        textTransform: 'uppercase',
     },
     colors: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginLeft: 6,
-        gap: 6,
+        gap: 10,
     },
     colorBox: {
-        width: 20,
-        height: 20,
-        borderRadius: 4,
+        width: 28,
+        height: 28,
+        borderRadius: 8,
         borderWidth: 1,
-        borderColor: colors.text,
+        borderColor: colors.background,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3,
+        elevation: 2,
     },
 });
-
