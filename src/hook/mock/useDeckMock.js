@@ -24,6 +24,17 @@ export function useDeckMock() {
                     },
                     stats: { game_played: 15, win: 9, lose: 6, win_rate: 0.6 },
                 },
+                {
+                    id: 3,
+                    user_uuid: '1',
+                    info: {
+                        name: 'Deck Bleu',
+                        price: 125.99,
+                        salt: 1,
+                        colors: [{ name: 'Blue', hex: '#004dfd' }, { name: 'Green', hex: '#00e30d' }],
+                    },
+                    stats: { game_played: 10, win: 5, lose: 5, win_rate: 0.5 },
+                },
             ],
             error: null,
         }),

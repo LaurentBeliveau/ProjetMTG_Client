@@ -53,7 +53,18 @@ export const translations = {
         'game.body': 'Show game details for the selected match.',
 
         'logout.title': 'Logging out...',
-        'logout.body': 'You will be redirected shortly.'
+        'logout.body': 'You will be redirected shortly.',
+
+        'stats.name': 'Name',
+        'stats.gamePlayed': 'Game played',
+        'stats.price': 'Price',
+        'stats.wR': 'Win Rate',
+        'stats.salt': 'Salt',
+        'stats.win': 'Win',
+        'stats.lost': 'Lost',
+        'stats.colors': 'Colors',
+        'stats.time': 'Time/Tour',
+        'stats.status': 'Private',
     },
     fr: {
         'home.logout': 'Déconnexion',
@@ -109,7 +120,18 @@ export const translations = {
         'game.body': 'Affichez les détails de la partie sélectionnée.',
 
         'logout.title': 'Déconnexion en cours…',
-        'logout.body': 'Vous serez redirigé dans un instant.'
+        'logout.body': 'Vous serez redirigé dans un instant.',
+
+        'stats.name': 'Nom',
+        'stats.gamePlayed': 'Partie Joué',
+        'stats.price': 'Prix',
+        'stats.wR': 'Taux de réussite',
+        'stats.salt': 'Sel',
+        'stats.win': 'Gagné',
+        'stats.lost': 'Perdu',
+        'stats.colors': 'Couleurs',
+        'stats.time': 'Temps/Tour',
+        'stats.status': 'Privé',
     }
 };
 

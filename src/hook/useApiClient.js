@@ -6,10 +6,11 @@ import { useTurnMock } from './mock/useTurnMock';
 import { useGameStatMock } from './mock/useGameStatMock';
 import { useColorMock } from './mock/useColorMock';
 import { useFriendMock } from './mock/useFriendMock';
+import { useUserMock } from "./mock/useUserMock";
 
-import { useAuthAPI} from "./api/useAuthApi";
-import { useDeckAPI} from "./api/useDeckApi";
-import { useGameAPI} from "./api/useGameApi";
+import { useAuthAPI } from "./api/useAuthApi";
+import { useDeckAPI } from "./api/useDeckApi";
+import { useGameAPI } from "./api/useGameApi";
 import { usePlayerAPI } from "./api/usePlayerApi";
 import { useTurnAPI } from "./api/useTurnApi";
 import { useGameStatAPI } from "./api/useGameStatApi";
@@ -29,6 +30,7 @@ export function useApiClient() {
     const gameStatMock = useGameStatMock();
     const colorMock = useColorMock();
     const friendMock = useFriendMock();
+    const userMock = useUserMock();
 
     const authAPI = useAuthAPI();
     const deckAPI = useDeckAPI();
@@ -49,5 +51,6 @@ export function useApiClient() {
         gameStat: isMock ? gameStatMock : gameStatAPI,
         color: isMock ? colorMock : colorAPI,
         friend: isMock ? friendMock : friendAPI,
+        userMock: userMock,
     };
 }
