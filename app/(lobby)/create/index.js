@@ -14,7 +14,7 @@ export default function CreateGameScreen() {
     const router = useRouter();
     const { player, game, deck } = useApiClient();
     const [players, setPlayers] = useState([]);
-    const [setDecks] = useState([]);
+    const [decks, setDecks] = useState([]);
     const [gameId, setGameId] = useState(null);
     const [pin] = useState('316 002'); // fake pin
 
@@ -111,57 +111,111 @@ export default function CreateGameScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <AppHeader onBack={() => router.back()}></AppHeader>
+        <SafeAreaView style={styles.header}>
+            <AppHeader onBack={() => router.back()}/>
 
-            <Text style={styles.pin}>PIN : {pin}</Text>
+            <View style={styles.container}>
 
-            <View style={styles.previewContainer}>
-                <Image
-                    style={styles.previewImage}
-                    source={getPreviewImage(players.length)}
-                    resizeMode="stretch"
+                <Text style={styles.pin}>PIN : {pin}</Text>
+
+                <View style={styles.previewContainer}>
+                    <Image
+                        style={styles.previewImage}
+                        source={getPreviewImage(players.length)}
+                        resizeMode="stretch"
+                    />
+                </View>
+
+                <FlatList
+                    data={players}
+                    keyExtractor={(item) => item.id.toString()}
+                    renderItem={({ item, index }) => (
+                        <PlayerBubble
+                            item={item}
+                            index={index}
+                            onRemove={removePlayer}
+                            onMove={movePlayer}
+                        />
+                    )}
+                    style={styles.list}
                 />
+
+                {players.length < 5 && (
+                    <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
+                        <Ionicons name="add" size={28} color="white" />
+                    </TouchableOpacity>
+                )}
+
+                {/* Start button */}
+                <TouchableOpacity style={styles.startButton}
+                                  onPress={() => startGame()}
+                >
+                    <Text style={styles.startText}>{t('create.start')}</Text>
+                </TouchableOpacity>
             </View>
 
-            <FlatList
-                data={players}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item, index }) => (
-                    <PlayerBubble
-                        item={item}
-                        index={index}
-                        onRemove={removePlayer}
-                        onMove={movePlayer}
-                    />
-                )}
-                style={styles.list}
-            />
-
-            {players.length < 5 && (
-                <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
-                    <Ionicons name="add" size={28} color="white" />
-                </TouchableOpacity>
-            )}
-
-            {/* Start button */}
-            <TouchableOpacity style={styles.startButton}
-                  onPress={() => startGame()}
-            >
-                <Text style={styles.startText}>{t('create.start')}</Text>
-            </TouchableOpacity>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    header: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
     container: {
         flex: 1,
+        backgroundColor: colors.background,
+        alignItems: 'center',
+        paddingHorizontal: 16,
+    },
+    pin: {
+        fontSize: 30,
+        color: colors.background,
+        backgroundColor: colors.box,
+        paddingHorizontal: 20,
+        paddingVertical: 5,
+        borderRadius: 6,
+        marginTop: 10,
+        fontWeight: 'bold',
+    },
+    previewContainer: {
+        backgroundColor: '#d3d3d3',
+        width: '90%',
+        height: 120,
+        marginVertical: 20,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.background,
-        padding: 24
+        borderRadius: 8,
     },
-    title: {color: colors.text, fontSize: 24, fontWeight: '700', marginBottom: 12},
-    body: {color: colors.secondaryText, fontSize: 16, textAlign: 'center'}
+    previewImage: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+    },
+    previewText: {
+        color: '#444',
+    },
+    list: {
+        width: '90%',
+    },
+    addButton: {
+        backgroundColor: colors.surface,
+        borderRadius: 50,
+        padding: 10,
+        marginVertical: 10,
+    },
+    startButton: {
+        backgroundColor: colors.surface,
+        borderRadius: 8,
+        paddingVertical: 10,
+        paddingHorizontal: 60,
+        marginTop: 10,
+        marginBottom: 10,
+    },
+    startText: {
+        color: 'white',
+        fontSize: 20,
+        fontWeight: 'bold',
+    },
 });
