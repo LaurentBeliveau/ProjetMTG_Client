@@ -5,10 +5,11 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
-import { Colors, Spacing, Typography, BorderRadius } from '../../../src/theme/design-tokens';
+import { Spacing, Typography, BorderRadius } from '../../../src/theme/design-tokens';
 import { TextInput } from '../../../src/components/ui/text-input';
 import { Button } from '../../../src/components/ui/button';
 import { AppHeader } from '../../../src/components/AppHeader';
+import palette from '../../../src/theme/colors';
 
 const HUE_GRADIENT_COLORS = ['#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'];
 const SLIDER_HANDLE_SIZE = 32;
@@ -105,124 +106,118 @@ export default function JoinGameScreen() {
     return (
         <View style={styles.container}>
             <StatusBar style="light" />
+            <AppHeader onBack={() => router.back()} />
 
-            <AppHeader  onBack={() => router.back()} />
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.headerSection}>
+                    <Text style={styles.title}>{t('join.pageTitle')}</Text>
+                    <Text style={styles.subtitle}>{t('join.subtitle')}</Text>
+                    <View style={styles.accentLine} />
+                </View>
 
-            <View style={styles.contentArea}>
-                <ScrollView
-                    style={styles.scrollView}
-                    contentContainerStyle={styles.scrollContent}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                >
-                    <View style={styles.formContainer}>
-                        <Text style={styles.formTitle}>{t('join.pageTitle')}</Text>
-                        <Text style={styles.subtitle}>{t('join.subtitle')}</Text>
-
-                        <View style={styles.formContent}>
-                            <View style={styles.inputSection}>
-                                <TextInput
-                                    label={t('join.codeLabel')}
-                                    placeholder={t('join.codePlaceholder')}
-                                    value={gameCode}
-                                    onChangeText={setGameCode}
-                                    keyboardType="numeric"
-                                    maxLength={6}
-                                    style={styles.codeInput}
-                                />
-                            </View>
-
-                            <View style={styles.separator} />
-
-                            <View style={styles.section}>
-                                <Text style={styles.sectionLabel}>{t('join.colorLabel')}</Text>
-                                <View style={styles.colorSliderWrapper}>
-                                    <View
-                                        style={styles.hueSlider}
-                                        onLayout={({ nativeEvent }) => {
-                                            const width = nativeEvent.layout.width;
-                                            if (width !== sliderWidth) {
-                                                setSliderWidth(width);
-                                            }
-                                        }}
-                                        {...sliderResponder.panHandlers}
-                                    >
-                                        <LinearGradient
-                                            colors={HUE_GRADIENT_COLORS}
-                                            start={{ x: 0, y: 0.5 }}
-                                            end={{ x: 1, y: 0.5 }}
-                                            style={styles.hueGradient}
-                                        />
-                                        <View
-                                            style={[
-                                                styles.hueHandle,
-                                                {
-                                                    left: handleLeft,
-                                                    backgroundColor: selectedColor,
-                                                },
-                                            ]}
-                                        />
-                                    </View>
-                                    <View style={styles.colorPreview}>
-                                        <View style={[styles.colorPreviewSwatch, { backgroundColor: selectedColor }]} />
-                                        <Text style={styles.colorPreviewLabel}>{selectedColor}</Text>
-                                    </View>
-                                </View>
-                            </View>
-
-                            <View style={styles.section}>
-                                <Text style={styles.sectionLabel}>{t('join.deckLabel')}</Text>
-                                <Pressable
-                                    style={styles.deckButton}
-                                    onPress={() => setDeckMenuOpen(!deckMenuOpen)}
-                                >
-                                    <Text style={styles.deckButtonText}>
-                                        {selectedDeck ? `Deck ${selectedDeck}` : t('join.deckPlaceholder')}
-                                    </Text>
-                                    <Text style={styles.deckButtonIcon}>
-                                        {deckMenuOpen ? '▲' : '▼'}
-                                    </Text>
-                                </Pressable>
-
-                                {deckMenuOpen && (
-                                    <View style={styles.deckMenu}>
-                                        {decks.map((deck) => (
-                                            <Pressable
-                                                key={deck.id}
-                                                style={[
-                                                    styles.deckMenuItem,
-                                                    selectedDeck === deck.id && styles.deckMenuItemSelected
-                                                ]}
-                                                onPress={() => {
-                                                    setSelectedDeck(deck.id);
-                                                    setDeckMenuOpen(false);
-                                                }}
-                                            >
-                                                <Text style={[
-                                                    styles.deckMenuItemText,
-                                                    selectedDeck === deck.id && styles.deckMenuItemTextSelected
-                                                ]}>
-                                                    {deck.name}
-                                                </Text>
-                                            </Pressable>
-                                        ))}
-                                    </View>
-                                )}
-                            </View>
-                        </View>
-                    </View>
-                </ScrollView>
-
-                <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
-                    <Button
-                        title={t('join.button')}
-                        onPress={handleJoinGame}
-                        loading={loading}
-                        disabled={!gameCode || !selectedColor || !selectedDeck}
-                        fullWidth
-                        size="large"
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('join.codeLabel')}</Text>
+                    <TextInput
+                        placeholder={t('join.codePlaceholder')}
+                        value={gameCode}
+                        onChangeText={setGameCode}
+                        keyboardType="numeric"
+                        maxLength={6}
+                        style={styles.codeInput}
                     />
                 </View>
+
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('join.colorLabel')}</Text>
+                    <View style={styles.colorSliderWrapper}>
+                        <View
+                            style={styles.hueSlider}
+                            onLayout={({ nativeEvent }) => {
+                                const width = nativeEvent.layout.width;
+                                if (width !== sliderWidth) {
+                                    setSliderWidth(width);
+                                }
+                            }}
+                            {...sliderResponder.panHandlers}
+                        >
+                            <LinearGradient
+                                colors={HUE_GRADIENT_COLORS}
+                                start={{ x: 0, y: 0.5 }}
+                                end={{ x: 1, y: 0.5 }}
+                                style={styles.hueGradient}
+                            />
+                            <View
+                                style={[
+                                    styles.hueHandle,
+                                    {
+                                        left: handleLeft,
+                                        backgroundColor: selectedColor,
+                                    },
+                                ]}
+                            />
+                        </View>
+                        <View style={styles.colorPreview}>
+                            <View style={[styles.colorPreviewSwatch, { backgroundColor: selectedColor }]} />
+                            <Text style={styles.colorPreviewLabel}>{selectedColor}</Text>
+                        </View>
+                    </View>
+                </View>
+
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('join.deckLabel')}</Text>
+                    <Pressable
+                        style={styles.deckButton}
+                        onPress={() => setDeckMenuOpen(!deckMenuOpen)}
+                    >
+                        <Text style={styles.deckButtonText}>
+                            {selectedDeck ? `Deck ${selectedDeck}` : t('join.deckPlaceholder')}
+                        </Text>
+                        <Text style={styles.deckButtonIcon}>
+                            {deckMenuOpen ? '▲' : '▼'}
+                        </Text>
+                    </Pressable>
+
+                    {deckMenuOpen && (
+                        <View style={styles.deckMenu}>
+                            {decks.map((deck) => (
+                                <Pressable
+                                    key={deck.id}
+                                    style={[
+                                        styles.deckMenuItem,
+                                        selectedDeck === deck.id && styles.deckMenuItemSelected
+                                    ]}
+                                    onPress={() => {
+                                        setSelectedDeck(deck.id);
+                                        setDeckMenuOpen(false);
+                                    }}
+                                >
+                                    <Text style={[
+                                        styles.deckMenuItemText,
+                                        selectedDeck === deck.id && styles.deckMenuItemTextSelected
+                                    ]}>
+                                        {deck.name}
+                                    </Text>
+                                </Pressable>
+                            ))}
+                        </View>
+                    )}
+                </View>
+            </ScrollView>
+
+            <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+                <Button
+                    title={t('join.button')}
+                    onPress={handleJoinGame}
+                    loading={loading}
+                    disabled={!gameCode || !selectedColor || !selectedDeck}
+                    fullWidth
+                    size="large"
+                />
             </View>
         </View>
     );
@@ -231,96 +226,93 @@ export default function JoinGameScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
-    },
-    contentArea: {
-        flex: 1,
+        backgroundColor: palette.background,
     },
     scrollView: {
         flex: 1,
     },
-    scrollContent: {
+    content: {
         flexGrow: 1,
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.lg,
-        paddingBottom: Spacing.xxxl,
-    },
-    formContainer: {
-        // Placeholder in case we need to adjust layout later
-        alignItems: 'center',
         width: '100%',
+        maxWidth: 380,
+        alignSelf: 'center',
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xl,
+        gap: Spacing.xl,
+        alignItems: 'center',
     },
-    formTitle: {
-        fontSize: Typography.h2.fontSize * FONT_SCALE,
-        fontWeight: Typography.h2.fontWeight,
-        color: Colors.text.primary,
-        marginBottom: Spacing.sm,
+    headerSection: {
+        alignItems: 'center',
+        gap: Spacing.sm,
+    },
+    title: {
+        color: palette.accent,
+        fontSize: Typography.h1.fontSize,
+        fontWeight: '800',
+        letterSpacing: 1,
+        textTransform: 'uppercase',
         textAlign: 'center',
     },
     subtitle: {
-        fontSize: Typography.body.fontSize * FONT_SCALE,
-        color: Colors.text.secondary,
-        marginBottom: Spacing.xxl,
-        fontStyle: 'italic',
+        color: palette.secondaryText,
+        fontSize: Typography.body.fontSize,
         textAlign: 'center',
+        maxWidth: 320,
+        letterSpacing: 0.2,
+    },
+    accentLine: {
+        width: 120,
+        height: 2,
+        backgroundColor: palette.accent,
+        opacity: 0.6,
+        borderRadius: 1,
+    },
+    card: {
+        width: '100%',
+        maxWidth: 360,
+        backgroundColor: palette.surface,
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1,
+        borderColor: palette.accent,
+        padding: Spacing.lg,
+        gap: Spacing.md,
+        shadowColor: palette.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.18,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    cardTitle: {
+        color: palette.secondaryText,
+        fontSize: Typography.label.fontSize * FONT_SCALE,
+        fontWeight: '700',
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
     },
     codeInput: {
         textAlign: 'center',
-        fontSize: Typography.h3.fontSize * FONT_SCALE,
+        fontSize: Typography.h2.fontSize * FONT_SCALE,
         fontWeight: '700',
-        letterSpacing: 4,
-    },
-    formContent: {
-        marginTop: Spacing.xxxl,
-        gap: Spacing.xxxl,
-        alignItems: 'stretch',
-        width: '100%',
-    },
-    inputSection: {
-        // Container for code input
-        alignSelf: 'stretch',
-        width: '100%',
-    },
-    separator: {
-        height: 1,
-        backgroundColor: Colors.border.default,
-        marginTop: Spacing.xs,
-        marginBottom: Spacing.md,
-        alignSelf: 'stretch',
-    },
-    section: {
-        // Section styling, spacing handled by parent gap
-        alignSelf: 'stretch',
-        alignItems: 'center',
-        width: '100%',
-    },
-    sectionLabel: {
-        color: Colors.text.secondary,
-        fontSize: Typography.label.fontSize * FONT_SCALE,
-        fontWeight: Typography.label.fontWeight,
-        marginBottom: Spacing.md,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-        textAlign: 'center',
+        letterSpacing: 6,
+        color: palette.text,
     },
     colorSliderWrapper: {
-        backgroundColor: Colors.background.input,
-        borderRadius: BorderRadius.md,
+        backgroundColor: palette.surfaceHover,
+        borderRadius: BorderRadius.lg,
         borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderColor: palette.accent,
         paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.xl,
+        paddingHorizontal: Spacing.lg,
         gap: Spacing.md,
         alignItems: 'center',
-        width: '100%',
-        alignSelf: 'center',
     },
     hueSlider: {
         width: '100%',
         height: SLIDER_HANDLE_SIZE,
         borderRadius: SLIDER_HANDLE_SIZE / 2,
         borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderColor: palette.accent,
         overflow: 'hidden',
         justifyContent: 'center',
         position: 'relative',
@@ -335,9 +327,9 @@ const styles = StyleSheet.create({
         height: SLIDER_HANDLE_SIZE,
         borderRadius: SLIDER_HANDLE_SIZE / 2,
         borderWidth: 2,
-        borderColor: Colors.background.primary,
-        shadowColor: '#000',
-        shadowOpacity: 0.2,
+        borderColor: palette.background,
+        shadowColor: palette.shadow,
+        shadowOpacity: 0.25,
         shadowRadius: 4,
         shadowOffset: { width: 0, height: 2 },
         elevation: 3,
@@ -352,84 +344,71 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderWidth: 2,
+        borderColor: palette.accent,
     },
     colorPreviewLabel: {
-        color: Colors.text.primary,
-        fontSize: Typography.body.fontSize * FONT_SCALE,
-        fontWeight: '600',
+        color: palette.text,
+        fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: '700',
         letterSpacing: 1,
         textAlign: 'center',
-        minWidth: 100,
+        minWidth: 108,
     },
     deckButton: {
-        backgroundColor: Colors.background.input,
+        backgroundColor: palette.surfaceHover,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: Spacing.xl,
-        paddingHorizontal: Spacing.xxl,
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.lg,
         borderRadius: BorderRadius.md,
         borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderColor: palette.accent,
+        gap: Spacing.lg,
     },
     deckButtonText: {
-        color: Colors.text.primary,
+        color: palette.text,
         fontSize: Typography.bodyLarge.fontSize * FONT_SCALE,
-        fontWeight: '500',
+        fontWeight: '600',
         flex: 1,
-        textAlign: 'center',
+        textAlign: 'left',
     },
     deckButtonIcon: {
-        color: Colors.text.secondary,
-        fontSize: Typography.bodyLarge.fontSize * FONT_SCALE,
+        color: palette.accent,
+        fontSize: Typography.h3.fontSize,
         textAlign: 'center',
     },
     deckMenu: {
-        marginTop: Spacing.sm,
-        backgroundColor: Colors.background.input,
+        marginTop: Spacing.md,
+        backgroundColor: palette.surfaceHover,
         borderRadius: BorderRadius.md,
         borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderColor: palette.accent,
         overflow: 'hidden',
     },
     deckMenuItem: {
         paddingVertical: Spacing.lg,
         paddingHorizontal: Spacing.xl,
         borderBottomWidth: 1,
-        borderBottomColor: Colors.border.default,
+        borderBottomColor: `${palette.accent}33`,
     },
     deckMenuItemSelected: {
-        backgroundColor: Colors.background.card,
+        backgroundColor: palette.surface,
     },
     deckMenuItemText: {
-        color: Colors.text.secondary,
-        fontSize: Typography.bodyLarge.fontSize * FONT_SCALE,
-        fontWeight: '500',
-        textAlign: 'center',
+        color: palette.text,
+        fontSize: Typography.bodyLarge.fontSize,
+        textAlign: 'left',
     },
     deckMenuItemTextSelected: {
-        color: Colors.text.primary,
-        fontWeight: '600',
-        textAlign: 'center',
+        fontWeight: '700',
     },
     footer: {
         paddingHorizontal: Spacing.xl,
         paddingTop: Spacing.lg,
-        backgroundColor: Colors.background.primary,
+        backgroundColor: palette.background,
         borderTopWidth: 1,
-        borderTopColor: Colors.border.default,
-    },
-    fixedButtonContainer: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: Colors.background.primary,
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.md,
-        borderTopWidth: 1,
-        borderTopColor: Colors.border.default,
+        borderTopColor: palette.accent,
     },
 });

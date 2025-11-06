@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import colors from '../../src/theme/colors';
 import DeckDropdown from '../../src/components/stats/DeckDropdown';
 import DeckStatsBox from '../../src/components/stats/DeckStatsBox';
-import UserStatsBox from "../../src/components/stats/UserStatsBox";
-import PageHeader from "../../src/components/ui/PageHeader";
-import { useApiClient } from "../../src/hook/useApiClient";
+import UserStatsBox from '../../src/components/stats/UserStatsBox';
+
+import { useApiClient } from '../../src/hook/useApiClient';
+import { AppHeader } from '../../src/components/AppHeader';
 
 export default function StatsScreen() {
-    const { deck, userMock} = useApiClient();
+    const router = useRouter();
+    const { deck, userMock } = useApiClient();
 
     const [user, setUser] = useState(null);
     const [decks, setDecks] = useState([]);
@@ -33,64 +37,82 @@ export default function StatsScreen() {
     if (!user || !selectedDeck) return null;
 
     return (
-        <SafeAreaView style={styles.container}>
-            <PageHeader></PageHeader>
+        <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+            <AppHeader onBack={() => router.back()} />
+            <ScrollView
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.headerSection}>
+                    <Text style={styles.title}>Stats</Text>
+                    <Text style={styles.subtitle}>
+                        Explore your performance and fine-tune your decks.
+                    </Text>
+                </View>
 
-            {/* Title */}
-            <Text style={styles.title}>Stats</Text>
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Joueur</Text>
+                    <UserStatsBox
+                        username={user.info.username}
+                        winRate={user.stats.win_rate}
+                        timePerTour={user.stats.time_per_turn}
+                    />
+                </View>
 
-             Player Stats Box
-            <UserStatsBox
-                username={user.info.username}
-                winRate={user.stats.win_rate}
-                timePerTour={user.stats.time_per_turn}
-            />
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Decks</Text>
+                    <DeckDropdown
+                        decks={decks}
+                        selectedDeck={selectedDeck}
+                        onSelect={setSelectedDeck}
+                    />
 
-            {/* Deck Dropdown */}
-            <DeckDropdown
-                decks={decks}
-                selectedDeck={selectedDeck}
-                onSelect={setSelectedDeck}
-            />
-
-            {/* Deck Stats Box */}
-            <DeckStatsBox deck={selectedDeck} />
+                    <DeckStatsBox deck={selectedDeck} />
+                </View>
+            </ScrollView>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    safeArea: {
         flex: 1,
         backgroundColor: colors.background,
-        alignItems: 'center',
-        paddingVertical: 24,
-        paddingHorizontal: 16,
     },
-    header: {
+    content: {
+        flexGrow: 1,
         width: '100%',
-        alignItems: 'flex-end',
-        marginBottom: 12,
+        maxWidth: 460,
+        alignSelf: 'center',
+        paddingHorizontal: 24,
+        paddingBottom: 48,
+        paddingTop: 32,
+        gap: 32,
+    },
+    headerSection: {
+        gap: 12,
+        alignItems: 'center',
     },
     title: {
-        backgroundColor: colors.surface,
-        color: colors.text,
-        fontSize: 24,
+        color: colors.accent,
+        fontSize: 32,
         fontWeight: '700',
-        textAlign: 'center',
-        paddingVertical: 8,
-        paddingHorizontal: 32,
-        borderRadius: 10,
-        marginBottom: 20,
-        elevation: 2,
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.3,
-        shadowRadius: 4,
+        letterSpacing: 1,
+        textTransform: 'uppercase',
     },
-    backButton: {
-        alignSelf: 'flex-end',
-        margin: 10,
-        padding: 10
+    subtitle: {
+        color: colors.secondaryText,
+        fontSize: 14,
+        textAlign: 'center',
+    },
+    section: {
+        gap: 16,
+    },
+    sectionTitle: {
+        color: colors.text,
+        fontSize: 16,
+        fontWeight: '700',
+        letterSpacing: 0.5,
+        textTransform: 'uppercase',
     }
 });

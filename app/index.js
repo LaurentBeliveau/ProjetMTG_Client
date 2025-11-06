@@ -41,9 +41,9 @@ export default function Home() {
                 <View style={styles.buttons}>
                     <ActionButton label={t('home.createGame')} onPress={() => router.push('/create')}/>
                     <ActionButton label={t('home.joinGame')} onPress={() => router.push('/join')}/>
-                    <ActionButton label={t('home.myDecks')} onPress={() => console.log('Decks pressed')}/>
+                    <ActionButton label={t('home.myDecks')} onPress={() => router.push('/decks')}/>
                     <ActionButton label={t('home.stats')} onPress={() => router.push('/stats')}/>
-                    <ActionButton label={t('home.friends')} onPress={() => console.log('Friends pressed')}/>
+                    <ActionButton label={t('home.follows')} onPress={() => router.push('/follows')}/>
                 </View>
                 <Pressable
                     onPress={toggleLanguage}
@@ -51,15 +51,6 @@ export default function Home() {
                 >
                     <Text style={styles.langText}>{t('home.languageToggle')}</Text>
                 </Pressable>
-                <Dialog
-                    visible={foundOpen}
-                    onClose={() => setFoundOpen(false)}
-                    title={t('home.dialog.title', {name: dialogUserName})}
-                    actions={[
-                        {label: t('home.dialog.viewStats'), variant: 'ghost', onPress: () => console.log('stats')},
-                        {label: t('home.dialog.addFriend'), variant: 'primary', onPress: () => console.log('add friend')}
-                    ]}
-                />
             </SafeAreaView>
         </LinearGradient>
     );

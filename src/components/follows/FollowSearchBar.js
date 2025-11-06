@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View, Text, TextInput, Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, BorderRadius } from '../../theme/design-tokens';
+import { Spacing, Typography, BorderRadius } from '../../theme/design-tokens';
+import colors from '../../theme/colors';
 
 const MAX_VISIBLE = 6;
 
@@ -26,10 +27,10 @@ export function FollowSearchBar({
                     value={value}
                     onChangeText={onChangeText}
                     placeholder={placeholder}
-                    placeholderTextColor={Colors.text.secondary}
+                    placeholderTextColor={colors.secondaryText}
                     style={styles.input}
                 />
-                <Feather name="search" size={18} color={Colors.text.secondary} />
+                <Feather name="search" size={18} color={colors.secondaryText} />
             </View>
 
             {visibleSuggestions.length > 0 && (
@@ -69,63 +70,74 @@ export function FollowSearchBar({
 
 const styles = StyleSheet.create({
     wrapper: {
-        marginBottom: Spacing.xl,
+        gap: Spacing.sm,
     },
     inputRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: Colors.background.input,
+        backgroundColor: colors.surfaceHover,
         borderRadius: BorderRadius.md,
         borderWidth: 1,
-        borderColor: Colors.border.default,
+        borderColor: colors.accent,
         paddingHorizontal: Spacing.md,
         height: 48,
         gap: Spacing.sm,
     },
     input: {
         flex: 1,
-        color: Colors.text.primary,
+        color: colors.text,
         fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: '600',
     },
     dropdown: {
-        marginTop: Spacing.xs,
         borderRadius: BorderRadius.md,
         borderWidth: 1,
-        borderColor: Colors.border.default,
-        backgroundColor: Colors.background.secondary,
+        borderColor: colors.accent,
+        backgroundColor: colors.surface,
         maxHeight: 220,
         overflow: 'hidden',
-        elevation: 4,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.3,
+        shadowRadius: 6,
+        elevation: 6,
     },
     suggestionRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
+        paddingHorizontal: Spacing.lg,
+        paddingVertical: Spacing.md,
+        backgroundColor: colors.surface,
     },
     suggestionPressed: {
-        backgroundColor: Colors.background.card,
+        backgroundColor: colors.surfaceHover,
     },
     suggestionText: {
-        color: Colors.text.primary,
+        color: colors.text,
         fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: '600',
     },
     suggestionTextContainer: {
         flexDirection: 'column',
+        gap: Spacing.xs,
     },
     suggestionMeta: {
-        color: Colors.text.secondary,
+        color: colors.secondaryText,
         fontSize: Typography.label.fontSize,
-        fontStyle: 'italic',
+        letterSpacing: 0.3,
+        textTransform: 'uppercase',
     },
     suggestionAction: {
-        color: Colors.text.secondary,
+        color: colors.accent,
         fontSize: Typography.label.fontSize,
+        fontWeight: '700',
+        letterSpacing: 0.4,
+        textTransform: 'uppercase',
     },
     separator: {
         height: StyleSheet.hairlineWidth,
-        backgroundColor: Colors.border.default,
-        opacity: 0.6,
+        backgroundColor: colors.accent,
+        opacity: 0.4,
     },
 });

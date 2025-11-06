@@ -3,13 +3,14 @@ import { StyleSheet, View, ScrollView, Text, ActivityIndicator } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from '../../src/i18n/I18nProvider';
-import { Colors, Spacing, Typography } from '../../src/theme/design-tokens';
+import { Spacing, Typography, BorderRadius } from '../../src/theme/design-tokens';
 import { AppHeader } from '../../src/components/AppHeader';
 import { FollowSearchBar } from '../../src/components/follows/FollowSearchBar';
 import { FollowList } from '../../src/components/follows/FollowList';
 import Dialog from '../../src/components/DialogPopUp';
 import { useApiClient } from '../../src/hook/useApiClient';
 import { useAuth } from '../../src/context/AuthContext';
+import colors from '../../src/theme/colors';
 
 export default function FollowsScreen() {
     const { t } = useTranslation();
@@ -142,52 +143,52 @@ export default function FollowsScreen() {
     return (
         <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
             <AppHeader onBack={() => router.back()} />
-            <View style={styles.page}>
-                <ScrollView
-                    style={styles.scrollView}
-                    contentContainerStyle={styles.scrollContent}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                >
-                    <View style={styles.contentCard}>
-                        <FollowSearchBar
-                            value={query}
-                            onChangeText={setQuery}
-                            placeholder={t('follows.searchPlaceholder')}
-                            suggestions={suggestions}
-                            onSelectSuggestion={handleSelectSuggestion}
-                            privateLabel={t('follows.dropdown.private')}
-                            publicLabel={t('follows.dropdown.public')}
-                            followedIds={followedIds}
-                            followLabel={t('follows.actions.follow')}
-                            unfollowLabel={t('follows.actions.remove')}
-                        />
 
-                        <View style={styles.sectionHeader}>
-                            <Text style={styles.sectionTitle}>{t('follows.listTitle')}</Text>
-                            <Text style={styles.sectionSubtitle}>{t('follows.body')}</Text>
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.headerSection}>
+                    <Text style={styles.title}>{t('follows.listTitle')}</Text>
+                    <Text style={styles.subtitle}>{t('follows.body')}</Text>
+                    <View style={styles.accentLine} />
+                </View>
+
+                <View style={styles.card}>
+                    <FollowSearchBar
+                        value={query}
+                        onChangeText={setQuery}
+                        placeholder={t('follows.searchPlaceholder')}
+                        suggestions={suggestions}
+                        onSelectSuggestion={handleSelectSuggestion}
+                        privateLabel={t('follows.dropdown.private')}
+                        publicLabel={t('follows.dropdown.public')}
+                        followedIds={followedIds}
+                        followLabel={t('follows.actions.follow')}
+                        unfollowLabel={t('follows.actions.remove')}
+                    />
+
+                    {isLoading ? (
+                        <View style={styles.loaderContainer}>
+                            <ActivityIndicator color={colors.accent} />
                         </View>
-
-                        {isLoading ? (
-                            <View style={styles.loaderContainer}>
-                                <ActivityIndicator color={Colors.primary} />
-                            </View>
-                        ) : follows.length === 0 ? (
-                            <Text style={styles.emptyState}>{t('follows.empty')}</Text>
-                        ) : (
-                            <FollowList
-                                follows={follows}
-                                onViewStats={handleViewStats}
-                                onRemovePress={setFollowToRemove}
-                                privateLabel={t('follows.status.private')}
-                                publicLabel={t('follows.status.public')}
-                                viewStatsLabel={t('follows.actions.viewStats')}
-                                removeLabel={t('follows.actions.remove')}
-                            />
-                        )}
-                    </View>
-                </ScrollView>
-            </View>
+                    ) : follows.length === 0 ? (
+                        <Text style={styles.emptyState}>{t('follows.empty')}</Text>
+                    ) : (
+                        <FollowList
+                            follows={follows}
+                            onViewStats={handleViewStats}
+                            onRemovePress={setFollowToRemove}
+                            privateLabel={t('follows.status.private')}
+                            publicLabel={t('follows.status.public')}
+                            viewStatsLabel={t('follows.actions.viewStats')}
+                            removeLabel={t('follows.actions.remove')}
+                        />
+                    )}
+                </View>
+            </ScrollView>
 
             <Dialog
                 visible={Boolean(selectedUser && !selectedUser.isPrivate)}
@@ -240,46 +241,70 @@ export default function FollowsScreen() {
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: Colors.background.primary,
-    },
-    page: {
-        flex: 1,
+        backgroundColor: colors.background,
     },
     scrollView: {
         flex: 1,
     },
-    scrollContent: {
-        paddingBottom: Spacing.xxxl,
-        gap: Spacing.xl,
-        alignItems: 'stretch',
-    },
-    contentCard: {
+    content: {
+        flexGrow: 1,
         width: '100%',
-        maxWidth: 420,
+        maxWidth: 380,
         alignSelf: 'center',
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xl,
         gap: Spacing.xl,
+        alignItems: 'center',
+    },
+    headerSection: {
+        alignItems: 'center',
+        gap: Spacing.sm,
+    },
+    title: {
+        color: colors.accent,
+        fontSize: Typography.h2.fontSize + 2,
+        fontWeight: '800',
+        letterSpacing: 0.8,
+        textTransform: 'uppercase',
+        textAlign: 'center',
+    },
+    subtitle: {
+        color: colors.secondaryText,
+        fontSize: Typography.body.fontSize,
+        textAlign: 'center',
+        maxWidth: 320,
+    },
+    accentLine: {
+        width: 120,
+        height: 2,
+        backgroundColor: colors.accent,
+        opacity: 0.6,
+        borderRadius: 1,
+    },
+    card: {
+        width: '100%',
+        backgroundColor: colors.surface,
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1,
+        borderColor: colors.accent,
+        padding: Spacing.lg,
+        gap: Spacing.lg,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 6,
+        elevation: 2,
     },
     loaderContainer: {
-        paddingVertical: Spacing.xl,
+        paddingVertical: Spacing.lg,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    sectionHeader: {
-        gap: Spacing.sm,
-    },
-    sectionTitle: {
-        color: Colors.text.primary,
-        fontSize: Typography.h3.fontSize,
-        fontWeight: Typography.h3.fontWeight,
-    },
-    sectionSubtitle: {
-        color: Colors.text.secondary,
-        fontSize: Typography.body.fontSize,
-    },
     emptyState: {
-        color: Colors.text.secondary,
+        color: colors.secondaryText,
         fontSize: Typography.body.fontSize,
         textAlign: 'center',
-        marginTop: Spacing.lg,
+        marginTop: Spacing.md,
     },
 });
