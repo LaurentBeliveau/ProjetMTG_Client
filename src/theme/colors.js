@@ -5,5 +5,6 @@ export default {
     text: '#F8F4E8',
     secondaryText: '#C6BCA6',
     accent: '#D8B03E',
-    shadow: 'rgba(255,255,255,0.05)'
+    shadow: 'rgba(255,255,255,0.05)',
+    box: '#797979'
 };
