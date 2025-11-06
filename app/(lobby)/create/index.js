@@ -7,12 +7,14 @@ import React, {useEffect, useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
 import {Ionicons} from "@expo/vector-icons";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
+import {useRouter} from "expo-router";
 
 export default function CreateGameScreen() {
     const {t} = useTranslation();
-    const { player } = useApiClient();
+    const router = useRouter();
+    const { player, game } = useApiClient();
     const [players, setPlayers] = useState([]);
-    const [gameId] = useState('g-1'); // fake for now
+    const [gameId, setGameId] = useState(null);
     const [pin] = useState('316 002'); // fake pin
 
     useEffect(() => {
@@ -53,6 +55,30 @@ export default function CreateGameScreen() {
         if (target < 0 || target >= newPlayers.length) return;
         [newPlayers[index], newPlayers[target]] = [newPlayers[target], newPlayers[index]];
         setPlayers(newPlayers);
+    };
+    const startGame = async () => {
+        try {
+            const { data, error } = await game.createGame({
+                players: players.map(p => ({
+                    user_uuid: p.user_uuid || null,
+                    deck_id: p.deck_id || null,
+                    color: p.color || '#555555',
+                    anonymous: p.anonymous || false,
+                })),
+            });
+
+            if (error) {
+                console.error('Error creating game:', error);
+                return;
+            }
+
+            if (data && data.id) {
+                setGameId(data.id);
+                router.push(`/game/${data.id}`);
+            }
+        } catch (err) {
+            console.error('Unexpected error creating game:', err);
+        }
     };
 
     const getPreviewImage = (count) => {
@@ -105,7 +131,9 @@ export default function CreateGameScreen() {
             )}
 
             {/* Start button */}
-            <TouchableOpacity style={styles.startButton}>
+            <TouchableOpacity style={styles.startButton}
+                  onPress={() => startGame()}
+            >
                 <Text style={styles.startText}>{t('create.start')}</Text>
             </TouchableOpacity>
         </SafeAreaView>
