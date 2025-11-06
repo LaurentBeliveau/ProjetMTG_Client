@@ -1,4 +1,3 @@
-import React, {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -15,7 +14,7 @@ export default function Home() {
     const {t, language, setLanguage} = useTranslation();
     const { user } = useAuth();
 
-    const dialogUserName = useMemo(() => user?.username || 'UserTest', [user]);
+    //const dialogUserName = useMemo(() => user?.username || 'UserTest', [user]);
 
     const toggleLanguage = () => {
         setLanguage(language === 'en' ? 'fr' : 'en');
