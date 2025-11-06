@@ -6,13 +6,11 @@ import {useRouter} from 'expo-router';
 import HeaderLogo from '../src/components/HeaderLogo';
 import ActionButton from '../src/components/ActionButton';
 import colors from '../src/theme/colors';
-import Dialog from '../src/components/DialogPopUp';
 import {useTranslation} from '../src/i18n/I18nProvider';
 import { useAuth } from '../src/context/AuthContext';
 
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
-    const [foundOpen, setFoundOpen] = useState(false);
     const router = useRouter();
     const {t, language, setLanguage} = useTranslation();
     const { user } = useAuth();
@@ -43,9 +41,9 @@ export default function Home() {
                 <View style={styles.buttons}>
                     <ActionButton label={t('home.createGame')} onPress={() => router.push('/create')}/>
                     <ActionButton label={t('home.joinGame')} onPress={() => router.push('/join')}/>
-                    <ActionButton label={t('home.myDecks')} onPress={() => console.log('Decks pressed')}/>
-                    <ActionButton label={t('home.stats')} onPress={() => console.log('Stats pressed')}/>
-                    <ActionButton label={t('home.friends')} onPress={() => console.log('Friends pressed')}/>
+                    <ActionButton label={t('home.myDecks')} onPress={() => router.push('/decks')}/>
+                    <ActionButton label={t('home.stats')} onPress={() => router.push('/stats')}/>
+                    <ActionButton label={t('home.follows')} onPress={() => router.push('/follows')}/>
                 </View>
                 <Pressable
                     onPress={toggleLanguage}
@@ -53,15 +51,6 @@ export default function Home() {
                 >
                     <Text style={styles.langText}>{t('home.languageToggle')}</Text>
                 </Pressable>
-                <Dialog
-                    visible={foundOpen}
-                    onClose={() => setFoundOpen(false)}
-                    title={t('home.dialog.title', {name: dialogUserName})}
-                    actions={[
-                        {label: t('home.dialog.viewStats'), variant: 'ghost', onPress: () => console.log('stats')},
-                        {label: t('home.dialog.addFriend'), variant: 'primary', onPress: () => console.log('add friend')}
-                    ]}
-                />
             </SafeAreaView>
         </LinearGradient>
     );
