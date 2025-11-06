@@ -1,48 +1,68 @@
-import React, {useEffect, useState} from 'react';
-import {SafeAreaView} from 'react-native-safe-area-context';
-//import {useLocalSearchParams} from 'expo-router';
-//import colors from '../../src/theme/colors';
-//import {useTranslation} from '../../src/i18n/I18nProvider';
-import {StyleSheet, Alert, View, Text, TouchableOpacity} from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import {
+    StyleSheet,
+    Alert,
+    View,
+    Text,
+    TouchableOpacity,
+    ActivityIndicator,
+} from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
+import palette from '../../src/theme/colors';
+import { useApiClient } from '../../src/hook/useApiClient';
+
+const INITIAL_LIFE = 40;
+
+function normalizeParam(value) {
+    if (Array.isArray(value)) {
+        return value[0];
+    }
+    return value;
+}
+
+function formatPlayers(rawPlayers, joinedPlayerId) {
+    const formatted = (rawPlayers || []).map((player, index) => ({
+        id: player.id,
+        name: player.name || `Joueur ${index + 1}`,
+        life: typeof player.life === 'number' ? player.life : INITIAL_LIFE,
+        color: player.color || '#f3f3f3',
+        isTurn: Boolean(player.isTurn),
+        isSelf: joinedPlayerId != null && Number(player.id) === Number(joinedPlayerId),
+        user_uuid: player.user_uuid,
+    }));
+
+    if (formatted.length > 0 && !formatted.some((p) => p.isTurn)) {
+        formatted[0].isTurn = true;
+    }
+
+    return formatted;
+}
 
 export default function GameScreen() {
-    //const {id} = useLocalSearchParams();
-    //const {t} = useTranslation();
-//TODO: gerer les couleurs personnalisées des joueurs
-    const [players, setPlayers] = useState([
-        { id: 1, name: 'Joueur 1', life: 20, isTurn: true },
-        { id: 2, name: 'Joueur 2', life: 20, isTurn: false },
-        { id: 3, name: 'Joueur 3', life: 20, isTurn: false },
-        { id: 4, name: 'Joueur 4', life: 20, isTurn: false },
-        { id: 5, name: 'Joueur 5', life: 20, isTurn: false },
-    ]);
+    const params = useLocalSearchParams();
+    const gameId = normalizeParam(params.id);
+    const joinedPlayerId = normalizeParam(params.joinedPlayerId);
+    const { player } = useApiClient();
 
-    // Timer of the game
+    const [players, setPlayers] = useState([]);
     const [elapsedTime, setElapsedTime] = useState(0);
+    const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
+
     useEffect(() => {
         const interval = setInterval(() => {
             setElapsedTime((prev) => prev + 1);
         }, 1000);
 
-        // nettoyage à la fermeture du composant
         return () => clearInterval(interval);
     }, []);
-    const formatTime = (seconds) => {
-        const minutes = Math.floor(seconds / 60);
-        const secs = seconds % 60;
-        return `${minutes.toString().padStart(2, '0')}:${secs
-            .toString()
-            .padStart(2, '0')}`;
-    };
 
     useEffect(() => {
         const lockOrientation = async () => {
             try {
-                await ScreenOrientation.lockAsync(
-                    ScreenOrientation.OrientationLock.LANDSCAPE
-                );
+                await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
             } catch (err) {
                 console.warn('Orientation lock failed:', err.message);
                 Alert.alert('Orientation', 'Le mode paysage est requis.');
@@ -53,6 +73,56 @@ export default function GameScreen() {
         return () => ScreenOrientation.unlockAsync();
     }, []);
 
+    useEffect(() => {
+        if (!gameId) {
+            return;
+        }
+
+        let isMounted = true;
+        const loadPlayers = async () => {
+            setIsLoadingPlayers(true);
+            try {
+                const { data, error } = await player.getPlayers(gameId);
+                if (!isMounted) {
+                    return;
+                }
+
+                if (error) {
+                    console.error('Failed to fetch players:', error);
+                    Alert.alert('Partie', 'Impossible de récupérer les joueurs.');
+                    setPlayers([]);
+                    return;
+                }
+
+                setPlayers(formatPlayers(data, joinedPlayerId));
+            } catch (err) {
+                if (!isMounted) {
+                    return;
+                }
+                console.error('Unexpected error while loading players:', err);
+                Alert.alert('Partie', 'Une erreur est survenue lors du chargement des joueurs.');
+                setPlayers([]);
+            } finally {
+                if (isMounted) {
+                    setIsLoadingPlayers(false);
+                }
+            }
+        };
+
+        loadPlayers();
+        return () => {
+            isMounted = false;
+        };
+        // player client is stable during a session; disabling exhaustive-deps avoids infinite loops
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [gameId, joinedPlayerId]);
+
+    const formatTime = (seconds) => {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    };
+
     const incrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
@@ -61,21 +131,21 @@ export default function GameScreen() {
         );
     };
 
-    // Cannot go below 0
     const decrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
-                p.id === id
-                    ? { ...p, life: Math.max(p.life - 1, 0) }
-                    : p
+                p.id === id ? { ...p, life: Math.max(p.life - 1, 0) } : p
             )
         );
     };
 
     const nextTurn = () => {
         setPlayers((prev) => {
+            if (!prev.length) {
+                return prev;
+            }
             const currentIndex = prev.findIndex((p) => p.isTurn);
-            const nextIndex = (currentIndex + 1) % prev.length;
+            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % prev.length;
             return prev.map((p, index) => ({
                 ...p,
                 isTurn: index === nextIndex,
@@ -83,62 +153,102 @@ export default function GameScreen() {
         });
     };
 
-    //TODO: implement leave game functionality
     const LeaveGame = () => {};
+
+    const displayPlayers = useMemo(() => players.slice(0, 5), [players]);
+    const [p1, p2, p3, p4, p5] = displayPlayers;
 
     return (
         <SafeAreaView style={styles.containerSafe}>
-            <View style={styles.containerPrincipal}>
-                <View style={styles.containerDoubleCard}>
-                    <PlayerCard
-                        player={players[0].name}
-                        life={players[0].life}
-                        isTurn={players[0].isTurn}
-                        onIncrement={() => incrementLife(players[0].id)}
-                        onDecrement={() => decrementLife(players[0].id)}
-                        isReversed={true} />
-                    <PlayerCard
-                        player={players[1].name}
-                        life={players[1].life}
-                        isTurn={players[1].isTurn}
-                        onIncrement={() => incrementLife(players[1].id)}
-                        onDecrement={() => decrementLife(players[1].id)}
-                        isReversed={true} />
+            {isLoadingPlayers ? (
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color={palette.accent} />
+                    <Text style={styles.loadingText}>Chargement des joueurs...</Text>
                 </View>
-                <View style={styles.middle}>
-                    <Text style={styles.timerText}>{formatTime(elapsedTime)}</Text>
-                    <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
-                        <Text style={styles.customButtonText}>Prochain Tour</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.customButton} onPress={LeaveGame}>
-                        <Text style={styles.customButtonText}>Quitter</Text>
-                    </TouchableOpacity>
+            ) : (
+                <View style={styles.containerPrincipal}>
+                    <View style={styles.containerDoubleCard}>
+                        {p1 && (
+                            <PlayerCard
+                                key={p1.id}
+                                player={p1.name}
+                                life={p1.life}
+                                color={p1.color}
+                                isTurn={p1.isTurn}
+                                isSelf={p1.isSelf}
+                                onIncrement={() => incrementLife(p1.id)}
+                                onDecrement={() => decrementLife(p1.id)}
+                                isReversed
+                            />
+                        )}
+                        {p2 && (
+                            <PlayerCard
+                                key={p2.id}
+                                player={p2.name}
+                                life={p2.life}
+                                color={p2.color}
+                                isTurn={p2.isTurn}
+                                isSelf={p2.isSelf}
+                                onIncrement={() => incrementLife(p2.id)}
+                                onDecrement={() => decrementLife(p2.id)}
+                                isReversed
+                            />
+                        )}
+                    </View>
+
+                    <View style={styles.middle}>
+                        <Text style={styles.timerText}>{formatTime(elapsedTime)}</Text>
+                        <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
+                            <Text style={styles.customButtonText}>Prochain Tour</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.customButton} onPress={LeaveGame}>
+                            <Text style={styles.customButtonText}>Quitter</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    <View style={styles.containerDoubleCard}>
+                        {p4 && (
+                            <PlayerCard
+                                key={p4.id}
+                                player={p4.name}
+                                life={p4.life}
+                                color={p4.color}
+                                isTurn={p4.isTurn}
+                                isSelf={p4.isSelf}
+                                onIncrement={() => incrementLife(p4.id)}
+                                onDecrement={() => decrementLife(p4.id)}
+                            />
+                        )}
+                        {p5 && (
+                            <PlayerCard
+                                key={p5.id}
+                                player={p5.name}
+                                life={p5.life}
+                                color={p5.color}
+                                isTurn={p5.isTurn}
+                                isSelf={p5.isSelf}
+                                onIncrement={() => incrementLife(p5.id)}
+                                onDecrement={() => decrementLife(p5.id)}
+                            />
+                        )}
+                    </View>
                 </View>
-                <View style={styles.containerDoubleCard}>
+            )}
+            {p3 && !isLoadingPlayers && (
+                <View style={styles.containerSimpleCard}>
                     <PlayerCard
-                        player={players[4].name}
-                        life={players[4].life}
-                        isTurn={players[4].isTurn}
-                        onIncrement={() => incrementLife(players[4].id)}
-                        onDecrement={() => decrementLife(players[4].id)}
+                        key={p3.id}
+                        player={p3.name}
+                        life={p3.life}
+                        color={p3.color}
+                        isTurn={p3.isTurn}
+                        isSelf={p3.isSelf}
+                        onIncrement={() => incrementLife(p3.id)}
+                        onDecrement={() => decrementLife(p3.id)}
+                        isEdge
                     />
-                    <PlayerCard
-                        player={players[3].name}
-                        life={players[3].life}
-                        isTurn={players[3].isTurn}
-                        onIncrement={() => incrementLife(players[3].id)}
-                        onDecrement={() => decrementLife(players[3].id)}/>
                 </View>
-            </View>
-            <View style={styles.containerSimpleCard}>
-                <PlayerCard
-                    player={players[2].name}
-                    life={players[3].life}
-                    isTurn={players[2].isTurn}
-                    onIncrement={() => incrementLife(players[2].id)}
-                    onDecrement={() => decrementLife(players[2].id)}
-                    isEdge={true} />
-            </View>
+            )}
         </SafeAreaView>
     );
 }
@@ -146,45 +256,53 @@ export default function GameScreen() {
 const styles = StyleSheet.create({
     containerSafe: {
         flex: 1,
-        backgroundColor: '#000000',
+        backgroundColor: palette.background,
         paddingTop: 20,
         flexDirection: 'row',
     },
+    loadingContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+    },
+    loadingText: {
+        color: palette.secondaryText,
+        fontSize: 18,
+        fontWeight: '600',
+    },
     containerPrincipal: {
         flex: 1,
+        paddingHorizontal: 20,
+        gap: 20,
     },
     containerDoubleCard: {
-        flex: 1,               // chaque ligne = 50 % de la hauteur
+        flex: 1,
         flexDirection: 'row',
-        justifyContent: 'space-evenly', // espace égal entre les cartes
-        alignItems: 'stretch',          // cartes à même hauteur
-        minHeight: 70,
+        justifyContent: 'space-evenly',
+        alignItems: 'stretch',
+        minHeight: 120,
         gap: 20,
     },
     middle: {
-        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 40,
     },
     containerSimpleCard: {
-
         justifyContent: 'center',
         alignItems: 'center',
         paddingLeft: 20,
     },
-    simpleCard: {
-        transform: [{ rotate: '90deg' }],
-    },
     customButton: {
-        backgroundColor: '#6d080c',
+        backgroundColor: palette.accent,
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 8,
     },
     customButtonText: {
-        color: '#fff',
+        color: palette.background,
         fontSize: 18,
         fontWeight: 'bold',
         textAlign: 'center',
@@ -192,13 +310,11 @@ const styles = StyleSheet.create({
     timerText: {
         fontSize: 28,
         fontWeight: 'bold',
-        color: '#ffffff',
-        backgroundColor: 'rgba(120,120,120,0.25)', // léger fond semi-transparent pour contraste
+        color: palette.text,
+        backgroundColor: 'rgba(120,120,120,0.25)',
         paddingVertical: 8,
         paddingHorizontal: 20,
         borderRadius: 10,
         overflow: 'hidden',
-        minWidth: 130,
-        paddingLeft:20,
     },
 });

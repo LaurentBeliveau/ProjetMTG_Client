@@ -1,5 +1,14 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View, Pressable, ScrollView, PanResponder } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    PanResponder,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,10 +19,13 @@ import { TextInput } from '../../../src/components/ui/text-input';
 import { Button } from '../../../src/components/ui/button';
 import { AppHeader } from '../../../src/components/AppHeader';
 import palette from '../../../src/theme/colors';
+import { useApiClient } from '../../../src/hook/useApiClient';
+import { useAuth } from '../../../src/context/AuthContext';
 
+const FONT_SCALE = 1.12;
 const HUE_GRADIENT_COLORS = ['#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'];
 const SLIDER_HANDLE_SIZE = 32;
-const FONT_SCALE = 1.12;
+
 function hueToHex(hue) {
     const normalizedHue = ((hue % 360) + 360) % 360;
     const segment = normalizedHue / 60;
@@ -47,24 +59,130 @@ function hueToHex(hue) {
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
+function hexToHue(hex) {
+    if (typeof hex !== 'string' || !hex.startsWith('#')) {
+        return 0;
+    }
+
+    const normalized = hex.slice(1);
+    const parseChannel = (value) => parseInt(value.length === 1 ? value + value : value, 16);
+    const r = parseChannel(normalized.substring(0, normalized.length === 3 ? 1 : 2));
+    const g = parseChannel(normalized.substring(normalized.length === 3 ? 1 : 2, normalized.length === 3 ? 2 : 4));
+    const b = parseChannel(normalized.substring(normalized.length === 3 ? 2 : 4, normalized.length === 3 ? 3 : 6));
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+
+    if (delta === 0) {
+        return 0;
+    }
+
+    let hue;
+    if (max === r) {
+        hue = ((g - b) / delta) % 6;
+    } else if (max === g) {
+        hue = (b - r) / delta + 2;
+    } else {
+        hue = (r - g) / delta + 4;
+    }
+
+    hue *= 60;
+    if (hue < 0) {
+        hue += 360;
+    }
+
+    return Math.round(hue);
+}
+
 export default function JoinGameScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
+    const { user } = useAuth();
+    const { color, deck, player, game } = useApiClient();
 
     const [gameCode, setGameCode] = useState('');
-    const [hue, setHue] = useState(0);
-    const selectedColor = useMemo(() => hueToHex(hue), [hue]);
-    const [selectedDeck, setSelectedDeck] = useState(null);
+    const [colors, setColors] = useState([]);
+    const [decks, setDecks] = useState([]);
+    const [selectedDeckId, setSelectedDeckId] = useState(null);
     const [deckMenuOpen, setDeckMenuOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [isFetching, setIsFetching] = useState(true);
+    const [errorMessage, setErrorMessage] = useState(null);
     const [sliderWidth, setSliderWidth] = useState(0);
-    const decks = [
-        { id: 1, name: 'Deck 1' },
-        { id: 2, name: 'Deck 2' },
-        { id: 3, name: 'Deck 3' },
-        { id: 4, name: 'Deck 4' },
-    ];
+    const [hue, setHue] = useState(0);
+    const [hasInitialColorSet, setHasInitialColorSet] = useState(false);
+
+    useEffect(() => {
+        let isMounted = true;
+        const fetchData = async () => {
+            setIsFetching(true);
+            try {
+                const [{ data: colorData, error: colorError }, { data: deckData, error: deckError }] =
+                    await Promise.all([color.getColors(), deck.getDecks()]);
+
+                if (!isMounted) {
+                    return;
+                }
+
+                if (colorError || deckError) {
+                    setErrorMessage('Impossible de récupérer les données. Veuillez réessayer.');
+                    setColors([]);
+                    setDecks([]);
+                    return;
+                }
+
+                setErrorMessage(null);
+                setColors(colorData || []);
+                setDecks(deckData || []);
+
+                if (!hasInitialColorSet && (colorData || []).length) {
+                    setHue(hexToHue(colorData[0].hexadecimal));
+                    setHasInitialColorSet(true);
+                }
+            } catch (err) {
+                if (!isMounted) {
+                    return;
+                }
+                console.warn('Failed to fetch join game data:', err);
+                setErrorMessage('Une erreur est survenue. Veuillez réessayer.');
+                setColors([]);
+                setDecks([]);
+            } finally {
+                if (isMounted) {
+                    setIsFetching(false);
+                }
+            }
+        };
+
+        fetchData();
+        return () => {
+            isMounted = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        if (!selectedDeckId && decks.length > 0) {
+            setSelectedDeckId(decks[0].id);
+        }
+    }, [decks, selectedDeckId]);
+
+    const handleGameCodeChange = useCallback((value) => {
+        const digitsOnly = value.replace(/\D/g, '').slice(0, 6);
+        const grouped = digitsOnly.replace(/(.{3})/g, '$1 ').trim();
+        setGameCode(grouped);
+    }, []);
+
+    const sanitizedGameCode = useMemo(() => gameCode.replace(/\D/g, ''), [gameCode]);
+    const selectedDeck = useMemo(
+        () => decks.find((d) => d.id === selectedDeckId) || null,
+        [decks, selectedDeckId]
+    );
+    const selectedColor = useMemo(() => hueToHex(hue), [hue]);
+
+    const joinDisabled = !sanitizedGameCode || !selectedColor || !selectedDeck || loading || isFetching;
 
     const handleHueForLocation = useCallback((locationX) => {
         if (!sliderWidth) {
@@ -91,17 +209,51 @@ export default function JoinGameScreen() {
         )
         : 0;
 
-    const handleJoinGame = async () => {
-        if (gameCode && selectedColor && selectedDeck) {
-            setLoading(true);
-            console.log('Join game:', { gameCode, color: selectedColor, deck: selectedDeck });
-            // TODO: Implémenter la logique de rejoindre une partie
-            setTimeout(() => {
-                setLoading(false);
-                // router.push(`/game/${gameCode}`);
-            }, 1000);
+    const handleJoinGame = useCallback(async () => {
+        if (joinDisabled) {
+            return;
         }
-    };
+        setLoading(true);
+
+        try {
+            const { data: games, error: gamesError } = await game.getGames();
+            if (gamesError) {
+                Alert.alert(t('join.pageTitle'), 'Impossible de vérifier la partie. Réessayez plus tard.');
+                return;
+            }
+
+            const gameExists = (games || []).some((g) => String(g.id) === sanitizedGameCode);
+            if (!gameExists) {
+                Alert.alert(t('join.pageTitle'), 'Code de partie invalide.');
+                return;
+            }
+
+            const payload = {
+                user_uuid: user?.id ?? `anon-${Date.now()}`,
+                name: user?.username ?? 'Invité',
+                deck_id: selectedDeck.id,
+                color: selectedColor,
+                anonymous: !user || user.isAnonymous,
+            };
+
+            const { data: joinedPlayer, error: joinError } = await player.addPlayer(sanitizedGameCode, payload);
+            if (joinError || !joinedPlayer) {
+                Alert.alert(t('join.pageTitle'), 'Impossible de rejoindre la partie pour le moment.');
+                return;
+            }
+
+            setDeckMenuOpen(false);
+            router.push({
+                pathname: '/game/[id]',
+                params: { id: sanitizedGameCode, joinedPlayerId: String(joinedPlayer.id) },
+            });
+        } catch (err) {
+            console.error('Join game failed:', err);
+            Alert.alert(t('join.pageTitle'), 'Une erreur inattendue est survenue.');
+        } finally {
+            setLoading(false);
+        }
+    }, [joinDisabled, game, router, sanitizedGameCode, selectedDeck, selectedColor, player, t, user]);
 
     return (
         <View style={styles.container}>
@@ -125,9 +277,9 @@ export default function JoinGameScreen() {
                     <TextInput
                         placeholder={t('join.codePlaceholder')}
                         value={gameCode}
-                        onChangeText={setGameCode}
+                        onChangeText={handleGameCodeChange}
                         keyboardType="numeric"
-                        maxLength={6}
+                        maxLength={7}
                         style={styles.codeInput}
                     />
                 </View>
@@ -166,47 +318,89 @@ export default function JoinGameScreen() {
                             <Text style={styles.colorPreviewLabel}>{selectedColor}</Text>
                         </View>
                     </View>
+                    {isFetching ? (
+                        <ActivityIndicator size="small" color={palette.accent} />
+                    ) : colors.length ? (
+                        <View style={styles.colorOptions}>
+                            {colors.map((colorOption) => {
+                                const optionHue = hexToHue(colorOption.hexadecimal);
+                                const isSelectedOption = Math.abs(optionHue - hue) <= 5;
+                                return (
+                                    <Pressable
+                                        key={colorOption.id}
+                                        style={[
+                                            styles.colorOptionChip,
+                                            isSelectedOption && styles.colorOptionChipSelected,
+                                        ]}
+                                        onPress={() => setHue(optionHue)}
+                                    >
+                                        <View
+                                            style={[styles.colorSwatchChip, { backgroundColor: colorOption.hexadecimal }]}
+                                        />
+                                        <Text style={styles.colorChipLabel}>{colorOption.name}</Text>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                    ) : (
+                        <Text style={styles.emptyMessage}>Aucune couleur disponible.</Text>
+                    )}
                 </View>
 
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>{t('join.deckLabel')}</Text>
-                    <Pressable
-                        style={styles.deckButton}
-                        onPress={() => setDeckMenuOpen(!deckMenuOpen)}
-                    >
-                        <Text style={styles.deckButtonText}>
-                            {selectedDeck ? `Deck ${selectedDeck}` : t('join.deckPlaceholder')}
-                        </Text>
-                        <Text style={styles.deckButtonIcon}>
-                            {deckMenuOpen ? '▲' : '▼'}
-                        </Text>
-                    </Pressable>
+                    {isFetching && !decks.length ? (
+                        <ActivityIndicator size="small" color={palette.accent} />
+                    ) : decks.length ? (
+                        <>
+                            <Pressable
+                                style={styles.deckButton}
+                                onPress={() => setDeckMenuOpen((prev) => !prev)}
+                            >
+                                <Text style={styles.deckButtonText}>
+                                    {selectedDeck
+                                        ? selectedDeck.info?.name || selectedDeck.name
+                                        : t('join.deckPlaceholder')}
+                                </Text>
+                                <Text style={styles.deckButtonIcon}>
+                                    {deckMenuOpen ? '▲' : '▼'}
+                                </Text>
+                            </Pressable>
 
-                    {deckMenuOpen && (
-                        <View style={styles.deckMenu}>
-                            {decks.map((deck) => (
-                                <Pressable
-                                    key={deck.id}
-                                    style={[
-                                        styles.deckMenuItem,
-                                        selectedDeck === deck.id && styles.deckMenuItemSelected
-                                    ]}
-                                    onPress={() => {
-                                        setSelectedDeck(deck.id);
-                                        setDeckMenuOpen(false);
-                                    }}
-                                >
-                                    <Text style={[
-                                        styles.deckMenuItemText,
-                                        selectedDeck === deck.id && styles.deckMenuItemTextSelected
-                                    ]}>
-                                        {deck.name}
-                                    </Text>
-                                </Pressable>
-                            ))}
-                        </View>
+                            {deckMenuOpen && (
+                                <View style={styles.deckMenu}>
+                                    {decks.map((deckOption) => (
+                                        <Pressable
+                                            key={deckOption.id}
+                                            style={[
+                                                styles.deckMenuItem,
+                                                selectedDeckId === deckOption.id && styles.deckMenuItemSelected,
+                                            ]}
+                                            onPress={() => {
+                                                setSelectedDeckId(deckOption.id);
+                                                setDeckMenuOpen(false);
+                                            }}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.deckMenuItemText,
+                                                    selectedDeckId === deckOption.id &&
+                                                    styles.deckMenuItemTextSelected,
+                                                ]}
+                                            >
+                                                {deckOption.info?.name || deckOption.name}
+                                            </Text>
+                                        </Pressable>
+                                    ))}
+                                </View>
+                            )}
+                        </>
+                    ) : (
+                        <Text style={styles.emptyMessage}>Aucun deck disponible.</Text>
                     )}
                 </View>
+
+                {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
             </ScrollView>
 
             <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
@@ -214,7 +408,7 @@ export default function JoinGameScreen() {
                     title={t('join.button')}
                     onPress={handleJoinGame}
                     loading={loading}
-                    disabled={!gameCode || !selectedColor || !selectedDeck}
+                    disabled={joinDisabled}
                     fullWidth
                     size="large"
                 />
@@ -355,6 +549,39 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         minWidth: 108,
     },
+    colorOptions: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: Spacing.sm,
+        justifyContent: 'center',
+    },
+    colorOptionChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.xs,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: `${palette.accent}66`,
+        backgroundColor: palette.surfaceHover,
+    },
+    colorOptionChipSelected: {
+        borderColor: palette.accent,
+        backgroundColor: palette.surface,
+    },
+    colorSwatchChip: {
+        width: 16,
+        height: 16,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: palette.background,
+    },
+    colorChipLabel: {
+        color: palette.text,
+        fontSize: Typography.body.fontSize,
+        fontWeight: '600',
+    },
     deckButton: {
         backgroundColor: palette.surfaceHover,
         flexDirection: 'row',
@@ -403,6 +630,17 @@ const styles = StyleSheet.create({
     },
     deckMenuItemTextSelected: {
         fontWeight: '700',
+    },
+    emptyMessage: {
+        color: palette.secondaryText,
+        fontSize: Typography.body.fontSize,
+        textAlign: 'center',
+    },
+    errorText: {
+        color: '#ff6b6b',
+        fontSize: Typography.body.fontSize,
+        textAlign: 'center',
+        fontWeight: '600',
     },
     footer: {
         paddingHorizontal: Spacing.xl,
