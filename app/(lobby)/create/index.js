@@ -111,50 +111,58 @@ export default function CreateGameScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.header}>
             <AppHeader onBack={() => router.back()}/>
 
-            <Text style={styles.pin}>PIN : {pin}</Text>
+            <View style={styles.container}>
 
-            <View style={styles.previewContainer}>
-                <Image
-                    style={styles.previewImage}
-                    source={getPreviewImage(players.length)}
-                    resizeMode="stretch"
+                <Text style={styles.pin}>PIN : {pin}</Text>
+
+                <View style={styles.previewContainer}>
+                    <Image
+                        style={styles.previewImage}
+                        source={getPreviewImage(players.length)}
+                        resizeMode="stretch"
+                    />
+                </View>
+
+                <FlatList
+                    data={players}
+                    keyExtractor={(item) => item.id.toString()}
+                    renderItem={({ item, index }) => (
+                        <PlayerBubble
+                            item={item}
+                            index={index}
+                            onRemove={removePlayer}
+                            onMove={movePlayer}
+                        />
+                    )}
+                    style={styles.list}
                 />
+
+                {players.length < 5 && (
+                    <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
+                        <Ionicons name="add" size={28} color="white" />
+                    </TouchableOpacity>
+                )}
+
+                {/* Start button */}
+                <TouchableOpacity style={styles.startButton}
+                                  onPress={() => startGame()}
+                >
+                    <Text style={styles.startText}>{t('create.start')}</Text>
+                </TouchableOpacity>
             </View>
 
-            <FlatList
-                data={players}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item, index }) => (
-                    <PlayerBubble
-                        item={item}
-                        index={index}
-                        onRemove={removePlayer}
-                        onMove={movePlayer}
-                    />
-                )}
-                style={styles.list}
-            />
-
-            {players.length < 5 && (
-                <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
-                    <Ionicons name="add" size={28} color="white" />
-                </TouchableOpacity>
-            )}
-
-            {/* Start button */}
-            <TouchableOpacity style={styles.startButton}
-                  onPress={() => startGame()}
-            >
-                <Text style={styles.startText}>{t('create.start')}</Text>
-            </TouchableOpacity>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    header: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
     container: {
         flex: 1,
         backgroundColor: colors.background,
@@ -203,12 +211,11 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 60,
         marginTop: 10,
+        marginBottom: 10,
     },
     startText: {
         color: 'white',
         fontSize: 20,
         fontWeight: 'bold',
-        backgroundColor: colors.background,
-        padding: 24
     },
 });
