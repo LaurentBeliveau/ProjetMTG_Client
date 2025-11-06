@@ -1,15 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useLocalSearchParams} from 'expo-router';
-import colors from '../../src/theme/colors';
-import {useTranslation} from '../../src/i18n/I18nProvider';
+//import {useLocalSearchParams} from 'expo-router';
+//import colors from '../../src/theme/colors';
+//import {useTranslation} from '../../src/i18n/I18nProvider';
 import {StyleSheet, Alert, View, Text, TouchableOpacity} from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
 
 export default function GameScreen() {
-    const {id} = useLocalSearchParams();
-    const {t} = useTranslation();
+    //const {id} = useLocalSearchParams();
+    //const {t} = useTranslation();
 //TODO: gerer les couleurs personnalisées des joueurs
     const [players, setPlayers] = useState([
         { id: 1, name: 'Joueur 1', life: 20, isTurn: true },
