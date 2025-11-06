@@ -11,7 +11,7 @@ export const translations = {
         'home.dialog.viewStats': 'View stats',
         'home.dialog.addFriend': 'Add friend',
 
-        'create.title': 'Create Game',
+        'create.start': 'Start',
         'create.body': 'Hook up your create game form here.',
 
         'join.title': 'Join Game',
@@ -61,7 +61,7 @@ export const translations = {
         'home.dialog.viewStats': 'Voir les statistiques',
         'home.dialog.addFriend': 'Ajouter en ami',
 
-        'create.title': 'Créer une partie',
+        'create.start': 'Démarrer',
         'create.body': 'Implémentez ici votre formulaire de création de partie.',
 
         'join.title': 'Rejoindre une partie',

@@ -1,15 +1,113 @@
-import { StyleSheet, Text } from 'react-native';
+import {FlatList, StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
+import PageHeader from "../../../src/components/ui/PageHeader";
+import React, {useEffect, useState} from "react";
+import {useApiClient} from "../../../src/hook/useApiClient";
+import {Ionicons} from "@expo/vector-icons";
+import PlayerBubble from "../../../src/components/game/PlayerBubble";
 
 export default function CreateGameScreen() {
     const {t} = useTranslation();
+    const { player } = useApiClient();
+    const [players, setPlayers] = useState([]);
+    const [gameId] = useState('g-1'); // fake for now
+    const [pin] = useState('316 002'); // fake pin
+
+    useEffect(() => {
+        const fetchPlayers = async () => {
+            const { data, error } = await player.getPlayers(gameId);
+            if (!error && data) setPlayers(data);
+        };
+        fetchPlayers();
+    }, []);
+
+    const addPlayer = async () => {
+        const randomId = Math.floor(Math.random() * 100000);
+        const payload = {
+            id: randomId,
+            user_uuid: `u-anon-${randomId}`,
+            game_id: gameId,
+            deck_id: null,
+            color: '#555555',
+            anonymous: true,
+        };
+
+        const { data, error } = await player.addPlayer(gameId, payload);
+        if (!error && data) {
+            setPlayers((prev) => [...prev, data]);
+        }
+    };
+
+    const removePlayer = async (id) => {
+        const { error } = await player.deletePlayer(id);
+        if (!error) {
+            setPlayers((prev) => prev.filter((p) => p.id !== id));
+        }
+    };
+
+    const movePlayer = (index, direction) => {
+        const newPlayers = [...players];
+        const target = index + direction;
+        if (target < 0 || target >= newPlayers.length) return;
+        [newPlayers[index], newPlayers[target]] = [newPlayers[target], newPlayers[index]];
+        setPlayers(newPlayers);
+    };
+
+    const getPreviewImage = (count) => {
+        switch (count) {
+            case 2:
+                return require('../../../assets/gamePreview/2_players.png');
+            case 3:
+                return require('../../../assets/gamePreview/3_players.png');
+            case 4:
+                return require('../../../assets/gamePreview/4_players.png');
+            case 5:
+                return require('../../../assets/gamePreview/5_players.png');
+            default:
+                return null; // no preview for this count
+        }
+    };
 
     return (
         <SafeAreaView style={styles.container}>
-            <Text style={styles.title}>{t('create.title')}</Text>
-            <Text style={styles.body}>{t('create.body')}</Text>
+            <PageHeader></PageHeader>
+
+            <Text style={styles.pin}>PIN : {pin}</Text>
+
+            <View style={styles.previewContainer}>
+                <Image
+                    style={styles.previewImage}
+                    source={getPreviewImage(players.length)}
+                    resizeMode="stretch"
+                />
+            </View>
+
+            <FlatList
+                data={players}
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item, index }) => (
+                    <PlayerBubble
+                        item={item}
+                        index={index}
+                        onRemove={removePlayer}
+                        onMove={movePlayer}
+                    />
+                )}
+                style={styles.list}
+            />
+
+            {players.length < 5 && (
+                <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
+                    <Ionicons name="add" size={28} color="white" />
+                </TouchableOpacity>
+            )}
+
+            {/* Start button */}
+            <TouchableOpacity style={styles.startButton}>
+                <Text style={styles.startText}>{t('create.start')}</Text>
+            </TouchableOpacity>
         </SafeAreaView>
     );
 }
@@ -17,11 +115,56 @@ export default function CreateGameScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: colors.background || '#1A1A1A',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+    },
+    pin: {
+        fontSize: 30,
+        color: '#333',
+        backgroundColor: '#999',
+        paddingHorizontal: 20,
+        paddingVertical: 5,
+        borderRadius: 6,
+        marginTop: 10,
+        fontWeight: 'bold',
+    },
+    previewContainer: {
+        backgroundColor: '#d3d3d3',
+        width: '90%',
+        height: 120,
+        marginVertical: 20,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.background,
-        padding: 24
+        borderRadius: 8,
     },
-    title: {color: colors.text, fontSize: 24, fontWeight: '700', marginBottom: 12},
-    body: {color: colors.secondaryText, fontSize: 16, textAlign: 'center'}
+    previewImage: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+    },
+    previewText: {
+        color: '#444',
+    },
+    list: {
+        width: '90%',
+    },
+    addButton: {
+        backgroundColor: '#7B0000',
+        borderRadius: 50,
+        padding: 10,
+        marginVertical: 10,
+    },
+    startButton: {
+        backgroundColor: '#7B0000',
+        borderRadius: 8,
+        paddingVertical: 10,
+        paddingHorizontal: 60,
+        marginTop: 10,
+    },
+    startText: {
+        color: 'white',
+        fontSize: 20,
+        fontWeight: 'bold',
+    },
 });
