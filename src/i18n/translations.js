@@ -26,6 +26,19 @@ export const translations = {
         'join.button': 'Join Game',
         'join.back': '← Back',
 
+        'decks.title': 'My Decks',
+        'decks.body': 'List and manage decks here.',
+        'decks.subtitle': 'Create, manage, and refine your decks.',
+        'decks.searchSection': 'Search',
+        'decks.searchPlaceholder': 'Search a deck name',
+        'decks.manage': 'Manage',
+        'decks.addDeck': 'Add a new deck',
+        'decks.importDeck': 'Import your deck',
+        'decks.list': 'List of your decks',
+        'decks.empty': 'Empty',
+        'decks.color': 'Color',
+        'decks.salt': 'Salt',
+
         'stats.title': 'Stats',
         'stats.body': 'Track performance metrics here.',
 
@@ -62,19 +75,6 @@ export const translations = {
         'stats.colors': 'Colors',
         'stats.time': 'Time/Tour',
         'stats.status': 'Private',
-
-        'decks.title': 'My Decks',
-        'decks.body': 'List and manage decks here.',
-        'decks.searchBtn': 'Search',
-        'decks.importDeck': 'Import Deck',
-        'decks.addDeck': 'Add Deck',
-        'decks.newDeckName': 'New Deck',
-        'decks.searchPlaceholder': 'Search for a deck',
-        'decks.empty': 'No decks found',
-        'decks.name': 'Name',
-        'decks.price': 'Price',
-        'decks.color': 'Color',
-        'decks.salt': 'Salt',
     },
     fr: {
         'home.logout': 'Déconnexion',
@@ -103,6 +103,18 @@ export const translations = {
         'join.button': 'Rejoindre la partie',
         'join.back': '← Retour',
 
+        'decks.title': 'Mes decks',
+        'decks.body': 'Listez et gérez vos decks ici.',
+        'decks.subtitle': 'Créez, gérez et affinez vos decks.',
+        'decks.searchSection': 'Rechercher',
+        'decks.searchPlaceholder': 'Rechercher un deck par son nom',
+        'decks.manage': 'Gérer',
+        'decks.addDeck': 'Ajouter un nouveau deck',
+        'decks.importDeck': 'Importer votre deck',
+        'decks.list': 'Liste de vos decks',
+        'decks.empty': 'Vide',
+        'decks.color': 'Couleur',
+        'decks.salt': 'Sel',
 
         'stats.title': 'Statistiques',
         'stats.body': 'Suivez vos indicateurs de performance ici.',
@@ -140,19 +152,6 @@ export const translations = {
         'stats.colors': 'Couleurs',
         'stats.time': 'Temps/Tour',
         'stats.status': 'Privé',
-
-        'decks.title': 'Mes decks',
-        'decks.body': 'Listez et gérez vos decks ici.',
-        'decks.searchBtn': 'Rechercher',
-        'decks.importDeck': 'Importer un deck',
-        'decks.addDeck': 'Créer un deck',
-        'decks.newDeckName': 'Nouveau deck',
-        'decks.searchPlaceholder': 'Rechercher un deck',
-        'decks.empty': 'Aucun deck trouvé',
-        'decks.name': 'Nom',
-        'decks.price': 'Prix',
-        'decks.color': 'Couleur',
-        'decks.salt': 'Sel',
     }
 };
 

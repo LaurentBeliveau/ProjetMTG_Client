@@ -1,13 +1,14 @@
-
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, TextInput, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useApiClient } from '../../src/hook/useApiClient';
-import colors from '../../src/theme/colors';
 import { AppHeader } from '../../src/components/AppHeader';
-import ActionButton from '../../src/components/ActionButton';
+import { Button } from '../../src/components/ui/button';
+import { TextInput } from '../../src/components/ui/text-input';
 import { useTranslation } from '../../src/i18n/I18nProvider';
+import { Spacing, Typography, BorderRadius } from '../../src/theme/design-tokens';
+import colors from '../../src/theme/colors';
 
 export default function DeckScreen() {
     const router = useRouter();
@@ -17,117 +18,177 @@ export default function DeckScreen() {
     const [allDecks, setAllDecks] = useState([]);
     const [decks, setDecks] = useState([]);
     const [search, setSearch] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const [isCreating, setIsCreating] = useState(false);
 
     useEffect(() => {
-        (async () => {
-            const { data } = await deck.getDecks();
-            if (data) {
-                setAllDecks(data);
-                setDecks(data);
+        const fetchDecks = async () => {
+            try {
+                setIsLoading(true);
+                const { data, error } = await deck.getDecks();
+                if (!error && data) {
+                    setAllDecks(data);
+                    setDecks(data);
+                }
+            } catch (err) {
+                console.error('Erreur lors du fetch des decks:', err);
+            } finally {
+                setIsLoading(false);
             }
-        })();
-    });
+        };
 
-    const handleSearch = () => {
-        if (search.trim() === '') {
+        fetchDecks()
+    }, []);
+
+
+
+
+    const handleSearch = (searchText) => {
+        setSearch(searchText);
+        if (searchText.trim() === '') {
             setDecks(allDecks);
         } else {
             const filtered = allDecks.filter(d =>
-                d.info.name.toLowerCase().includes(search.toLowerCase())
+                d.info.name.toLowerCase().includes(searchText.toLowerCase())
             );
             setDecks(filtered);
         }
     };
 
     const handleCreateDeck = async () => {
-        const { data } = await deck.createDeck({
+        setIsCreating(true);
+        const { data, error } = await deck.createDeck({
             name: t('decks.newDeckName'),
             price: 99.99,
             salt: 2,
             colors_id: [1, 2],
         });
-        if (data) {
+        setIsCreating(false);
+
+        if (!error && data) {
             setAllDecks(prev => [...prev, data]);
             setDecks(prev => [...prev, data]);
         }
     };
 
+    const handleImportDeck = () => {
+        console.log('Import deck - À implémenter');
+        // TODO: Implémenter l'import de deck
+    };
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
             <AppHeader onBack={() => router.back()} />
+
             <ScrollView
+                style={styles.scrollView}
                 contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
+                {/* Header Section */}
                 <View style={styles.headerSection}>
                     <Text style={styles.title}>{t('decks.title')}</Text>
                     <Text style={styles.subtitle}>
-                        {t('decks.subtitle') || 'Create, manage, and refine your decks.'}
+                        {t('decks.subtitle')}
                     </Text>
+                    <View style={styles.accentLine} />
                 </View>
 
-                {/* Barre de recherche */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>{t('decks.searchSection')}</Text>
-                    <View style={styles.searchRow}>
-                        <TextInput
-                            style={styles.searchInput}
-                            placeholder={t('decks.searchPlaceholder')}
-                            placeholderTextColor={colors.secondaryText}
-                            value={search}
-                            onChangeText={setSearch}
-                        />
-                        <ActionButton
-                            label={t('decks.searchBtn')}
-                            onPress={handleSearch}
-                            style={styles.searchButton}
-                        />
-                    </View>
+                {/* Search Card */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('decks.searchSection')}</Text>
+                    <TextInput
+                        placeholder={t('decks.searchPlaceholder')}
+                        value={search}
+                        onChangeText={handleSearch}
+                        style={styles.searchInput}
+                    />
                 </View>
 
-                {/* Boutons d’action */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>{t('decks.manage')}</Text>
-                    <View style={styles.actions}>
-                        <ActionButton
-                            label={t('decks.addDeck')}
+                {/* Actions Card */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('decks.manage')}</Text>
+                    <View style={styles.actionsRow}>
+                        <Button
+                            title={t('decks.addDeck')}
                             onPress={handleCreateDeck}
+                            loading={isCreating}
+                            variant="primary"
+                            size="medium"
                             style={styles.actionButton}
                         />
-                        <ActionButton
-                            label={t('decks.importDeck')}
-                            onPress={() => console.log('Import deck')}
+                        <Button
+                            title={t('decks.importDeck')}
+                            onPress={handleImportDeck}
+                            variant="primary"
+                            size="medium"
                             style={styles.actionButton}
+                            textStyle={{ color: '#000' }}
                         />
                     </View>
                 </View>
 
-                {/* Liste des decks */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>{t('decks.list')}</Text>
-                    {decks.length === 0 ? (
-                        <Text style={styles.empty}>{t('decks.empty')}</Text>
+                {/* Decks List Card */}
+                <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{t('decks.list')}</Text>
+
+                    {isLoading ? (
+                        <View style={styles.loaderContainer}>
+                            <ActivityIndicator color={colors.accent} size="large" />
+                        </View>
+                    ) : decks.length === 0 ? (
+                        <Text style={styles.emptyState}>{t('decks.empty')}</Text>
                     ) : (
-                        decks.map(d => (
-                            <View key={d.id} style={styles.card}>
-                                <View style={styles.row}>
-                                    <Text style={styles.label}>{t('decks.name')} :</Text>
-                                    <Text style={styles.value}>{d.info.name}</Text>
-                                    <View style={{ flex: 1 }} />
-                                    <Text style={styles.label}>{t('decks.price')} :</Text>
-                                    <Text style={styles.value}>{d.info.price}$</Text>
-                                </View>
-                                <View style={styles.row}>
-                                    <Text style={styles.label}>{t('decks.color')} :</Text>
-                                    {d.info.colors.map((c, idx) => (
-                                        <Text key={idx} style={styles.value}>{c.name}</Text>
-                                    ))}
-                                    <View style={{ flex: 1 }} />
-                                    <Text style={styles.label}>{t('decks.salt')} :</Text>
-                                    <Text style={styles.value}>{d.info.salt}</Text>
-                                </View>
-                            </View>
-                        ))
+                        <View style={styles.decksList}>
+                            {decks.map((d) => (
+                                <Pressable
+                                    key={d.id}
+                                    style={({ pressed }) => [
+                                        styles.deckCard,
+                                        pressed && styles.deckCardPressed,
+                                    ]}
+                                    onPress={() => console.log('Deck selected:', d.id)}
+                                >
+                                    <View style={styles.deckHeader}>
+                                        <Text style={styles.deckName}>{d.info.name}</Text>
+                                        <View style={styles.deckPrice}>
+                                            <Text style={styles.deckPriceText}>
+                                                {d.info.price}$
+                                            </Text>
+                                        </View>
+                                    </View>
+
+                                    <View style={styles.deckInfo}>
+                                        <View style={styles.deckInfoItem}>
+                                            <Text style={styles.deckLabel}>
+                                                {t('decks.color')}
+                                            </Text>
+                                            <View style={styles.colorsRow}>
+                                                {d.info.colors.map((c, idx) => (
+                                                    <View
+                                                        key={idx}
+                                                        style={[
+                                                            styles.colorDot,
+                                                            { backgroundColor: c.hex || colors.accent },
+                                                        ]}
+                                                    />
+                                                ))}
+                                            </View>
+                                        </View>
+
+                                        <View style={styles.deckInfoItem}>
+                                            <Text style={styles.deckLabel}>
+                                                {t('decks.salt')}
+                                            </Text>
+                                            <Text style={styles.deckValue}>
+                                                {d.info.salt}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </Pressable>
+                            ))}
+                        </View>
                     )}
                 </View>
             </ScrollView>
@@ -140,89 +201,164 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.background,
     },
+    scrollView: {
+        flex: 1,
+    },
     content: {
         flexGrow: 1,
         width: '100%',
-        maxWidth: 460,
+        maxWidth: 380,
         alignSelf: 'center',
-        paddingHorizontal: 24,
-        paddingBottom: 48,
-        paddingTop: 32,
-        gap: 32,
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xl,
+        gap: Spacing.xl,
+        alignItems: 'center',
     },
     headerSection: {
         alignItems: 'center',
-        gap: 12,
+        gap: Spacing.sm,
     },
     title: {
         color: colors.accent,
-        fontSize: 32,
-        fontWeight: '700',
+        fontSize: Typography.h2.fontSize + 2,
+        fontWeight: '800',
+        letterSpacing: 0.8,
         textTransform: 'uppercase',
-        letterSpacing: 1,
+        textAlign: 'center',
     },
     subtitle: {
         color: colors.secondaryText,
-        fontSize: 14,
+        fontSize: Typography.body.fontSize,
         textAlign: 'center',
+        maxWidth: 320,
     },
-    section: {
-        gap: 16,
+    accentLine: {
+        width: 120,
+        height: 2,
+        backgroundColor: colors.accent,
+        opacity: 0.6,
+        borderRadius: 1,
     },
-    sectionTitle: {
-        color: colors.text,
-        fontSize: 16,
+    card: {
+        width: '100%',
+        backgroundColor: colors.surface,
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1,
+        borderColor: colors.accent,
+        padding: Spacing.lg,
+        gap: Spacing.lg,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    cardTitle: {
+        color: colors.secondaryText,
+        fontSize: Typography.label.fontSize,
         fontWeight: '700',
+        letterSpacing: 0.6,
         textTransform: 'uppercase',
-        letterSpacing: 0.5,
-    },
-    searchRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
     },
     searchInput: {
-        flex: 1,
-        height: 45,
-        backgroundColor: colors.surface,
-        color: colors.text,
-        paddingHorizontal: 12,
-        borderRadius: 8,
+        fontSize: Typography.bodyLarge.fontSize,
     },
-    searchButton: {
-        height: 45,
-        width: 100,
-    },
-    actions: {
+    actionsRow: {
         flexDirection: 'row',
-        gap: 12,
+        gap: Spacing.md,
     },
     actionButton: {
         flex: 1,
-        height: 45,
     },
-    card: {
-        backgroundColor: colors.surface,
-        padding: 16,
-        borderRadius: 12,
-        gap: 6,
-    },
-    row: {
-        flexDirection: 'row',
+    loaderContainer: {
+        paddingVertical: Spacing.xxl,
         alignItems: 'center',
+        justifyContent: 'center',
     },
-    label: {
+    emptyState: {
         color: colors.secondaryText,
-        fontWeight: '600',
-        marginRight: 4,
-    },
-    value: {
-        color: colors.text,
-        fontWeight: '500',
-    },
-    empty: {
-        color: colors.secondaryText,
+        fontSize: Typography.body.fontSize,
         textAlign: 'center',
         fontStyle: 'italic',
+        paddingVertical: Spacing.lg,
+    },
+    decksList: {
+        gap: Spacing.md,
+    },
+    deckCard: {
+        backgroundColor: colors.surfaceHover,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: colors.accent,
+        padding: Spacing.lg,
+        gap: Spacing.md,
+    },
+    deckCardPressed: {
+        backgroundColor: colors.surface,
+        opacity: 0.8,
+    },
+    deckHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    deckName: {
+        color: colors.text,
+        fontSize: Typography.h3.fontSize,
+        fontWeight: '700',
+        flex: 1,
+    },
+    deckPrice: {
+        backgroundColor: colors.accent,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xs,
+        borderRadius: BorderRadius.sm,
+    },
+    deckPriceText: {
+        color: colors.background,
+        fontSize: Typography.label.fontSize,
+        fontWeight: '700',
+    },
+    deckInfo: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingTop: Spacing.sm,
+        borderTopWidth: 1,
+        borderTopColor: `${colors.accent}33`,
+    },
+    deckInfoItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.sm,
+    },
+    deckLabel: {
+        color: colors.secondaryText,
+        fontSize: Typography.caption.fontSize,
+        fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 0.4,
+    },
+    deckValue: {
+        color: colors.text,
+        fontSize: Typography.body.fontSize,
+        fontWeight: '600',
+    },
+    colorsRow: {
+        flexDirection: 'row',
+        gap: Spacing.xs,
+    },
+    colorDot: {
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: colors.background,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 2,
+        elevation: 2,
     },
 });

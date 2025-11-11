@@ -14,7 +14,7 @@ export function useAuthAPI() {
         },
         register: async (username, email, password) => {
             try {
-                const res = await axios.post(`${baseUrl}/register`, { username, email, password });
+                const res = await axios.post(`${baseUrl}/register`, { username, email, password, password_confirmation: password });
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
