@@ -1,13 +1,10 @@
-import axios from 'axios';
+import client from "./client";
 
 export function useTurnAPI() {
-    const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const headers = { Authorization: `Bearer ${process.env.EXPO_PUBLIC_TOKEN}` };
-
     return {
         getTurns: async (gameId) => {
             try {
-                const res = await axios.get(`${baseUrl}/games/${gameId}/turns`, { headers });
+                const res = await client.get(`/games/${gameId}/turns`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -15,7 +12,7 @@ export function useTurnAPI() {
         },
         addTurn: async (gameId, payload) => {
             try {
-                const res = await axios.post(`${baseUrl}/games/${gameId}/turns`, payload, { headers });
+                const res = await client.post(`/games/${gameId}/turns`, payload);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -23,7 +20,7 @@ export function useTurnAPI() {
         },
         deleteTurn: async (id) => {
             try {
-                const res = await axios.delete(`${baseUrl}/turns/${id}`, { headers });
+                const res = await client.delete(`/turns/${id}`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

@@ -38,12 +38,15 @@ export function AuthProvider({ children }) {
 
         // Store user data in AsyncStorage
         const userData = {
-            id: data.uuid,
-            email: data.email,
-            username: data.username,
+            id: data.user.uuid,
+            email: data.user.email,
+            username: data.user.username,
+            token: data.token,
         };
 
         await AsyncStorage.setItem("@user", JSON.stringify(userData));
+        await AsyncStorage.setItem("@token", data.token);
+
         setUser(userData);
         return { success: true };
     };
@@ -94,6 +97,7 @@ export function AuthProvider({ children }) {
         };
 
         await AsyncStorage.setItem("@user", JSON.stringify(userData));
+        await AsyncStorage.setItem("@token", data.token);
         setUser(userData);
         return { success: true };
     };

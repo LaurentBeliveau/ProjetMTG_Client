@@ -1,12 +1,10 @@
-import axios from 'axios';
+import client from "./client";
 
 export function useDeckAPI() {
-    const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-
     return {
         getDecks: async () => {
             try {
-                const res = await axios.get(`${baseUrl}/decks`);
+                const res = await client.get(`/decks`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -14,7 +12,7 @@ export function useDeckAPI() {
         },
         createDeck: async (data) => {
             try {
-                const res = await axios.post(`${baseUrl}/decks`, data);
+                const res = await client.post(`/decks`, data);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -22,7 +20,7 @@ export function useDeckAPI() {
         },
         updateDeck: async (id, data) => {
             try {
-                const res = await axios.patch(`${baseUrl}/decks/${id}`, data);
+                const res = await client.patch(`/decks/${id}`, data);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -30,7 +28,7 @@ export function useDeckAPI() {
         },
         deleteDeck: async (id) => {
             try {
-                const res = await axios.delete(`${baseUrl}/decks/${id}`);
+                const res = await client.delete(`/decks/${id}`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
