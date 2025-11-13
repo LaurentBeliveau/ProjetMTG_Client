@@ -1,13 +1,10 @@
-import axios from 'axios';
+import client from "./client";
 
 export function useGameAPI() {
-    const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const headers = { Authorization: `Bearer ${process.env.EXPO_PUBLIC_TOKEN}` };
-
     return {
         getGames: async () => {
             try {
-                const res = await axios.get(`${baseUrl}/games`, { headers });
+                const res = await client.get(`/games`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -15,7 +12,7 @@ export function useGameAPI() {
         },
         createGame: async () => {
             try {
-                const res = await axios.post(`${baseUrl}/games`, {}, { headers });
+                const res = await client.post(`/games`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -23,7 +20,7 @@ export function useGameAPI() {
         },
         deleteGame: async (id) => {
             try {
-                const res = await axios.delete(`${baseUrl}/games/${id}`, { headers });
+                const res = await client.delete(`/games/${id}`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

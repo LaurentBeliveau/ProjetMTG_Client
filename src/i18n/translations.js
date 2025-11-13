@@ -28,6 +28,16 @@ export const translations = {
 
         'decks.title': 'My Decks',
         'decks.body': 'List and manage decks here.',
+        'decks.subtitle': 'Create, manage, and refine your decks.',
+        'decks.searchSection': 'Search',
+        'decks.searchPlaceholder': 'Search a deck name',
+        'decks.manage': 'Manage',
+        'decks.addDeck': 'Add a new deck',
+        'decks.importDeck': 'Import your deck',
+        'decks.list': 'List of your decks',
+        'decks.empty': 'Empty',
+        'decks.color': 'Color',
+        'decks.salt': 'Salt',
 
         'stats.title': 'Stats',
         'stats.body': 'Track performance metrics here.',
@@ -95,6 +105,16 @@ export const translations = {
 
         'decks.title': 'Mes decks',
         'decks.body': 'Listez et gérez vos decks ici.',
+        'decks.subtitle': 'Créez, gérez et affinez vos decks.',
+        'decks.searchSection': 'Rechercher',
+        'decks.searchPlaceholder': 'Rechercher un deck par son nom',
+        'decks.manage': 'Gérer',
+        'decks.addDeck': 'Ajouter un nouveau deck',
+        'decks.importDeck': 'Importer votre deck',
+        'decks.list': 'Liste de vos decks',
+        'decks.empty': 'Vide',
+        'decks.color': 'Couleur',
+        'decks.salt': 'Sel',
 
         'stats.title': 'Statistiques',
         'stats.body': 'Suivez vos indicateurs de performance ici.',

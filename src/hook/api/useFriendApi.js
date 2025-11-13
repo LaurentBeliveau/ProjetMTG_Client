@@ -1,13 +1,10 @@
-import axios from 'axios';
+import client from "./client";
 
 export function useFriendAPI() {
-    const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-    const headers = { Authorization: `Bearer ${process.env.EXPO_PUBLIC_TOKEN}` };
-
     return {
         getFriends: async () => {
             try {
-                const res = await axios.get(`${baseUrl}/friends`, { headers });
+                const res = await client.get(`/friends`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -15,7 +12,7 @@ export function useFriendAPI() {
         },
         addFriend: async (user_uuid_1, user_uuid_2) => {
             try {
-                const res = await axios.post(`${baseUrl}/friends`, { user_uuid_1, user_uuid_2 }, { headers });
+                const res = await client.post(`/friends`, { user_uuid_1, user_uuid_2 });
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -23,7 +20,7 @@ export function useFriendAPI() {
         },
         deleteFriend: async (id) => {
             try {
-                const res = await axios.delete(`${baseUrl}/friends/${id}`, { headers });
+                const res = await client.delete(`/friends/${id}`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

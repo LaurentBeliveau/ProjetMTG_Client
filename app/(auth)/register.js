@@ -13,8 +13,11 @@ import {
 import { Button } from "../../src/components/ui/button";
 import { PasswordInput, TextInput } from "../../src/components/ui/text-input";
 import { Colors, Spacing, Typography } from "../../src/theme/design-tokens";
+import { useAuth } from "../../src/context/AuthContext"
+
 
 export default function RegisterScreen() {
+    const { register } = useAuth();
     const [formData, setFormData] = useState({
         username: "",
         email: "",
@@ -70,12 +73,19 @@ export default function RegisterScreen() {
         if (!validateForm()) return;
 
         setLoading(true);
-        // TODO: implémenter la logique de connexion avec l'api
-        setTimeout(() => {
-            console.log("Register with:", formData);
-            setLoading(false);
+        const { success, error } = await register(
+            formData.username,
+            formData.email,
+            formData.password
+        );
+
+        setLoading(false);
+
+        if (success) {
             router.push("/(auth)/login");
-        }, 1500);
+        } else {
+            console.error("Erreur d'inscription:", error);
+        }
     };
 
     return (
@@ -168,7 +178,7 @@ export default function RegisterScreen() {
                             <Text style={styles.footerText}>
                                 Vous avez déjà un compte?{" "}
                             </Text>
-                            <Link href="/(auth)/login" asChild>
+                            <Link href="/login" asChild>
                                 <TouchableOpacity>
                                     <Text style={styles.footerLink}>
                                         Se connecter

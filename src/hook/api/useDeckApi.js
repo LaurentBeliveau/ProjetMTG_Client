@@ -1,37 +1,47 @@
-import axios from 'axios';
+import client from "./client";
 
 export function useDeckAPI() {
-    const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-
     return {
-        getDecks: async () => {
+        getDecks: async (userId) => {
             try {
-                const res = await axios.get(`${baseUrl}/decks`);
+                const res = await client.get(`/users/${userId}/decks`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
-        createDeck: async (data) => {
+
+        getDeckStatistics: async () => {
             try {
-                const res = await axios.post(`${baseUrl}/decks`, data);
+                const res = await client.get('/deck_statistics');
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
-        updateDeck: async (id, data) => {
+
+        createDeck: async (payload) => {
             try {
-                const res = await axios.patch(`${baseUrl}/decks/${id}`, data);
+                const res = await client.post('/decks', payload);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
+
+        updateDeck: async (id, payload) => {
+            try {
+                const res = await client.put(`/decks/${id}`, payload);
+                return { data: res.data, error: null };
+            } catch (e) {
+                return { data: null, error: e.message };
+            }
+        },
+
         deleteDeck: async (id) => {
             try {
-                const res = await axios.delete(`${baseUrl}/decks/${id}`);
-                return { data: res.data, error: null };
+                await client.delete(`/decks/${id}`);
+                return { data: { deleted: true }, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
