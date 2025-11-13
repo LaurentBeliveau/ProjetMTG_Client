@@ -8,42 +8,58 @@ import colors from '../src/theme/colors';
 import {useTranslation} from '../src/i18n/I18nProvider';
 import { useAuth } from '../src/context/AuthContext';
 
+const ACTIONS = [
+    { label: 'home.createGame', route: '/create' },
+    { label: 'home.joinGame', route: '/join' },
+    { label: 'home.myDecks', route: '/decks' },
+    { label: 'home.stats', route: '/stats' },
+    { label: 'home.follows', route: '/follows' },
+];
+
 export default function Home() {
     const {top, bottom} = useSafeAreaInsets();
     const router = useRouter();
     const {t, language, setLanguage} = useTranslation();
     const { user } = useAuth();
 
-    //const dialogUserName = useMemo(() => user?.username || 'UserTest', [user]);
-
     const toggleLanguage = () => {
         setLanguage(language === 'en' ? 'fr' : 'en');
     };
+
+    const username = user?.username || t('home.guest');
 
     return (
         <LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
             <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
                 <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
-                    <Text style={styles.welcomeText}>Bienvenue,</Text>
-                    <Text style={styles.usernameText}>{user?.username || 'Invité'}</Text>
+                    <Text style={styles.welcomeText}>{t('home.welcome')}</Text>
+                    <Text style={styles.usernameText}>{username}</Text>
                 </View>
+
                 <Pressable
                     onPress={() => router.push('/(auth)/logout')}
                     style={[styles.logout, {top: top + 12, right: 24}]}
                 >
                     <Text style={styles.logoutText}>{t('home.logout')}</Text>
                 </Pressable>
+
                 <View style={styles.logoBlock}>
                     <HeaderLogo/>
                     <View style={styles.accentLine}/>
                 </View>
-                <View style={styles.buttons}>
-                    <ActionButton label={t('home.createGame')} onPress={() => router.push('/create')}/>
-                    <ActionButton label={t('home.joinGame')} onPress={() => router.push('/join')}/>
-                    <ActionButton label={t('home.myDecks')} onPress={() => router.push('/decks')}/>
-                    <ActionButton label={t('home.stats')} onPress={() => router.push('/stats')}/>
-                    <ActionButton label={t('home.follows')} onPress={() => router.push('/follows')}/>
+
+                <View style={styles.quickActions}>
+                    <View style={styles.buttons}>
+                        {ACTIONS.map((action) => (
+                            <ActionButton
+                                key={action.route}
+                                label={t(action.label)}
+                                onPress={() => router.push(action.route)}
+                            />
+                        ))}
+                    </View>
                 </View>
+
                 <Pressable
                     onPress={toggleLanguage}
                     style={[styles.lang, {bottom: bottom + 36, right: 36}]}
@@ -62,7 +78,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 16,
-        gap: 32
+        gap: 32,
     },
     userInfo: {
         position: 'absolute',
@@ -79,39 +95,42 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         letterSpacing: 0.4,
     },
-    logout: {
-        position: 'absolute',
-        backgroundColor: colors.surface,
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 12,
-        zIndex: 10,
-        shadowColor: colors.shadow,
-        shadowOpacity: 1,
-        shadowRadius: 12,
-        shadowOffset: {width: 0, height: 6},
-        elevation: 6
-    },
-    logoutText: {color: colors.text, fontWeight: '600', letterSpacing: 0.4},
     logoBlock: {
         width: '100%',
         alignItems: 'center',
         gap: 12,
-        flexGrow: 1,
-        justifyContent: 'center'
     },
     accentLine: {
         width: 120,
         height: 2,
         backgroundColor: colors.accent,
         opacity: 0.6,
-        borderRadius: 1
+        borderRadius: 1,
+    },
+    logout: {
+        position: 'absolute',
+        backgroundColor: colors.surface,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: colors.accent,
+        zIndex: 10,
+        shadowColor: colors.shadow,
+        shadowOpacity: 1,
+        shadowRadius: 12,
+        shadowOffset: {width: 0, height: 6},
+        elevation: 6,
+    },
+    logoutText: {color: colors.text, fontWeight: '600', letterSpacing: 0.4},
+    quickActions: {
+        width: '85%',
+        alignItems: 'center',
+        gap: 12,
     },
     buttons: {
-        width: '80%',
-        gap: 20,
-        marginBottom: 120,
-        alignSelf: 'center'
+        width: '100%',
+        gap: 16,
     },
     lang: {
         position: 'absolute',
@@ -121,11 +140,13 @@ const styles = StyleSheet.create({
         borderRadius: 25,
         alignItems: 'center',
         justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: colors.accent,
         shadowColor: colors.shadow,
         shadowOpacity: 1,
         shadowRadius: 12,
         shadowOffset: {width: 0, height: 6},
-        elevation: 6
+        elevation: 6,
     },
-    langText: {color: colors.text, fontWeight: '600', letterSpacing: 0.4}
+    langText: {color: colors.text, fontWeight: '600', letterSpacing: 0.4},
 });

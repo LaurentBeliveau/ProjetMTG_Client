@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -17,19 +17,31 @@ export default function StatsScreen() {
 
     const [deckStats, setDeckStats] = useState([]);
     const [selectedStat, setSelectedStat] = useState(null);
+    const lastFetchKey = useRef({ userId: null, deckRef: null });
 
     useEffect(() => {
-        if (!user) return;
+        if (!user?.id) return;
+        if (
+            lastFetchKey.current.userId === user.id &&
+            lastFetchKey.current.deckRef === deck
+        ) {
+            return;
+        }
+
+        lastFetchKey.current = { userId: user.id, deckRef: deck };
 
         const fetchData = async () => {
-            const { data, error } = await deck.getDeckStatistics();
+            const { data, error } = await deck.getDeckStatistics(user.id);
 
             if (error) {
                 console.error("Erreur lors du chargement des stats :", error);
+                setDeckStats([]);
+                setSelectedStat(null);
                 return;
             }
 
-            const transformedData = data.map(stat => ({
+            const source = Array.isArray(data) ? data : [];
+            const transformedData = source.map((stat) => ({
                 id: stat.id,
                 deck_id: stat.deck_id,
                 info: {
@@ -56,7 +68,7 @@ export default function StatsScreen() {
         };
 
         fetchData();
-    }, [user]);
+    }, [deck, user]);
 
     if (!user || !selectedStat) return null;
 

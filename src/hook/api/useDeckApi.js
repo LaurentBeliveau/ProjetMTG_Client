@@ -11,9 +11,13 @@ export function useDeckAPI() {
             }
         },
 
-        getDeckStatistics: async () => {
+        getDeckStatistics: async (userId) => {
+            if (!userId) {
+                return { data: null, error: "Missing user id" };
+            }
+
             try {
-                const res = await client.get('/deck_statistics');
+                const res = await client.get(`/users/${userId}/deck_statistics`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
