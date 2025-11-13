@@ -2,34 +2,46 @@ import client from "./client";
 
 export function useDeckAPI() {
     return {
-        getDecks: async () => {
+        getDecks: async (userId) => {
             try {
-                const res = await client.get(`/decks`);
+                const res = await client.get(`/users/${userId}/decks`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
-        createDeck: async (data) => {
+
+        getDeckStatistics: async () => {
             try {
-                const res = await client.post(`/decks`, data);
+                const res = await client.get('/deck_statistics');
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
-        updateDeck: async (id, data) => {
+
+        createDeck: async (payload) => {
             try {
-                const res = await client.patch(`/decks/${id}`, data);
+                const res = await client.post('/decks', payload);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }
         },
+
+        updateDeck: async (id, payload) => {
+            try {
+                const res = await client.put(`/decks/${id}`, payload);
+                return { data: res.data, error: null };
+            } catch (e) {
+                return { data: null, error: e.message };
+            }
+        },
+
         deleteDeck: async (id) => {
             try {
-                const res = await client.delete(`/decks/${id}`);
-                return { data: res.data, error: null };
+                await client.delete(`/decks/${id}`);
+                return { data: { deleted: true }, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
             }

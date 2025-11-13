@@ -1,43 +1,67 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import colors from '../../src/theme/colors';
-import DeckDropdown from '../../src/components/stats/DeckDropdown';
-import DeckStatsBox from '../../src/components/stats/DeckStatsBox';
-import UserStatsBox from '../../src/components/stats/UserStatsBox';
-
-import { useApiClient } from '../../src/hook/useApiClient';
-import { AppHeader } from '../../src/components/AppHeader';
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import colors from "../../src/theme/colors";
+import DeckDropdown from "../../src/components/stats/DeckDropdown";
+import DeckStatsBox from "../../src/components/stats/DeckStatsBox";
+import UserStatsBox from "../../src/components/stats/UserStatsBox";
+import { AppHeader } from "../../src/components/AppHeader";
+import { useApiClient } from "../../src/hook/useApiClient";
+import { useAuth } from "../../src/context/AuthContext";
 
 export default function StatsScreen() {
     const router = useRouter();
-    const { deck, userMock } = useApiClient();
+    const { deck } = useApiClient();
+    const { user } = useAuth();
 
-    const [user, setUser] = useState(null);
-    const [decks, setDecks] = useState([]);
-    const [selectedDeck, setSelectedDeck] = useState(null);
-
-    // va falloir changer la récupération du uuid
+    const [deckStats, setDeckStats] = useState([]);
+    const [selectedStat, setSelectedStat] = useState(null);
 
     useEffect(() => {
-        // Mock: load user 1
-        const userData = userMock.getUserDetail('1');
-        setUser(userData);
+        if (!user) return;
 
-        const fetchDecks = async () => {
-            const { data } = await deck.getDecks();
-            const filtered = data.filter((d) => d.user_uuid === '1');
-            setDecks(filtered);
-            setSelectedDeck(filtered[0]);
+        const fetchData = async () => {
+            const { data, error } = await deck.getDeckStatistics();
+
+            if (error) {
+                console.error("Erreur lors du chargement des stats :", error);
+                return;
+            }
+
+            const transformedData = data.map(stat => ({
+                id: stat.id,
+                deck_id: stat.deck_id,
+                info: {
+                    name: stat.deck?.name || 'Unknown Deck',
+                    price: stat.deck?.price || 0,
+                    salt: stat.deck?.salt || 0,
+                    colors: stat.deck?.colors || [],
+                },
+                stats: {
+                    game_played: stat.game_played || 0,
+                    win: stat.win || 0,
+                    lose: stat.lose || 0,
+                    win_rate: (stat.win_rate || 0) / 100,
+                    time_per_turn: stat.time_per_turn || 0,
+                },
+            }));
+
+            console.log('✅ Données transformées:', JSON.stringify(transformedData[0], null, 2));
+
+            if (transformedData.length > 0) {
+                setDeckStats(transformedData);
+                setSelectedStat(transformedData[0]);
+            }
         };
-        fetchDecks();
-    }, []);
 
-    if (!user || !selectedDeck) return null;
+        fetchData();
+    }, [user]);
+
+    if (!user || !selectedStat) return null;
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+        <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
             <AppHeader onBack={() => router.back()} />
             <ScrollView
                 contentContainerStyle={styles.content}
@@ -53,21 +77,20 @@ export default function StatsScreen() {
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Joueur</Text>
                     <UserStatsBox
-                        username={user.info.username}
-                        winRate={user.stats.win_rate}
-                        timePerTour={user.stats.time_per_turn}
+                        username={user.username}
+                        winRate={selectedStat.stats?.win_rate ?? 0}
+                        timePerTour={selectedStat.stats?.time_per_turn ?? 0}
                     />
                 </View>
 
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Decks</Text>
                     <DeckDropdown
-                        decks={decks}
-                        selectedDeck={selectedDeck}
-                        onSelect={setSelectedDeck}
+                        decks={deckStats}
+                        selectedDeck={selectedStat}
+                        onSelect={setSelectedStat}
                     />
-
-                    <DeckStatsBox deck={selectedDeck} />
+                    <DeckStatsBox deck={selectedStat} />
                 </View>
             </ScrollView>
         </SafeAreaView>
@@ -75,44 +98,32 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-    safeArea: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
+    safeArea: { flex: 1, backgroundColor: colors.background },
     content: {
         flexGrow: 1,
-        width: '100%',
+        width: "100%",
         maxWidth: 460,
-        alignSelf: 'center',
+        alignSelf: "center",
         paddingHorizontal: 24,
         paddingBottom: 48,
         paddingTop: 32,
         gap: 32,
     },
-    headerSection: {
-        gap: 12,
-        alignItems: 'center',
-    },
+    headerSection: { gap: 12, alignItems: "center" },
     title: {
         color: colors.accent,
         fontSize: 32,
-        fontWeight: '700',
+        fontWeight: "700",
         letterSpacing: 1,
-        textTransform: 'uppercase',
+        textTransform: "uppercase",
     },
-    subtitle: {
-        color: colors.secondaryText,
-        fontSize: 14,
-        textAlign: 'center',
-    },
-    section: {
-        gap: 16,
-    },
+    subtitle: { color: colors.secondaryText, fontSize: 14, textAlign: "center" },
+    section: { gap: 16 },
     sectionTitle: {
         color: colors.text,
         fontSize: 16,
-        fontWeight: '700',
+        fontWeight: "700",
         letterSpacing: 0.5,
-        textTransform: 'uppercase',
-    }
+        textTransform: "uppercase",
+    },
 });
