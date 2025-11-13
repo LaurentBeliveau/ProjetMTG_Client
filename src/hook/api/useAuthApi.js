@@ -2,9 +2,9 @@ import client from "./client";
 
 export function useAuthAPI() {
     return {
-        login: async (email, password) => {
+        login: async (identification, password) => {
             try {
-                const res = await client.post(`/login`, { email, password });
+                const res = await client.post(`/login`, { identification, password });
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

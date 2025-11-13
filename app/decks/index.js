@@ -58,7 +58,7 @@ export default function DeckScreen() {
     const handleCreateDeck = async () => {
         setIsCreating(true);
         const { data, error } = await deck.createDeck({
-            name: t('decks.newDeckName'),
+            name: t('Fake Deck'),
             price: 99.99,
             salt: 2,
             colors_id: [1, 2],
