@@ -1,5 +1,6 @@
 export const translations = {
     en: {
+        'home.welcome': 'Welcome',
         'home.logout': 'Logout',
         'home.createGame': 'Create Game',
         'home.joinGame': 'Join Game',
@@ -13,6 +14,16 @@ export const translations = {
 
         'create.start': 'Start',
         'create.body': 'Hook up your create game form here.',
+        'create.title': 'Create a game',
+        'create.subtitle': 'Stage the lobby before you invite friends.',
+        'create.pinLabel': 'Lobby PIN',
+        'create.previewTitle': 'Table preview',
+        'create.playersTitle': 'Players',
+        'create.playerCount': '{{count}} / {{max}} players',
+        'create.addPlayer': 'Add anonymous player',
+        'create.limitReached': 'Maximum players reached',
+        'create.empty': 'Add up to 5 players to visualize the table.',
+        'create.anonymousPrefix': 'Anonymous',
 
         'join.title': 'Join Game',
         'join.body': 'Connect this screen to your join flow.',
@@ -77,6 +88,7 @@ export const translations = {
         'stats.status': 'Private',
     },
     fr: {
+        'home.welcome': 'Bonjour',
         'home.logout': 'Déconnexion',
         'home.createGame': 'Créer une partie',
         'home.joinGame': 'Rejoindre une partie',
@@ -90,6 +102,16 @@ export const translations = {
 
         'create.start': 'Démarrer',
         'create.body': 'Implémentez ici votre formulaire de création de partie.',
+        'create.title': 'Créer une partie',
+        'create.subtitle': 'Préparez le lobby avant d’inviter vos amis.',
+        'create.pinLabel': 'Code de partie',
+        'create.previewTitle': 'Aperçu de table',
+        'create.playersTitle': 'Joueurs',
+        'create.playerCount': '{{count}} / {{max}} joueurs',
+        'create.addPlayer': 'Ajouter un joueur anonyme',
+        'create.limitReached': 'Nombre maximal de joueurs atteint',
+        'create.empty': 'Ajoutez jusqu’à 5 joueurs pour visualiser la table.',
+        'create.anonymousPrefix': 'Anonyme',
 
         'join.title': 'Rejoindre une partie',
         'join.body': 'Connectez cet écran à votre parcours de participation.',

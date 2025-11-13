@@ -22,32 +22,32 @@ export default function StatsScreen() {
         if (!user) return;
 
         const fetchData = async () => {
-            const { data, error } = await deck.getDeckStatistics();
+            const { data, error } = await deck.getDecks();
 
             if (error) {
                 console.error("Erreur lors du chargement des stats :", error);
                 return;
             }
 
-            const transformedData = data.map(stat => ({
-                id: stat.id,
-                deck_id: stat.deck_id,
+            const transformedData = data.map(deck => ({
+                id: deck.id,
+                deck_id: deck.id,
                 info: {
-                    name: stat.deck?.name || 'Unknown Deck',
-                    price: stat.deck?.price || 0,
-                    salt: stat.deck?.salt || 0,
-                    colors: stat.deck?.colors || [],
+                    name: deck.info?.name ?? 'Unknown Deck',
+                    price: deck.info?.price ?? 0,
+                    salt: deck.info?.salt ?? 0,
+                    colors: deck.info?.colors ?? [],
                 },
                 stats: {
-                    game_played: stat.game_played || 0,
-                    win: stat.win || 0,
-                    lose: stat.lose || 0,
-                    win_rate: (stat.win_rate || 0) / 100,
-                    time_per_turn: stat.time_per_turn || 0,
+                    game_played: deck.stats?.game_played ?? 0,
+                    win: deck.stats?.win ?? 0,
+                    lose: deck.stats?.lose ?? 0,
+                    win_rate: (deck.stats?.win_rate ?? 0) / 100,
+                    time_per_turn: deck.stats?.time_per_turn ?? 0,
                 },
             }));
 
-            console.log('✅ Données transformées:', JSON.stringify(transformedData[0], null, 2));
+            console.log('Données transformées:', JSON.stringify(transformedData[0], null, 2));
 
             if (transformedData.length > 0) {
                 setDeckStats(transformedData);

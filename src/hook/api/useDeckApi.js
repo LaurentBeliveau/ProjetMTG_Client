@@ -4,7 +4,7 @@ export function useDeckAPI() {
     return {
         getDecks: async (userId) => {
             try {
-                const res = await client.get(`/users/${userId}/decks`);
+                const res = await client.get(`/decks`);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };
@@ -13,7 +13,7 @@ export function useDeckAPI() {
 
         getDeckStatistics: async () => {
             try {
-                const res = await client.get('/deck_statistics');
+                const res = await client.get('/decks');
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

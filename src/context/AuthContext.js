@@ -1,6 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from "react";
 import { useApiClient } from "../hook/useApiClient";
+import { subscribeToUnauthorized } from "./authEvents";
 
 const AuthContext = createContext(null);
 
@@ -26,33 +33,34 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const login = async (email, password) => {
-        const { data, error } = await auth.login(email, password);
+    const login = useCallback(
+        async (email, password) => {
+            const { data, error } = await auth.login(email, password);
 
-        if (error) {
-            return {
-                success: false,
-                error: error,
+            if (error) {
+                return {
+                    success: false,
+                    error: error,
+                };
+            }
+
+            const userData = {
+                id: data.user.uuid,
+                email: data.user.email,
+                username: data.user.username,
+                token: data.token,
             };
-        }
 
-        // Store user data in AsyncStorage
-        const userData = {
-            id: data.user.uuid,
-            email: data.user.email,
-            username: data.user.username,
-            token: data.token,
-        };
+            await AsyncStorage.setItem("@user", JSON.stringify(userData));
+            await AsyncStorage.setItem("@token", data.token);
 
-        await AsyncStorage.setItem("@user", JSON.stringify(userData));
-        await AsyncStorage.setItem("@token", data.token);
+            setUser(userData);
+            return { success: true };
+        },
+        [auth]
+    );
 
-        setUser(userData);
-        return { success: true };
-    };
-
-    const loginAnonymous = async () => {
-        // Simulate API call delay
+    const loginAnonymous = useCallback(async () => {
         await new Promise((resolve) => setTimeout(resolve, 500));
 
         const anonymousUser = {
@@ -62,45 +70,53 @@ export function AuthProvider({ children }) {
         };
 
         await AsyncStorage.setItem("@user", JSON.stringify(anonymousUser));
+        await AsyncStorage.removeItem("@token");
         setUser(anonymousUser);
         return { success: true };
-    };
+    }, []);
 
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
-            // Call API logout (même si c'est juste pour la forme)
             await auth.logout();
-
-            // Remove user from AsyncStorage
             await AsyncStorage.removeItem("@user");
+            await AsyncStorage.removeItem("@token");
             setUser(null);
         } catch (error) {
             console.error("Error logging out:", error);
         }
-    };
+    }, [auth]);
 
-    const register = async (username, email, password) => {
-        const { data, error } = await auth.register(username, email, password);
+    const register = useCallback(
+        async (username, email, password) => {
+            const { data, error } = await auth.register(username, email, password);
 
-        if (error) {
-            return {
-                success: false,
-                error: error,
+            if (error) {
+                return {
+                    success: false,
+                    error: error,
+                };
+            }
+
+            const userData = {
+                id: data.uuid,
+                email: data.email,
+                username: data.username,
             };
-        }
 
-        // Store user data in AsyncStorage
-        const userData = {
-            id: data.uuid,
-            email: data.email,
-            username: data.username,
-        };
+            await AsyncStorage.setItem("@user", JSON.stringify(userData));
+            await AsyncStorage.setItem("@token", data.token);
+            setUser(userData);
+            return { success: true };
+        },
+        [auth]
+    );
 
-        await AsyncStorage.setItem("@user", JSON.stringify(userData));
-        await AsyncStorage.setItem("@token", data.token);
-        setUser(userData);
-        return { success: true };
-    };
+    useEffect(() => {
+        const unsubscribe = subscribeToUnauthorized(() => {
+            logout();
+        });
+        return unsubscribe;
+    }, [logout]);
 
     return (
         <AuthContext.Provider
