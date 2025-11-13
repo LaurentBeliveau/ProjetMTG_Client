@@ -1,5 +1,6 @@
 export const translations = {
     en: {
+        'home.welcome': 'Welcome',
         'home.logout': 'Logout',
         'home.createGame': 'Create Game',
         'home.joinGame': 'Join Game',
@@ -87,6 +88,7 @@ export const translations = {
         'stats.status': 'Private',
     },
     fr: {
+        'home.welcome': 'Bonjour',
         'home.logout': 'Déconnexion',
         'home.createGame': 'Créer une partie',
         'home.joinGame': 'Rejoindre une partie',
