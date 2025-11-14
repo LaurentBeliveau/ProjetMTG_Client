@@ -16,12 +16,12 @@ import { useTurnAPI } from "./api/useTurnApi";
 import { useGameStatAPI } from "./api/useGameStatApi";
 import { useColorAPI } from "./api/useColorApi";
 import { useFriendAPI } from "./api/useFriendApi";
+import { useUserAPI } from "./api/useUserApi";
 
 const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 console.log('USE_MOCK', process.env.EXPO_PUBLIC_USE_MOCK)
 
 export function useApiClient() {
-    // Call all hooks unconditionally to respect React hooks rules
     const authMock = useAuthMock();
     const deckMock = useDeckMock();
     const gameMock = useGameMock();
@@ -40,8 +40,8 @@ export function useApiClient() {
     const gameStatAPI = useGameStatAPI();
     const colorAPI = useColorAPI();
     const friendAPI = useFriendAPI();
+    const userAPI = useUserAPI();
 
-    // Return the appropriate implementation based on env
     return {
         auth: isMock ? authMock : authAPI,
         deck: isMock ? deckMock : deckAPI,
@@ -52,5 +52,6 @@ export function useApiClient() {
         color: isMock ? colorMock : colorAPI,
         friend: isMock ? friendMock : friendAPI,
         userMock: userMock,
+        user: isMock ? userMock : userAPI,
     };
 }
