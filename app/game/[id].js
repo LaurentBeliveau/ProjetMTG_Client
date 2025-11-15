@@ -20,6 +20,7 @@ function normalizeParam(value) {
     if (Array.isArray(value)) {
         return value[0];
     }
+    console.log(value);
     return value;
 }
 
