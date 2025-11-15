@@ -45,15 +45,18 @@ export default function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
-    const { player } = useApiClient();
+    const { player, turn, game } = useApiClient();
+    // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
-    const [elapsedTime, setElapsedTime] = useState(0);
+    const [gameTime, setGameTime] = useState(0);
+    const [turnTime, setTurnTime] = useState(0);
     const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setElapsedTime((prev) => prev + 1);
+            setGameTime((prev) => prev + 1);
+            setTurnTime((prev) => prev + 1);
         }, 1000);
 
         return () => clearInterval(interval);
@@ -139,18 +142,40 @@ export default function GameScreen() {
         );
     };
 
-    const nextTurn = () => {
-        setPlayers((prev) => {
-            if (!prev.length) {
-                return prev;
+    const nextTurn = async () => {
+        const currentPlayer = players.find(p => p.isTurn);
+        if (!currentPlayer) return;
+
+
+        try {
+            const payload = {
+                player_id: currentPlayer.id,
+                time: turnTime,
+            };
+
+            const { error } = await turn.addTurn(gameId, payload);
+            if (error) {
+                console.error("Failed to send turn:", error);
+                Alert.alert("Erreur", "Impossible d'envoyer le tour au serveur.");
             }
-            const currentIndex = prev.findIndex((p) => p.isTurn);
-            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % prev.length;
-            return prev.map((p, index) => ({
-                ...p,
-                isTurn: index === nextIndex,
-            }));
-        });
+
+            setPlayers((prev) => {
+                if (!prev.length) {
+                    return prev;
+                }
+                const currentIndex = prev.findIndex((p) => p.isTurn);
+                const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % prev.length;
+                return prev.map((p, index) => ({
+                    ...p,
+                    isTurn: index === nextIndex,
+                }));
+            });
+            setTurnTime(0);
+
+        }catch (error) {
+            console.error("Failed to send turn:", error);
+        }
+
     };
 
     const LeaveGame = () => {};
@@ -197,7 +222,7 @@ export default function GameScreen() {
                     </View>
 
                     <View style={styles.middle}>
-                        <Text style={styles.timerText}>{formatTime(elapsedTime)}</Text>
+                        <Text style={styles.timerText}>{formatTime(gameTime)}</Text>
                         <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
                             <Text style={styles.customButtonText}>Prochain Tour</Text>
                         </TouchableOpacity>
