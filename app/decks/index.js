@@ -21,7 +21,6 @@ import colors from '../../src/theme/colors';
 export default function DeckScreen() {
     const router = useRouter();
 
-    // 🔹 On récupère aussi l’API color pour /colors
     const { deck, color } = useApiClient();
     const { t } = useTranslation();
 
@@ -34,7 +33,6 @@ export default function DeckScreen() {
     const [newPrice, setNewPrice] = useState('');
     const [newSalt, setNewSalt] = useState('');
 
-    // 🔹 Couleurs disponibles depuis la BD + couleurs sélectionnées
     const [availableColors, setAvailableColors] = useState([]);
     const [selectedColorIds, setSelectedColorIds] = useState([]);
 
@@ -43,7 +41,6 @@ export default function DeckScreen() {
             try {
                 setIsLoading(true);
 
-                // 1) Decks
                 const { data, error } = await deck.getDecks();
                 if (!error && data) {
                     setAllDecks(data);
@@ -55,9 +52,6 @@ export default function DeckScreen() {
                     console.log(JSON.stringify(data, null, 2));
                 }
 
-
-
-                // 2) Couleurs
                 const { data: colorsData, error: colorsError } =
                     await color.getColors();
 
@@ -65,8 +59,6 @@ export default function DeckScreen() {
                     console.error('Erreur lors du fetch des couleurs:', colorsError);
                 } else if (colorsData) {
                     setAvailableColors(colorsData);
-                    // Optionnel : présélectionner certaines couleurs ici
-                    // setSelectedColorIds(colorsData.map(c => c.id));
                 }
             } catch (err) {
                 console.error('Erreur lors du fetch initial:', err);
@@ -128,15 +120,10 @@ export default function DeckScreen() {
             name: newName,
             price: priceNumber,
             salt: saltNumber,
-            colors_id: selectedColorIds, // 👈 maintenant basé sur la sélection
+            colors: selectedColorIds, 
         };
 
         const { data, error } = await deck.createDeck(payload);
-
-        console.log(
-            "%c🆕 Deck créé (réponse API) :",
-            "color: #facc15; font-weight: bold;"
-        );
         console.log(JSON.stringify(data, null, 2));
 
         setIsCreating(false);
@@ -147,7 +134,6 @@ export default function DeckScreen() {
         }
 
         if (data) {
-            // L’API renvoie déjà le deck au bon format (avec info/colors)
             setAllDecks((prev) => [...prev, data]);
             setDecks((prev) => [...prev, data]);
 
