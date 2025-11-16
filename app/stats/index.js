@@ -21,16 +21,26 @@ export default function StatsScreen() {
     const [selectedStat, setSelectedStat] = useState(null);
 
     const [userStats, setUserStats] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user) {
+            setIsLoading(false);
+            return;
+        }
 
         const fetchData = async () => {
+            setIsLoading(true);
+            setError(null);
 
             const { data, error } = await deck.getDecks();
 
             if (error) {
                 console.error("Erreur lors du chargement des stats de decks :", error);
+                setError("Impossible de charger les decks");
+                setIsLoading(false);
+                return;
             } else {
                 const transformedData = data.map(deck => ({
                     id: deck.id,
@@ -64,6 +74,9 @@ export default function StatsScreen() {
 
                 if (userError) {
                     console.error("Erreur lors du chargement des stats joueur :", userError);
+                    setError("Impossible de charger les stats utilisateur");
+                    setIsLoading(false);
+                    return;
                 } else {
                     console.log(
                         "%cStats globales du joueur :",
@@ -78,13 +91,58 @@ export default function StatsScreen() {
 
             } catch (e) {
                 console.error("Erreur inattendue sur /userstats :", e);
+                setError("Une erreur inattendue s'est produite");
             }
+
+            setIsLoading(false);
         };
 
         fetchData();
     }, [user]);
 
-    if (!user || !selectedStat || !userStats) return null;
+    if (!user) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>Vous devez être connecté pour voir les stats</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (isLoading) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.loadingText}>Chargement des statistiques...</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (!selectedStat || !userStats) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>Aucune donnée disponible</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
@@ -151,5 +209,21 @@ const styles = StyleSheet.create({
         fontWeight: "700",
         letterSpacing: 0.5,
         textTransform: "uppercase",
+    },
+    centerContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 24,
+    },
+    loadingText: {
+        color: colors.text,
+        fontSize: 16,
+        textAlign: "center",
+    },
+    errorText: {
+        color: colors.error || "#ef4444",
+        fontSize: 16,
+        textAlign: "center",
     },
 });
