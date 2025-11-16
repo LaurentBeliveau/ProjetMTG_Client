@@ -11,6 +11,15 @@ import {AppHeader} from "../../../src/components/AppHeader";
 import { BorderRadius, Spacing, Typography } from "../../../src/theme/design-tokens";
 import { Button } from "../../../src/components/ui/button";
 
+/**
+ * faut changer la logique de création d'une partie :
+ * 1- faire le post /games pour récupérer le pin dès le début (avec le deck et couleur du player host)
+ * 2- an cliquant sur start -> faire un post pour chaque players dans la game
+ *
+ * - Kat (mon erreur quand j'ai fait cette page en mock la première fois)
+ */
+
+
 const MAX_PLAYERS = 5;
 const ANONYMOUS_COLORS = [
     '#FF7A18',
