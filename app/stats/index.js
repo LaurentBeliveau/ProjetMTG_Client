@@ -12,53 +12,79 @@ import { useAuth } from "../../src/context/AuthContext";
 
 export default function StatsScreen() {
     const router = useRouter();
-    const { deck } = useApiClient();
+
+    const { deck, user: userApi } = useApiClient();
+
     const { user } = useAuth();
 
     const [deckStats, setDeckStats] = useState([]);
     const [selectedStat, setSelectedStat] = useState(null);
 
+    const [userStats, setUserStats] = useState(null);
+
     useEffect(() => {
         if (!user) return;
 
         const fetchData = async () => {
+
             const { data, error } = await deck.getDecks();
 
             if (error) {
-                console.error("Erreur lors du chargement des stats :", error);
-                return;
+                console.error("Erreur lors du chargement des stats de decks :", error);
+            } else {
+                const transformedData = data.map(deck => ({
+                    id: deck.id,
+                    deck_id: deck.id,
+                    info: {
+                        name: deck.info?.name ?? "Unknown Deck",
+                        price: deck.info?.price ?? 0,
+                        salt: deck.info?.salt ?? 0,
+                        colors: deck.info?.colors ?? [],
+                    },
+                    stats: {
+                        game_played: deck.stats?.game_played ?? 0,
+                        win: deck.stats?.win ?? 0,
+                        lose: deck.stats?.lose ?? 0,
+                        win_rate: (deck.stats?.win_rate ?? 0) / 100,
+                        time_per_turn: deck.stats?.time_per_turn ?? 0,
+                    },
+                }));
+
+                console.log("Données transformées:", transformedData);
+
+                if (transformedData.length > 0) {
+                    setDeckStats(transformedData);
+                    setSelectedStat(transformedData[0]);
+                }
             }
 
-            const transformedData = data.map(deck => ({
-                id: deck.id,
-                deck_id: deck.id,
-                info: {
-                    name: deck.info?.name ?? 'Unknown Deck',
-                    price: deck.info?.price ?? 0,
-                    salt: deck.info?.salt ?? 0,
-                    colors: deck.info?.colors ?? [],
-                },
-                stats: {
-                    game_played: deck.stats?.game_played ?? 0,
-                    win: deck.stats?.win ?? 0,
-                    lose: deck.stats?.lose ?? 0,
-                    win_rate: (deck.stats?.win_rate ?? 0) / 100,
-                    time_per_turn: deck.stats?.time_per_turn ?? 0,
-                },
-            }));
+            try {
+                const { data: userData, error: userError } =
+                    await userApi.getUserStats(user.id);
 
-            console.log('Données transformées:', JSON.stringify(transformedData[0], null, 2));
+                if (userError) {
+                    console.error("Erreur lors du chargement des stats joueur :", userError);
+                } else {
+                    console.log(
+                        "%c📊 Stats globales du joueur :",
+                        "color: #4ade80; font-weight: bold;"
+                    );
+                    console.log(JSON.stringify(userData, null, 2));
 
-            if (transformedData.length > 0) {
-                setDeckStats(transformedData);
-                setSelectedStat(transformedData[0]);
+                    if (userData?.stats) {
+                        setUserStats(userData.stats);
+                    }
+                }
+
+            } catch (e) {
+                console.error("Erreur inattendue sur /userstats :", e);
             }
         };
 
         fetchData();
     }, [user]);
 
-    if (!user || !selectedStat) return null;
+    if (!user || !selectedStat || !userStats) return null;
 
     return (
         <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
@@ -78,8 +104,8 @@ export default function StatsScreen() {
                     <Text style={styles.sectionTitle}>Joueur</Text>
                     <UserStatsBox
                         username={user.username}
-                        winRate={selectedStat.stats?.win_rate ?? 0}
-                        timePerTour={selectedStat.stats?.time_per_turn ?? 0}
+                        winRate={(userStats?.win_rate ?? 0) / 100}
+                        timePerTour={userStats?.avg_turn_duration_seconds ?? 0}
                     />
                 </View>
 
