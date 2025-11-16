@@ -61,6 +61,7 @@ export default function StatsScreen() {
                 }));
 
                 console.log("Données transformées:", transformedData);
+                console.log("Données transformées:", transformedData);
 
                 if (transformedData.length > 0) {
                     setDeckStats(transformedData);
@@ -227,3 +228,4 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
 });
+
