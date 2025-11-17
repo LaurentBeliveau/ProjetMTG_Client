@@ -38,11 +38,13 @@ export function FollowListItem({
 
             <View style={styles.actions}>
                 <Pressable
+                    disabled={isPrivate}
                     style={({ pressed }) => [
                         styles.statsButton,
-                        pressed && styles.statsButtonPressed,
+                        pressed && !isPrivate && styles.statsButtonPressed,
+                        isPrivate && styles.statsButtonDisabled,
                     ]}
-                    onPress={() => onViewStats(follow)}
+                    onPress={() => !isPrivate && onViewStats(follow)}
                     accessibilityLabel={`${viewStatsLabel} ${follow.username}`}
                 >
                     <Feather name="bar-chart-2" size={16} color={colors.text} />
@@ -161,4 +163,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.text,
         borderColor: colors.text,
     },
+    statsButtonDisabled: {
+        opacity: 0.4,
+    }
 });
