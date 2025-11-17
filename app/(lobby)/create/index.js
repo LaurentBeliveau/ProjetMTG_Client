@@ -13,7 +13,6 @@ import { Button } from "../../../src/components/ui/button";
 import { useAuth } from "../../../src/context/AuthContext";
 
 const MAX_PLAYERS = 5;
-const DEFAULT_ANON_DECK_ID = 9999;
 const ANONYMOUS_COLORS = [
     '#FF7A18',
     '#FFB347',
@@ -50,7 +49,8 @@ export default function CreateGameScreen() {
     const { color, deck, game, player } = useApiClient();
     const { user } = useAuth();
     const [players, setPlayers] = useState([]);
-    const [pin, setPin] = useState('316 002');
+    const [pin, setPin] = useState('');
+    const [gameId, setGameId] = useState(null);
     const [anonCounter, setAnonCounter] = useState(1);
     const [colorOptions, setColorOptions] = useState([]);
     const [deckOptions, setDeckOptions] = useState([]);
@@ -69,7 +69,22 @@ export default function CreateGameScreen() {
 
     useEffect(() => {
         let isMounted = true;
-        const loadOptions = async () => {
+        const extractPin = (data) =>
+            data?.pin ||
+            data?.game_pin ||
+            data?.game?.pin ||
+            data?.data?.pin ||
+            data?.code ||
+            data?.id ||
+            data?.game_id;
+        const extractId = (data) =>
+            data?.id ||
+            data?.game_id ||
+            data?.game?.id ||
+            data?.data?.id ||
+            data?.data?.game_id;
+
+        const loadOptionsAndCreateLobby = async () => {
             setIsLoadingOptions(true);
             try {
                 const [{ data: fetchedColors, error: colorError }, { data: fetchedDecks, error: deckError }] =
@@ -79,22 +94,41 @@ export default function CreateGameScreen() {
                     return;
                 }
 
-                if (colorError || deckError) {
+                if (!colorError && !deckError) {
+                    // Deduplicate colors by hexadecimal to avoid doubles
+                    const uniqueColorsMap = new Map();
+                    (fetchedColors || []).forEach((c) => {
+                        if (!uniqueColorsMap.has(c.hexadecimal)) {
+                            uniqueColorsMap.set(c.hexadecimal, c);
+                        }
+                    });
+
+                    setOptionsError(null);
+                    setColorOptions(Array.from(uniqueColorsMap.values()));
+                    setDeckOptions(fetchedDecks || []);
+
+                    if (!selectedColor && (fetchedColors || []).length) {
+                        setSelectedColor(fetchedColors[0].hexadecimal);
+                    }
+                    if (!selectedDeckId && (fetchedDecks || []).length) {
+                        setSelectedDeckId(fetchedDecks[0].id);
+                    }
+                } else {
                     setOptionsError(t('create.optionsError'));
                     setColorOptions([]);
                     setDeckOptions([]);
-                    return;
                 }
 
-                setOptionsError(null);
-                setColorOptions(fetchedColors || []);
-                setDeckOptions(fetchedDecks || []);
-
-                if (!selectedColor && (fetchedColors || []).length) {
-                    setSelectedColor(fetchedColors[0].hexadecimal);
-                }
-                if (!selectedDeckId && (fetchedDecks || []).length) {
-                    setSelectedDeckId(fetchedDecks[0].id);
+                // Always create a fresh lobby to get pin/id
+                const { data, error } = await game.createGame({});
+                if (!isMounted) return;
+                if (error || !data) {
+                    setSubmitError(error || t('create.optionsError'));
+                } else {
+                    const nextPin = extractPin(data);
+                    const nextId = extractId(data);
+                    if (nextPin) setPin(String(nextPin));
+                    if (nextId) setGameId(String(nextId));
                 }
             } catch (err) {
                 if (!isMounted) {
@@ -103,6 +137,7 @@ export default function CreateGameScreen() {
                 setOptionsError(t('create.optionsError'));
                 setColorOptions([]);
                 setDeckOptions([]);
+                setSubmitError(err.message || t('create.optionsError'));
             } finally {
                 if (isMounted) {
                     setIsLoadingOptions(false);
@@ -110,10 +145,39 @@ export default function CreateGameScreen() {
             }
         };
 
-        loadOptions();
+        loadOptionsAndCreateLobby();
         return () => {
             isMounted = false;
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        const createLobby = async () => {
+            if (isRefreshing || isLoadingOptions) {
+                return;
+            }
+            try {
+                setIsRefreshing(true);
+                const { data, error } = await game.createGame({});
+                if (error || !data) {
+                    setSubmitError(error || t('create.optionsError'));
+                    return;
+                }
+                if (data.pin) {
+                    setPin(String(data.pin));
+                }
+                if (data.id) {
+                    setGameId(String(data.id));
+                }
+            } catch (err) {
+                setSubmitError(err.message || t('create.optionsError'));
+            } finally {
+                setIsRefreshing(false);
+            }
+        };
+
+        createLobby();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -121,8 +185,6 @@ export default function CreateGameScreen() {
         () => deckOptions.find((d) => d.id === selectedDeckId) || null,
         [deckOptions, selectedDeckId]
     );
-
-    const fallbackDeckId = selectedDeck?.id || deckOptions?.[0]?.id || DEFAULT_ANON_DECK_ID;
 
     const addPlayer = () => {
         let added = false;
@@ -132,17 +194,19 @@ export default function CreateGameScreen() {
             }
             const randomId = Date.now() + Math.floor(Math.random() * 1000);
             const color = pickColor(prev.map((p) => p.color));
+            const anonDeckId = selectedDeck?.id || deckOptions?.[0]?.id || null;
             added = true;
             return [
                 ...prev,
                 {
                     id: randomId,
                     user_uuid: `u-anon-${randomId}`,
-                    deck_id: fallbackDeckId,
+                    deck_id: anonDeckId,
                     deck: selectedDeck || deckOptions?.[0] || null,
                     color,
                     anonymous: true,
                     anonNumber: anonCounter,
+                    username: `${t('create.anonymousPrefix')} ${anonCounter}`,
                 },
             ];
         });
@@ -167,27 +231,47 @@ export default function CreateGameScreen() {
         });
     };
 
-    const confirmSeat = () => {
-        if (!selectedColor) {
+    const confirmSeat = async () => {
+        const fallbackDeckId = selectedDeck?.id || deckOptions?.[0]?.id || null;
+        if (!selectedColor || !fallbackDeckId) {
+            setSubmitError(t('create.deckRequired'));
             return;
         }
         const playerUuid = user?.id ?? 'host-player';
+        const deckId = fallbackDeckId;
+        const targetPin = normalizedPin || gameId;
+
+        const seatPlayer = {
+            id: Date.now(),
+            user_uuid: playerUuid,
+            username: user?.username ?? t('create.defaultHostName'),
+            deck_id: deckId,
+            deck: selectedDeck || deckOptions?.[0] || null,
+            color: selectedColor,
+            anonymous: false,
+        };
+
         setPlayers((prev) => {
             const withoutExisting = prev.filter((p) => p.user_uuid !== playerUuid);
-            const next = [
-                {
-                    id: Date.now(),
-                    user_uuid: playerUuid,
-                    username: user?.username ?? t('create.defaultHostName'),
-                    deck_id: selectedDeck?.id || fallbackDeckId,
-                    deck: selectedDeck || deckOptions?.[0] || null,
-                    color: selectedColor,
-                    anonymous: false,
-                },
-                ...withoutExisting,
-            ];
+            const next = [seatPlayer, ...withoutExisting];
             return next.slice(0, MAX_PLAYERS);
         });
+
+        if (targetPin && deckId) {
+            try {
+                await player.addPlayer(targetPin, {
+                    user_uuid: seatPlayer.user_uuid,
+                    name: seatPlayer.username,
+                    deck_id: seatPlayer.deck_id,
+                    color: seatPlayer.color,
+                    anonymous: seatPlayer.anonymous,
+                });
+            } catch (err) {
+                console.warn('Unable to save seat to backend:', err);
+                setSubmitError(err.message || t('create.optionsError'));
+            }
+        }
+
         setShowSeatModal(false);
     };
 
@@ -235,67 +319,13 @@ export default function CreateGameScreen() {
         );
     };
 
-    const startGame = async () => {
-        try {
-            setSubmitError(null);
-            const hostUuid = user?.id ?? 'host-player';
-            const hostColor = selectedColor || colorOptions?.[0]?.hexadecimal || '#555555';
-            const hostDeckId = selectedDeck?.id || deckOptions?.[0]?.id || fallbackDeckId;
-
-            const ensureHost = () => {
-                const hasHost = players.some((p) => p.user_uuid === hostUuid);
-                if (hasHost) {
-                    return players;
-                }
-                return [
-                    {
-                        id: `host-${Date.now()}`,
-                        user_uuid: hostUuid,
-                        username: user?.username ?? t('create.defaultHostName'),
-                        deck_id: hostDeckId,
-                        deck: selectedDeck || deckOptions?.[0] || null,
-                        color: hostColor,
-                        anonymous: false,
-                    },
-                    ...players,
-                ];
-            };
-
-            const preparedPlayers = ensureHost();
-
-            const mappedPlayers = preparedPlayers.map(p => ({
-                user_uuid: p.user_uuid || hostUuid,
-                deck_id: p.deck_id || hostDeckId,
-                color: p.color || hostColor,
-                anonymous: p.anonymous || false,
-            }));
-
-            if (!mappedPlayers.length) {
-                setSubmitError(t('create.deckRequired'));
-                return;
-            }
-
-            const payload = {
-                players: mappedPlayers,
-            };
-            const { data, error } = await game.createGame(payload);
-
-            if (error) {
-                console.error('Error creating game:', error);
-                setSubmitError(error);
-                return;
-            }
-
-            if (data) {
-                const nextPin = data.pin || data.id || pin;
-                const sanitized = String(nextPin);
-                setPin(sanitized);
-                router.push(`/game/${sanitized.replace(/\s+/g, '')}`);
-            }
-        } catch (err) {
-            console.error('Unexpected error creating game:', err);
-            setSubmitError(err.message || t('create.deckRequired'));
+    const startGame = () => {
+        const destinationId = gameId || normalizedPin;
+        if (!destinationId) {
+            setSubmitError(t('create.optionsError'));
+            return;
         }
+        router.push(`/game/${String(destinationId).replace(/\s+/g, '')}`);
     };
 
     const refreshPlayers = async () => {
@@ -314,8 +344,8 @@ export default function CreateGameScreen() {
                     playersData.map((p, idx) => ({
                         id: p.id || idx,
                         user_uuid: p.user_uuid,
-                        username: p.name || p.username,
-                        deck_id: p.deck_id || fallbackDeckId,
+                        username: p.user?.username || p.name || p.username || `Player ${idx + 1}`,
+                        deck_id: p.deck_id || selectedDeck?.id || deckOptions?.[0]?.id || null,
                         deck: p.deck,
                         color: p.color || '#555555',
                         anonymous: Boolean(p.anonymous),
@@ -331,7 +361,7 @@ export default function CreateGameScreen() {
 
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
     const canAddPlayer = players.length < MAX_PLAYERS;
-    const canStartGame = players.length >= 2;
+    const canStartGame = players.length >= 2 && players.length <= MAX_PLAYERS && (gameId || normalizedPin);
     const previewSource = getPreviewImage(players.length);
 
     return (
@@ -380,10 +410,10 @@ export default function CreateGameScreen() {
                         <Button
                             title={t('create.confirmSeat')}
                             onPress={confirmSeat}
-                            disabled={!selectedDeck || !selectedColor || isLoadingOptions}
-                            fullWidth
-                            size="large"
-                        />
+                        disabled={!selectedDeck || !selectedColor || isLoadingOptions}
+                        fullWidth
+                        size="large"
+                    />
                     </View>
                 </View>
             </Modal>
@@ -401,7 +431,9 @@ export default function CreateGameScreen() {
 
                 <View style={styles.card}>
                     <Text style={styles.cardLabel}>{t('create.pinLabel')}</Text>
-                    <Text style={styles.pinValue}>{formattedPin || '— — —'}</Text>
+                    <Text style={styles.pinValue}>
+                        {formattedPin || (isRefreshing || isLoadingOptions ? t('create.loadingOptions') : '— — —')}
+                    </Text>
                 </View>
 
                 <View style={styles.card}>

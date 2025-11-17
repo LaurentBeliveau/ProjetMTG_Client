@@ -135,8 +135,18 @@ export default function JoinGameScreen() {
                     return;
                 }
 
+                const uniqueColors = [];
+                const seenHex = new Set();
+                (colorData || []).forEach((c) => {
+                    const hex = c.hexadecimal?.toUpperCase?.() || c.hexadecimal;
+                    if (!seenHex.has(hex)) {
+                        seenHex.add(hex);
+                        uniqueColors.push(c);
+                    }
+                });
+
                 setErrorMessage(null);
-                setColors(colorData || []);
+                setColors(uniqueColors);
                 setDecks(deckData || []);
 
                 if (!hasInitialColorSet && (colorData || []).length) {
@@ -258,6 +268,7 @@ export default function JoinGameScreen() {
                 deckName: selectedDeck.info?.name || selectedDeck.name,
                 playerId: String(joinedPlayer.id),
             });
+            Alert.alert(t('join.successTitle'), t('join.successDetails', { code: gameCode }));
         } catch (err) {
             console.error('Join game failed:', err);
             Alert.alert(t('join.pageTitle'), 'Une erreur inattendue est survenue.');
