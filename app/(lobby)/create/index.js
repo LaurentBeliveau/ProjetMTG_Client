@@ -320,7 +320,7 @@ export default function CreateGameScreen() {
     };
 
     const startGame = () => {
-        const destinationId = gameId || normalizedPin;
+        const destinationId = normalizedPin || gameId;
         if (!destinationId) {
             setSubmitError(t('create.optionsError'));
             return;

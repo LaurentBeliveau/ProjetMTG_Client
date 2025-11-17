@@ -49,7 +49,7 @@ export default function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
-    const { player, turn, game } = useApiClient();
+    const { player, turn} = useApiClient();
     // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
@@ -90,7 +90,7 @@ export default function GameScreen() {
         const loadPlayers = async () => {
             setIsLoadingPlayers(true);
             try {
-                const { data, error } = await player.getPlayers("838517");
+                const { data, error } = await player.getPlayers(gameId);
                 if (!isMounted) {
                     return;
                 }
