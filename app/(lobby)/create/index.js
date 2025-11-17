@@ -20,7 +20,7 @@ import { Button } from "../../../src/components/ui/button";
  */
 
 
-const MAX_PLAYERS = 5;
+const MAX_PLAYERS = 4;
 const ANONYMOUS_COLORS = [
     '#FF7A18',
     '#FFB347',

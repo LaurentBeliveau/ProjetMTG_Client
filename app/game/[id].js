@@ -84,6 +84,7 @@ export default function GameScreen() {
         }
 
         let isMounted = true;
+
         const loadPlayers = async () => {
             setIsLoadingPlayers(true);
             try {
