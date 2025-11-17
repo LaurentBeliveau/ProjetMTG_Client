@@ -7,15 +7,28 @@ export function useGameAPI() {
                 const res = await client.get(`/games`);
                 return { data: res.data, error: null };
             } catch (e) {
-                return { data: null, error: e.message };
+                const serverMessage =
+                    e.response?.data?.message ||
+                    e.response?.data?.error ||
+                    e.message;
+                return { data: null, error: serverMessage };
             }
         },
-        createGame: async () => {
+        createGame: async (payload) => {
             try {
-                const res = await client.post(`/games`);
+                const res = await client.post(`/games`, payload || {});
                 return { data: res.data, error: null };
             } catch (e) {
-                return { data: null, error: e.message };
+                const validation = e.response?.data;
+                const firstValidationMessage = validation?.errors
+                    ? Object.values(validation.errors)[0]?.[0]
+                    : null;
+                const serverMessage =
+                    firstValidationMessage ||
+                    validation?.message ||
+                    validation?.error ||
+                    e.message;
+                return { data: null, error: serverMessage };
             }
         },
         deleteGame: async (id) => {
