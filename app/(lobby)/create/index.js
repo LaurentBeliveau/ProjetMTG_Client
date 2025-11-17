@@ -123,9 +123,9 @@ export default function CreateGameScreen() {
                 console.error("Unexpected error creating game:", err);
             }
         };
-
         initGame();
-    }, [game]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const startGame = async () => {
         try {
