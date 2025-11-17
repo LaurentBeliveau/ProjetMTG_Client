@@ -1,0 +1,15 @@
+import client from "./client";
+
+export function useUserAPI() {
+    return {
+        getUserStats: async () => {
+            try {
+                const res = await client.get("/userstats");
+                return { data: res.data, error: null };
+            } catch (e) {
+                console.error("Erreur API /userstats :", e.message);
+                return { data: null, error: e.message };
+            }
+        },
+    };
+}

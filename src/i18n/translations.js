@@ -49,6 +49,10 @@ export const translations = {
         'decks.empty': 'Empty',
         'decks.color': 'Color',
         'decks.salt': 'Salt',
+        'decks.newName': 'Deck name',
+        'decks.newPrice': 'Price',
+        'decks.newSalt': 'Salt',
+
 
         'stats.title': 'Stats',
         'stats.body': 'Track performance metrics here.',
@@ -137,6 +141,9 @@ export const translations = {
         'decks.empty': 'Vide',
         'decks.color': 'Couleur',
         'decks.salt': 'Sel',
+        'decks.newName': 'Nom du deck',
+        'decks.newPrice': 'Prix',
+        'decks.newSalt': 'Sel',
 
         'stats.title': 'Statistiques',
         'stats.body': 'Suivez vos indicateurs de performance ici.',
