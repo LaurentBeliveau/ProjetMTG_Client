@@ -65,7 +65,7 @@ export default function FollowsScreen() {
                 setSearchResults([]);
                 return;
             }
-            const { data, error } = await userApi.current.getUsers();
+            const { data, error } = await userApiRef.current.getUsers();
             if (!isActive) return;
             if (!error && Array.isArray(data)) {
                 const normalized = data.map(mapFollow);
