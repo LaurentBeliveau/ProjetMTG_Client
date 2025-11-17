@@ -241,7 +241,7 @@ export default function JoinGameScreen() {
                 return;
             }
 
-            const gameExists = (games || []).some((g) => String(g.id) === sanitizedGameCode);
+            const gameExists = (games || []).some((g) => String(g.pin) === sanitizedGameCode);
             if (!gameExists) {
                 Alert.alert(t('join.pageTitle'), 'Code de partie invalide.');
                 return;

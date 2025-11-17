@@ -14,9 +14,9 @@ export function usePlayerAPI() {
                 return { data: null, error: serverMessage };
             }
         },
-        addPlayer: async (gameId, payload) => {
+        addPlayer: async (gamePin, payload) => {
             try {
-                const res = await client.post(`/games/${gameId}/players`, payload);
+                const res = await client.post(`/games/${gamePin}/players`, payload);
                 return { data: res.data, error: null };
             } catch (e) {
                 const validation = e.response?.data;
