@@ -15,9 +15,11 @@ import colors from '../../src/theme/colors';
 export default function FollowsScreen() {
     const { t } = useTranslation();
     const router = useRouter();
-    const { friend } = useApiClient();
+    const { friend, userApi } = useApiClient();
     const friendRef = useRef(friend);
     friendRef.current = friend;
+    const userApiRef = useRef(userApi);
+    userApiRef.current = userApi;
     const { user } = useAuth();
 
     const [query, setQuery] = useState('');
@@ -63,10 +65,10 @@ export default function FollowsScreen() {
                 setSearchResults([]);
                 return;
             }
-            const { data, error } = await friendRef.current.getFriends();
+            const { data, error } = await userApiRef.current.getUsers();
             if (!isActive) return;
             if (!error && Array.isArray(data)) {
-                const normalized = data.map(mapFollow);
+                const normalized = data.map((item, index) => mapFollow(item, index));
                 const lowered = trimmed.toLowerCase();
                 setSearchResults(
                     normalized.filter((user) =>
@@ -134,6 +136,7 @@ export default function FollowsScreen() {
             return;
         }
         const { error } = await friendRef.current.deleteFriend(identifier);
+        console.log(error)
         if (!error) {
             setFollows((prev) => prev.filter((f) => f.id !== identifier && f.uuid !== identifier));
         }

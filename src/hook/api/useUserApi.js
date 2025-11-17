@@ -11,5 +11,13 @@ export function useUserAPI() {
                 return { data: null, error: e.message };
             }
         },
+        getUsers: async () => {
+            try {
+                const res = await client.get(`/users`);
+                return { data: res.data, error: null };
+            } catch (e) {
+                return { data: null, error: e.message };
+            }
+        }
     };
 }
