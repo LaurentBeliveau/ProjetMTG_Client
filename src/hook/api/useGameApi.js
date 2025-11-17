@@ -12,7 +12,7 @@ export function useGameAPI() {
         },
         createGame: async (payload) => {
             try {
-                const res = await client.post(`/games`, {payload});
+                const res = await client.post(`/games`, payload);
                 return { data: res.data, error: null };
             } catch (e) {
                 return { data: null, error: e.message };

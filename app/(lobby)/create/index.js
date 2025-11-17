@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
 import {useRouter} from "expo-router";
@@ -56,8 +56,9 @@ export default function CreateGameScreen() {
     const router = useRouter();
     const { game } = useApiClient();
     const [players, setPlayers] = useState([]);
-    const [pin] = useState('316 002');
     const [anonCounter, setAnonCounter] = useState(1);
+    const [pin, setPin] = useState(null);
+    const [gameId, setGameId] = useState(null);
 
     const addPlayer = () => {
         let added = false;
@@ -101,25 +102,45 @@ export default function CreateGameScreen() {
         });
     };
 
+    useEffect(() => {
+        const initGame = async () => {
+            try {
+                const { data, error } = await game.createGame({
+                    deck_id: "21",
+                    color: "#332211",
+                });
+
+                if (error) {
+                    console.log("Error creating game:", error);
+                    return;
+                }
+
+                if (data?.id) {
+                    setPin(data.pin);
+                    setGameId(data.id);
+                }
+            } catch (err) {
+                console.error("Unexpected error creating game:", err);
+            }
+        };
+
+        initGame();
+    }, [game]);
+
     const startGame = async () => {
-        /*try {
-            const { data, error } = await game.createGame({
-                deck_id: 21,
-                color: "#332211",
-            });
-
-            if (error) {
-                console.log('Error creating game:', error);
-                return;
+        try {
+            for (const player of players) {
+                await addPlayer(gameId, {
+                    user_uuid: player.user_uuid,
+                    deck_id: player.deck_id,
+                    color: player.color,
+                });
             }
 
-            if (data && data.id) {
-                router.push(`/game/2`);
-            }
+            router.push(`/game/${gameId}`);
         } catch (err) {
-            console.error('Unexpected error creating game:', err);
-        }*/
-        router.push(`/game/2`);
+            console.error("Error starting game:", err);
+        }
     };
 
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
