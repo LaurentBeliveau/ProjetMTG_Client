@@ -12,53 +12,138 @@ import { useAuth } from "../../src/context/AuthContext";
 
 export default function StatsScreen() {
     const router = useRouter();
-    const { deck } = useApiClient();
+
+    const { deck, user: userApi } = useApiClient();
+
     const { user } = useAuth();
 
     const [deckStats, setDeckStats] = useState([]);
     const [selectedStat, setSelectedStat] = useState(null);
 
+    const [userStats, setUserStats] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
     useEffect(() => {
-        if (!user) return;
+        if (!user) {
+            setIsLoading(false);
+            return;
+        }
 
         const fetchData = async () => {
-            const { data, error } = await deck.getDeckStatistics();
+            setIsLoading(true);
+            setError(null);
+
+            const { data, error } = await deck.getDecks();
 
             if (error) {
-                console.error("Erreur lors du chargement des stats :", error);
+                console.error("Erreur lors du chargement des stats de decks :", error);
+                setError("Impossible de charger les decks");
+                setIsLoading(false);
                 return;
+            } else {
+                const transformedData = data.map(deck => ({
+                    id: deck.id,
+                    deck_id: deck.id,
+                    info: {
+                        name: deck.info?.name ?? "Unknown Deck",
+                        price: deck.info?.price ?? 0,
+                        salt: deck.info?.salt ?? 0,
+                        colors: deck.info?.colors ?? [],
+                    },
+                    stats: {
+                        game_played: deck.stats?.game_played ?? 0,
+                        win: deck.stats?.win ?? 0,
+                        lose: deck.stats?.lose ?? 0,
+                        win_rate: (deck.stats?.win_rate ?? 0) / 100,
+                        time_per_turn: deck.stats?.time_per_turn ?? 0,
+                    },
+                }));
+
+                console.log("Données transformées:", transformedData);
+                console.log("Données transformées:", transformedData);
+
+                if (transformedData.length > 0) {
+                    setDeckStats(transformedData);
+                    setSelectedStat(transformedData[0]);
+                }
             }
 
-            const transformedData = data.map(stat => ({
-                id: stat.id,
-                deck_id: stat.deck_id,
-                info: {
-                    name: stat.deck?.name || 'Unknown Deck',
-                    price: stat.deck?.price || 0,
-                    salt: stat.deck?.salt || 0,
-                    colors: stat.deck?.colors || [],
-                },
-                stats: {
-                    game_played: stat.game_played || 0,
-                    win: stat.win || 0,
-                    lose: stat.lose || 0,
-                    win_rate: (stat.win_rate || 0) / 100,
-                    time_per_turn: stat.time_per_turn || 0,
-                },
-            }));
+            try {
+                const { data: userData, error: userError } =
+                    await userApi.getUserStats(user.id);
 
-            console.log('✅ Données transformées:', JSON.stringify(transformedData[0], null, 2));
+                if (userError) {
+                    console.error("Erreur lors du chargement des stats joueur :", userError);
+                    setError("Impossible de charger les stats utilisateur");
+                    setIsLoading(false);
+                    return;
+                } else {
+                    console.log(
+                        "%cStats globales du joueur :",
+                        "color: #4ade80; font-weight: bold;"
+                    );
+                    console.log(JSON.stringify(userData, null, 2));
 
-            if (transformedData.length > 0) {
-                setDeckStats(transformedData);
-                setSelectedStat(transformedData[0]);
+                    if (userData?.stats) {
+                        setUserStats(userData.stats);
+                    }
+                }
+
+            } catch (e) {
+                console.error("Erreur inattendue sur /userstats :", e);
+                setError("Une erreur inattendue s'est produite");
             }
+
+            setIsLoading(false);
         };
 
         fetchData();
     }, [user]);
 
-    if (!user || !selectedStat) return null;
+    if (!user) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>Vous devez être connecté pour voir les stats</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (isLoading) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.loadingText}>Chargement des statistiques...</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (!selectedStat || !userStats) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+                <AppHeader onBack={() => router.back()} />
+                <View style={styles.centerContainer}>
+                    <Text style={styles.errorText}>Aucune donnée disponible</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
@@ -78,8 +163,8 @@ export default function StatsScreen() {
                     <Text style={styles.sectionTitle}>Joueur</Text>
                     <UserStatsBox
                         username={user.username}
-                        winRate={selectedStat.stats?.win_rate ?? 0}
-                        timePerTour={selectedStat.stats?.time_per_turn ?? 0}
+                        winRate={(userStats?.win_rate ?? 0) / 100}
+                        timePerTour={userStats?.avg_turn_duration_seconds ?? 0}
                     />
                 </View>
 
@@ -126,4 +211,21 @@ const styles = StyleSheet.create({
         letterSpacing: 0.5,
         textTransform: "uppercase",
     },
+    centerContainer: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 24,
+    },
+    loadingText: {
+        color: colors.text,
+        fontSize: 16,
+        textAlign: "center",
+    },
+    errorText: {
+        color: colors.error || "#ef4444",
+        fontSize: 16,
+        textAlign: "center",
+    },
 });
+

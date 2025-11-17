@@ -41,7 +41,7 @@ export function useDeckMock() {
             error: null,
         }),
 
-        getDeckStatistics: async () => ({
+        getDeckStatistics: async (_userId) => ({
             data: [
                 {
                     id: 1,

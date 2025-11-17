@@ -1,75 +1,97 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
+import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
-import {Ionicons} from "@expo/vector-icons";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
 import {useRouter} from "expo-router";
 import {AppHeader} from "../../../src/components/AppHeader";
+import { BorderRadius, Spacing, Typography } from "../../../src/theme/design-tokens";
+import { Button } from "../../../src/components/ui/button";
+
+const MAX_PLAYERS = 5;
+const ANONYMOUS_COLORS = [
+    '#FF7A18',
+    '#FFB347',
+    '#FFD93D',
+    '#6BCB77',
+    '#4D96FF',
+    '#845EC2',
+];
+
+const pickColor = (usedColors) => {
+    const available = ANONYMOUS_COLORS.filter((color) => !usedColors.includes(color));
+    const source = available.length ? available : ANONYMOUS_COLORS;
+    return source[Math.floor(Math.random() * source.length)];
+};
+
+const getPreviewImage = (count) => {
+    switch (count) {
+        case 2:
+            return require('../../../assets/gamePreview/2_players.png');
+        case 3:
+            return require('../../../assets/gamePreview/3_players.png');
+        case 4:
+            return require('../../../assets/gamePreview/4_players.png');
+        case 5:
+            return require('../../../assets/gamePreview/5_players.png');
+        default:
+            return require('../../../assets/gamePreview/2_players.png');
+    }
+};
 
 export default function CreateGameScreen() {
     const {t} = useTranslation();
     const router = useRouter();
-    const { player, game, deck } = useApiClient();
+    const { game } = useApiClient();
     const [players, setPlayers] = useState([]);
-    const [decks, setDecks] = useState([]);
-    const [gameId, setGameId] = useState(null);
-    const [pin] = useState('316 002'); // fake pin
+    const [pin] = useState('316 002');
+    const [anonCounter, setAnonCounter] = useState(1);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            const [{ data: playerData, error: playerError }, { data: deckData, error: deckError }] =
-                await Promise.all([player.getPlayers(gameId), deck.getDecks()]);
-
-            if (!playerError && !deckError && playerData && deckData) {
-                // merge player and deck info
-                const merged = playerData.map((p) => {
-                    const playerDeck = deckData.find((d) => d.id === p.deck_id);
-                    return {
-                        ...p,
-                        deck: playerDeck || null,
-                    };
-                });
-                setPlayers(merged);
-                setDecks(deckData);
+    const addPlayer = () => {
+        let added = false;
+        setPlayers((prev) => {
+            if (prev.length >= MAX_PLAYERS) {
+                return prev;
             }
-        };
-        fetchData();
-    }, []);
-
-    const addPlayer = async () => {
-        const randomId = Math.floor(Math.random() * 100000);
-        const payload = {
-            id: randomId,
-            user_uuid: `u-anon-${randomId}`,
-            game_id: gameId,
-            deck_id: null,
-            color: '#555555',
-            anonymous: true,
-        };
-
-        const { data, error } = await player.addPlayer(gameId, payload);
-        if (!error && data) {
-            setPlayers((prev) => [...prev, data]);
+            const randomId = Date.now() + Math.floor(Math.random() * 1000);
+            const color = pickColor(prev.map((p) => p.color));
+            added = true;
+            return [
+                ...prev,
+                {
+                    id: randomId,
+                    user_uuid: `u-anon-${randomId}`,
+                    deck_id: null,
+                    color,
+                    anonymous: true,
+                    anonNumber: anonCounter,
+                },
+            ];
+        });
+        if (added) {
+            setAnonCounter((prev) => prev + 1);
         }
     };
 
-    const removePlayer = async (id) => {
-        const { error } = await player.deletePlayer(id);
-        if (!error) {
-            setPlayers((prev) => prev.filter((p) => p.id !== id));
-        }
+    const removePlayer = (id) => {
+        setPlayers((prev) => prev.filter((p) => p.id !== id));
     };
 
     const movePlayer = (index, direction) => {
-        const newPlayers = [...players];
-        const target = index + direction;
-        if (target < 0 || target >= newPlayers.length) return;
-        [newPlayers[index], newPlayers[target]] = [newPlayers[target], newPlayers[index]];
-        setPlayers(newPlayers);
+        setPlayers((prevPlayers) => {
+            const target = index + direction;
+            if (target < 0 || target >= prevPlayers.length) {
+                return prevPlayers;
+            }
+            const updated = [...prevPlayers];
+            [updated[index], updated[target]] = [updated[target], updated[index]];
+            return updated;
+        });
     };
+
     const startGame = async () => {
         try {
             const { data, error } = await game.createGame({
@@ -87,7 +109,6 @@ export default function CreateGameScreen() {
             }
 
             if (data && data.id) {
-                setGameId(data.id);
                 router.push(`/game/${data.id}`);
             }
         } catch (err) {
@@ -95,127 +116,193 @@ export default function CreateGameScreen() {
         }
     };
 
-    const getPreviewImage = (count) => {
-        switch (count) {
-            case 2:
-                return require('../../../assets/gamePreview/2_players.png');
-            case 3:
-                return require('../../../assets/gamePreview/3_players.png');
-            case 4:
-                return require('../../../assets/gamePreview/4_players.png');
-            case 5:
-                return require('../../../assets/gamePreview/5_players.png');
-            default:
-                return null; // no preview for this count
-        }
-    };
+    const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
+    const canAddPlayer = players.length < MAX_PLAYERS;
+    const canStartGame = players.length > 0;
+    const previewSource = getPreviewImage(players.length);
 
     return (
-        <SafeAreaView style={styles.header}>
+        <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
+            <StatusBar style="light" />
             <AppHeader onBack={() => router.back()}/>
 
-            <View style={styles.container}>
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.headerSection}>
+                    <Text style={styles.title}>{t('create.title')}</Text>
+                    <Text style={styles.subtitle}>{t('create.subtitle')}</Text>
+                    <View style={styles.accentLine} />
+                </View>
 
-                <Text style={styles.pin}>PIN : {pin}</Text>
+                <View style={styles.card}>
+                    <Text style={styles.cardLabel}>{t('create.pinLabel')}</Text>
+                    <Text style={styles.pinValue}>{pin}</Text>
+                </View>
 
-                <View style={styles.previewContainer}>
-                    <Image
-                        style={styles.previewImage}
-                        source={getPreviewImage(players.length)}
-                        resizeMode="stretch"
+                <View style={styles.card}>
+                    <Text style={styles.cardLabel}>{t('create.previewTitle')}</Text>
+                    <View style={styles.previewContainer}>
+                        <Image
+                            style={styles.previewImage}
+                            source={previewSource}
+                            resizeMode="cover"
+                        />
+                    </View>
+                </View>
+
+                <View style={styles.card}>
+                    <View style={styles.cardHeader}>
+                        <Text style={styles.cardLabel}>{t('create.playersTitle')}</Text>
+                        <Text style={styles.cardMeta}>{playerCountLabel}</Text>
+                    </View>
+                    {players.length ? (
+                        <View style={styles.playerList}>
+                            {players.map((item, index) => (
+                                <PlayerBubble
+                                    key={item.id}
+                                    item={item}
+                                    index={index}
+                                    onRemove={removePlayer}
+                                    onMove={movePlayer}
+                                />
+                            ))}
+                        </View>
+                    ) : (
+                        <Text style={styles.emptyState}>{t('create.empty')}</Text>
+                    )}
+                    <Button
+                        title={canAddPlayer ? t('create.addPlayer') : t('create.limitReached')}
+                        variant="primary"
+                        fullWidth
+                        disabled={!canAddPlayer}
+                        onPress={addPlayer}
+                        style={[styles.addPlayerButton, !canAddPlayer && styles.disabledButton]}
                     />
                 </View>
 
-                <FlatList
-                    data={players}
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({ item, index }) => (
-                        <PlayerBubble
-                            item={item}
-                            index={index}
-                            onRemove={removePlayer}
-                            onMove={movePlayer}
-                        />
-                    )}
-                    style={styles.list}
+                <Button
+                    title={t('create.start')}
+                    size="large"
+                    fullWidth
+                    onPress={startGame}
+                    disabled={!canStartGame}
                 />
-
-                {players.length < 5 && (
-                    <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
-                        <Ionicons name="add" size={28} color="white" />
-                    </TouchableOpacity>
-                )}
-
-                {/* Start button */}
-                <TouchableOpacity style={styles.startButton}
-                                  onPress={() => startGame()}
-                >
-                    <Text style={styles.startText}>{t('create.start')}</Text>
-                </TouchableOpacity>
-            </View>
-
+            </ScrollView>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
+    safeArea: {
         flex: 1,
         backgroundColor: colors.background,
     },
-    container: {
+    scrollView: {
         flex: 1,
-        backgroundColor: colors.background,
+    },
+    content: {
+        flexGrow: 1,
+        width: '100%',
+        maxWidth: 460,
+        alignSelf: 'center',
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xl,
+        gap: Spacing.xl,
+    },
+    headerSection: {
         alignItems: 'center',
-        paddingHorizontal: 16,
+        gap: Spacing.sm,
     },
-    pin: {
-        fontSize: 30,
-        color: colors.background,
-        backgroundColor: colors.box,
-        paddingHorizontal: 20,
-        paddingVertical: 5,
-        borderRadius: 6,
-        marginTop: 10,
-        fontWeight: 'bold',
+    title: {
+        color: colors.accent,
+        fontSize: Typography.h1.fontSize,
+        fontWeight: '800',
+        letterSpacing: 1,
+        textTransform: 'uppercase',
+        textAlign: 'center',
+    },
+    subtitle: {
+        color: colors.secondaryText,
+        fontSize: Typography.bodyLarge.fontSize,
+        textAlign: 'center',
+        lineHeight: 20,
+        maxWidth: 320,
+    },
+    accentLine: {
+        width: 120,
+        height: 2,
+        backgroundColor: colors.accent,
+        opacity: 0.6,
+        borderRadius: 1,
+    },
+    card: {
+        width: '100%',
+        backgroundColor: colors.surface,
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1.5,
+        borderColor: colors.accent,
+        padding: Spacing.lg,
+        gap: Spacing.md,
+        shadowColor: colors.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    cardHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    cardLabel: {
+        color: colors.secondaryText,
+        fontSize: Typography.label.fontSize,
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
+    },
+    cardMeta: {
+        color: colors.text,
+        fontSize: Typography.body.fontSize,
+        opacity: 0.8,
+    },
+    pinValue: {
+        fontSize: 32,
+        fontWeight: '700',
+        letterSpacing: 4,
+        textAlign: 'center',
+        color: colors.text,
     },
     previewContainer: {
-        backgroundColor: '#d3d3d3',
-        width: '90%',
-        height: 120,
-        marginVertical: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: 8,
+        width: '100%',
+        height: 160,
+        borderRadius: BorderRadius.md,
+        overflow: 'hidden',
+        backgroundColor: colors.surfaceHover,
+        borderWidth: 1,
+        borderColor: `${colors.accent}33`,
     },
     previewImage: {
-        position: 'absolute',
         width: '100%',
         height: '100%',
     },
-    previewText: {
-        color: '#444',
+    playerList: {
+        gap: Spacing.md,
     },
-    list: {
-        width: '90%',
+    emptyState: {
+        color: colors.secondaryText,
+        fontSize: Typography.body.fontSize,
+        textAlign: 'center',
+        paddingVertical: Spacing.sm,
     },
-    addButton: {
-        backgroundColor: colors.surface,
-        borderRadius: 50,
-        padding: 10,
-        marginVertical: 10,
+    addPlayerButton: {
+        backgroundColor: colors.accent,
+        borderColor: colors.accent,
     },
-    startButton: {
-        backgroundColor: colors.surface,
-        borderRadius: 8,
-        paddingVertical: 10,
-        paddingHorizontal: 60,
-        marginTop: 10,
-        marginBottom: 10,
-    },
-    startText: {
-        color: 'white',
-        fontSize: 20,
-        fontWeight: 'bold',
+    disabledButton: {
+        opacity: 0.5,
     },
 });

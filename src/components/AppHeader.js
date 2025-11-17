@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: Colors.primary,
-        borderWidth: 1,
-        borderColor: Colors.primary,
+        borderWidth: 1.5,
+        borderColor: Colors.gold,
     },
     backButtonPressed: {
         backgroundColor: Colors.primaryPressed,

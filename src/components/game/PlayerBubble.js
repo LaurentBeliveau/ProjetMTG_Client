@@ -1,10 +1,17 @@
 import {Text, StyleSheet, TouchableOpacity, View} from "react-native";
 import {Ionicons} from "@expo/vector-icons";
 import colors from "../../theme/colors";
+import { BorderRadius, Spacing } from "../../theme/design-tokens";
+import { useTranslation } from "../../i18n/I18nProvider";
+
+const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 export default function PlayerBubble({ item, index, onRemove, onMove }) {
+    const { t } = useTranslation();
     const deckInfo = item.deck?.info;
     const stats = item.deck?.stats;
+    const anonymousLabel = `${t('create.anonymousPrefix')} ${item.anonNumber ?? index + 1}`;
+    const playerLabel = item.anonymous ? anonymousLabel : item.username || `Player ${item.id}`;
     return (
         <View style={styles.playerRow}>
             <View style={styles.playerInfo}>
@@ -13,9 +20,7 @@ export default function PlayerBubble({ item, index, onRemove, onMove }) {
                 <View style={styles.playerCard}>
                     <View style={styles.infoContainer}>
                         <View style={styles.topRow}>
-                            <Text style={styles.playerName}>
-                                {item.anonymous ? `Anonyme ${item.id}` : `Player ${item.id}`}
-                            </Text>
+                            <Text style={styles.playerName}>{playerLabel}</Text>
                             <View style={[styles.colorBox, { backgroundColor: item.color }]} />
                         </View>
                         {deckInfo && (
@@ -30,16 +35,16 @@ export default function PlayerBubble({ item, index, onRemove, onMove }) {
 
                 </View>
 
-                <TouchableOpacity onPress={() => onRemove(item.id)}>
+                <TouchableOpacity hitSlop={HIT_SLOP} onPress={() => onRemove(item.id)}>
                     <Ionicons name="close-circle" size={22} color="#F8F4E8" />
                 </TouchableOpacity>
             </View>
 
             <View style={styles.moveButtons}>
-                <TouchableOpacity onPress={() => onMove(index, -1)}>
+                <TouchableOpacity hitSlop={HIT_SLOP} onPress={() => onMove(index, -1)}>
                     <Ionicons name="arrow-up" size={20} color="#F8F4E8" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => onMove(index, 1)}>
+                <TouchableOpacity hitSlop={HIT_SLOP} onPress={() => onMove(index, 1)}>
                     <Ionicons name="arrow-down" size={20} color="#F8F4E8" />
                 </TouchableOpacity>
             </View>
@@ -49,46 +54,57 @@ export default function PlayerBubble({ item, index, onRemove, onMove }) {
 
 const styles = StyleSheet.create({
     playerRow: {
+        width: '100%',
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: colors.surface,
-        borderRadius: 8,
-        marginVertical: 6,
-        padding: 10,
+        backgroundColor: colors.surfaceHover,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: `${colors.accent}33`,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        gap: Spacing.md,
     },
     playerInfo: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        flex: 1,
+        gap: Spacing.sm,
     },
     playerIndex: {
         color: colors.text,
         fontWeight: 'bold',
         fontSize: 16,
-        width: 20,
+        width: 24,
+        textAlign: 'center',
     },
     playerCard: {
+        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: '#550000',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: Spacing.xs,
+        borderRadius: BorderRadius.sm,
     },
     infoContainer: {
         flexDirection: 'column',
         justifyContent: 'center',
+        flex: 1,
+        gap: 2,
     },
     topRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: Spacing.sm,
     },
     playerName: {
         color: 'white',
         fontWeight: 'bold',
         fontSize: 16,
-        marginRight: 8,
+        flex: 1,
     },
     colorBox: {
         width: 20,
@@ -98,7 +114,7 @@ const styles = StyleSheet.create({
     moveButtons: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
+        gap: Spacing.sm,
     },
     deckName: {
         color: colors.text,
@@ -107,7 +123,7 @@ const styles = StyleSheet.create({
     deckSection: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
+        gap: Spacing.sm,
     },
     winRate: {
         color: colors.secondaryText,

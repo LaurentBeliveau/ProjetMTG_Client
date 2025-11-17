@@ -1,19 +1,28 @@
+// src/components/stats/DeckStatsBox.js
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import colors from "../../theme/colors";
-import {useTranslation} from "../../i18n/I18nProvider";
+import { useTranslation } from "../../i18n/I18nProvider";
 
 export default function DeckStatsBox({ deck }) {
     const { t } = useTranslation();
-    const { info, stats } = deck;
+
+    if (!deck) return null;
+
+    const info = deck.info ?? {};
+    const stats = deck.stats ?? {};
+    const colorList = info.colors ?? [];
 
     const statItems = [
-        { label: t('stats.gamePlayed'), value: stats.game_played },
-        { label: t('stats.win'), value: stats.win },
-        { label: t('stats.lost'), value: stats.lose },
-        { label: t('stats.wR'), value: `${Math.round(stats.win_rate * 100)}%` },
-        { label: t('stats.price'), value: `${info.price}$` },
-        { label: t('stats.salt'), value: info.salt },
+        { label: t('stats.gamePlayed'), value: stats.game_played ?? 0 },
+        { label: t('stats.win'), value: stats.win ?? 0 },
+        { label: t('stats.lost'), value: stats.lose ?? 0 },
+        {
+            label: t('stats.wR'),
+            value: `${Math.round((stats.win_rate ?? 0) * 100)}%`,
+        },
+        { label: t('stats.price'), value: `${info.price ?? 0}$` },
+        { label: t('stats.salt'), value: info.salt ?? 0 },
     ];
 
     return (
@@ -21,7 +30,7 @@ export default function DeckStatsBox({ deck }) {
             <View style={styles.headerRow}>
                 <Text style={styles.deckName}>{info.name}</Text>
                 <View style={styles.metaBadge}>
-                    <Text style={styles.metaText}>{`${statItems[3].value}`}</Text>
+                    <Text style={styles.metaText}>{statItems[3].value}</Text>
                 </View>
             </View>
 
@@ -36,13 +45,22 @@ export default function DeckStatsBox({ deck }) {
 
             <View style={styles.colorsSection}>
                 <Text style={styles.colorsLabel}>{t('stats.colors')}</Text>
-                <View style={styles.colors}>
-                    {info.colors.map((c) => (
-                        <View
-                            key={c.hex}
-                            style={[styles.colorBox, { backgroundColor: c.hex }]}
-                        />
-                    ))}
+                <View style={styles.colorsRow}>
+                    {colorList.length > 0 ? (
+                        colorList.map((c, idx) => (
+                            <View
+                                key={`${c.hex}-${idx}`}
+                                style={[
+                                    styles.colorBox,
+                                    { backgroundColor: c.hex || '#999' },
+                                ]}
+                            />
+                        ))
+                    ) : (
+                        <Text style={styles.noColorText}>
+                            {t('stats.noColors') ?? 'Aucune couleur'}
+                        </Text>
+                    )}
                 </View>
             </View>
         </View>
@@ -113,7 +131,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
     colorsSection: {
-        gap: 12,
+        gap: 8,
     },
     colorsLabel: {
         color: colors.secondaryText,
@@ -121,9 +139,10 @@ const styles = StyleSheet.create({
         letterSpacing: 0.4,
         textTransform: 'uppercase',
     },
-    colors: {
+    colorsRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        flexWrap: 'wrap',
         gap: 10,
     },
     colorBox: {
@@ -137,5 +156,10 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 3,
         elevation: 2,
+    },
+    noColorText: {
+        color: colors.secondaryText,
+        fontSize: 12,
+        fontStyle: 'italic',
     },
 });
