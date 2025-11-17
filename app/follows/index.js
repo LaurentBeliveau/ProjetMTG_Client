@@ -68,7 +68,7 @@ export default function FollowsScreen() {
             const { data, error } = await userApiRef.current.getUsers();
             if (!isActive) return;
             if (!error && Array.isArray(data)) {
-                const normalized = data.map(mapFollow);
+                const normalized = data.map((item, index) => mapFollow(item, index));
                 const lowered = trimmed.toLowerCase();
                 setSearchResults(
                     normalized.filter((user) =>
@@ -136,6 +136,7 @@ export default function FollowsScreen() {
             return;
         }
         const { error } = await friendRef.current.deleteFriend(identifier);
+        console.log(error)
         if (!error) {
             setFollows((prev) => prev.filter((f) => f.id !== identifier && f.uuid !== identifier));
         }
