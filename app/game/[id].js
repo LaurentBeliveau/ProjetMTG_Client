@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import {router, useLocalSearchParams} from 'expo-router';
 import {
     StyleSheet,
     Alert,
@@ -20,7 +20,6 @@ function normalizeParam(value) {
     if (Array.isArray(value)) {
         return value[0];
     }
-    console.log(value);
     return value;
 }
 
@@ -183,7 +182,7 @@ export default function GameScreen() {
 
     };
 
-    const LeaveGame = () => {};
+    const LeaveGame = () => {router.push("/")};
 
     const displayPlayers = useMemo(() => players.slice(0, 5), [players]);
     const [p1, p2, p3, p4, p5] = displayPlayers;

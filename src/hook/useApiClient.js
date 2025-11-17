@@ -18,7 +18,7 @@ import { useColorAPI } from "./api/useColorApi";
 import { useFriendAPI } from "./api/useFriendApi";
 import { useUserAPI } from "./api/useUserApi";
 
-const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
+const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'false';
 console.log('USE_MOCK', process.env.EXPO_PUBLIC_USE_MOCK)
 
 export function useApiClient() {
