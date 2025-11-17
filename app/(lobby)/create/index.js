@@ -102,7 +102,7 @@ export default function CreateGameScreen() {
     };
 
     const startGame = async () => {
-        try {
+        /*try {
             const { data, error } = await game.createGame({
                 deck_id: 21,
                 color: "#332211",
@@ -118,7 +118,8 @@ export default function CreateGameScreen() {
             }
         } catch (err) {
             console.error('Unexpected error creating game:', err);
-        }
+        }*/
+        router.push(`/game/2`);
     };
 
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });

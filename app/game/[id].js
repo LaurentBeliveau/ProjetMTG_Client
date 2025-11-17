@@ -86,7 +86,7 @@ export default function GameScreen() {
         const loadPlayers = async () => {
             setIsLoadingPlayers(true);
             try {
-                const { data, error } = await player.getPlayers(gameId);
+                const { data, error } = await player.getPlayers("838517");
                 if (!isMounted) {
                     return;
                 }
@@ -150,11 +150,11 @@ export default function GameScreen() {
 
         try {
             const payload = {
-                player_id: currentPlayer.id,
-                time: turnTime,
+                player_id: currentPlayer.id.toString(),
+                duration_seconds: turnTime.toString(),
             };
 
-            const { error } = await turn.addTurn(gameId, payload);
+            const { error } = await turn.addTurn(2, payload);
             if (error) {
                 console.error("Failed to send turn:", error);
                 Alert.alert("Erreur", "Impossible d'envoyer le tour au serveur.");
