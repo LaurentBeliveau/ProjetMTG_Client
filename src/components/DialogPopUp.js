@@ -43,7 +43,7 @@ import {
  *
  * @author Maxim Duchesne
  */
-export default function Dialog({ visible, title, onClose, actions = [] }) {
+export default function Dialog({ visible, title, onClose, actions = [], children }) {
     return (
         <Modal
             transparent
@@ -60,6 +60,8 @@ export default function Dialog({ visible, title, onClose, actions = [] }) {
                             </Pressable>
 
                             <Text style={styles.title}>{title}</Text>
+
+                            {children}
 
                             <View style={styles.actions}>
                                 {actions.map((a, i) => (
