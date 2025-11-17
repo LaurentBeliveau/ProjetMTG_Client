@@ -43,6 +43,8 @@ function formatPlayers(rawPlayers, joinedPlayerId) {
 }
 
 // TODO aller chercher le game pin avec l'id de la game
+// TODO faire logique fin de game
+// TODO changer affichage pour 4 players
 export default function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
