@@ -42,6 +42,7 @@ function formatPlayers(rawPlayers, joinedPlayerId) {
     return formatted;
 }
 
+// TODO aller chercher le game pin avec l'id de la game
 export default function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
