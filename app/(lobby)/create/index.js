@@ -104,21 +104,17 @@ export default function CreateGameScreen() {
     const startGame = async () => {
         try {
             const { data, error } = await game.createGame({
-                players: players.map(p => ({
-                    user_uuid: p.user_uuid || null,
-                    deck_id: p.deck_id || null,
-                    color: p.color || '#555555',
-                    anonymous: p.anonymous || false,
-                })),
+                deck_id: 21,
+                color: "#332211",
             });
 
             if (error) {
-                console.error('Error creating game:', error);
+                console.log('Error creating game:', error);
                 return;
             }
 
             if (data && data.id) {
-                router.push(`/game/${data.id}`);
+                router.push(`/game/2`);
             }
         } catch (err) {
             console.error('Unexpected error creating game:', err);

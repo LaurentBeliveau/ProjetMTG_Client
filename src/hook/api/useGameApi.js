@@ -26,7 +26,7 @@ export function useGameAPI() {
                 return { data: null, error: e.message };
             }
         },
-        endGame: async (id, winner_id) => {
+        finishGame: async (id, winner_id) => {
             try {
                 const res = await client.post(`/games/${id}/finish`, {winner_id});
                 return { data: res.data, error: null };
