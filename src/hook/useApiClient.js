@@ -53,6 +53,6 @@ export function useApiClient() {
         gameStat: isMock ? gameStatMock : gameStatAPI,
         color: isMock ? colorMock : colorAPI,
         friend: isMock ? friendMock : friendAPI,
-        user: isMock ? userMock : userAPI,
+        userApi: isMock ? userMock : userAPI,
     };
 }
