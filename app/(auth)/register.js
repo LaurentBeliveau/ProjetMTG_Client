@@ -26,6 +26,7 @@ export default function RegisterScreen() {
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [submitError, setSubmitError] = useState(null);
 
     const updateField = (field, value) => {
         setFormData({ ...formData, [field]: value });
@@ -70,6 +71,7 @@ export default function RegisterScreen() {
     };
 
     const handleRegister = async () => {
+        setSubmitError(null);
         if (!validateForm()) return;
 
         setLoading(true);
@@ -84,7 +86,9 @@ export default function RegisterScreen() {
         if (success) {
             router.push("/(auth)/login");
         } else {
-            console.error("Erreur d'inscription:", error);
+            const message = error || "Une erreur est survenue, veuillez réessayer.";
+            setSubmitError(message);
+            console.error("Erreur d'inscription:", message);
         }
     };
 
@@ -160,6 +164,10 @@ export default function RegisterScreen() {
                             style={styles.registerButton}
                         />
 
+                        {submitError && (
+                            <Text style={styles.submitError}>{submitError}</Text>
+                        )}
+
                         <View style={styles.divider}>
                             <View style={styles.dividerLine} />
                             <Text style={styles.dividerText}>OU</Text>
@@ -220,6 +228,12 @@ const styles = StyleSheet.create({
     registerButton: {
         marginTop: Spacing.xl,
         marginBottom: Spacing.lg,
+    },
+    submitError: {
+        color: Colors.text.error,
+        marginTop: Spacing.sm,
+        fontSize: Typography.body.fontSize,
+        fontWeight: "600",
     },
     divider: {
         flexDirection: "row",

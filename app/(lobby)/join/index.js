@@ -112,7 +112,9 @@ export default function JoinGameScreen() {
     const [errorMessage, setErrorMessage] = useState(null);
     const [sliderWidth, setSliderWidth] = useState(0);
     const [hue, setHue] = useState(0);
+    const [selectedColorHex, setSelectedColorHex] = useState(null);
     const [hasInitialColorSet, setHasInitialColorSet] = useState(false);
+    const [joinResult, setJoinResult] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -133,12 +135,24 @@ export default function JoinGameScreen() {
                     return;
                 }
 
+                const uniqueColors = [];
+                const seenHex = new Set();
+                (colorData || []).forEach((c) => {
+                    const hex = c.hexadecimal?.toUpperCase?.() || c.hexadecimal;
+                    if (!seenHex.has(hex)) {
+                        seenHex.add(hex);
+                        uniqueColors.push(c);
+                    }
+                });
+
                 setErrorMessage(null);
-                setColors(colorData || []);
+                setColors(uniqueColors);
                 setDecks(deckData || []);
 
                 if (!hasInitialColorSet && (colorData || []).length) {
-                    setHue(hexToHue(colorData[0].hexadecimal));
+                    const firstHex = colorData[0].hexadecimal;
+                    setHue(hexToHue(firstHex));
+                    setSelectedColorHex(firstHex);
                     setHasInitialColorSet(true);
                 }
             } catch (err) {
@@ -180,7 +194,10 @@ export default function JoinGameScreen() {
         () => decks.find((d) => d.id === selectedDeckId) || null,
         [decks, selectedDeckId]
     );
-    const selectedColor = useMemo(() => hueToHex(hue), [hue]);
+    const selectedColor = useMemo(
+        () => selectedColorHex || hueToHex(hue),
+        [selectedColorHex, hue]
+    );
 
     const joinDisabled = !sanitizedGameCode || !selectedColor || !selectedDeck || loading || isFetching;
 
@@ -190,7 +207,9 @@ export default function JoinGameScreen() {
         }
         const clamped = Math.max(0, Math.min(locationX, sliderWidth));
         const ratio = clamped / sliderWidth;
-        setHue(Math.round(ratio * 360));
+        const nextHue = Math.round(ratio * 360);
+        setHue(nextHue);
+        setSelectedColorHex(hueToHex(nextHue));
     }, [sliderWidth]);
 
     const sliderResponder = useMemo(() => PanResponder.create({
@@ -222,7 +241,7 @@ export default function JoinGameScreen() {
                 return;
             }
 
-            const gameExists = (games || []).some((g) => String(g.id) === sanitizedGameCode);
+            const gameExists = (games || []).some((g) => String(g.pin) === sanitizedGameCode);
             if (!gameExists) {
                 Alert.alert(t('join.pageTitle'), 'Code de partie invalide.');
                 return;
@@ -243,10 +262,13 @@ export default function JoinGameScreen() {
             }
 
             setDeckMenuOpen(false);
-            router.push({
-                pathname: '/game/[id]',
-                params: { id: sanitizedGameCode, joinedPlayerId: String(joinedPlayer.id) },
+            setJoinResult({
+                gameId: sanitizedGameCode,
+                color: selectedColor,
+                deckName: selectedDeck.info?.name || selectedDeck.name,
+                playerId: String(joinedPlayer.id),
             });
+            Alert.alert(t('join.successTitle'), t('join.successDetails', { code: gameCode }));
         } catch (err) {
             console.error('Join game failed:', err);
             Alert.alert(t('join.pageTitle'), 'Une erreur inattendue est survenue.');
@@ -254,6 +276,59 @@ export default function JoinGameScreen() {
             setLoading(false);
         }
     }, [joinDisabled, game, router, sanitizedGameCode, selectedDeck, selectedColor, player, t, user]);
+
+    const goToGame = useCallback(() => {
+        if (!joinResult) {
+            return;
+        }
+        router.push({
+            pathname: '/game/[id]',
+            params: { id: joinResult.gameId, joinedPlayerId: joinResult.playerId },
+        });
+    }, [joinResult, router]);
+
+    if (joinResult) {
+        const formattedCode = joinResult.gameId.replace(/(.{3})/g, '$1 ').trim();
+        return (
+            <View style={[styles.successContainer, { backgroundColor: joinResult.color || palette.background }]}>
+                <StatusBar style="light" />
+                <AppHeader onBack={() => setJoinResult(null)} />
+                <View style={styles.successContent}>
+                    <View style={styles.successCard}>
+                        <Text style={styles.successTitle}>{t('join.successTitle')}</Text>
+                        <Text style={styles.successSubtitle}>{t('join.successDetails', { code: formattedCode })}</Text>
+
+                        <View style={styles.successRow}>
+                            <Text style={styles.successLabel}>{t('join.successDeckLabel')}</Text>
+                            <Text style={styles.successValue}>{joinResult.deckName}</Text>
+                        </View>
+                        <View style={styles.successRow}>
+                            <Text style={styles.successLabel}>{t('join.successColorLabel')}</Text>
+                            <View style={styles.successColorValue}>
+                                <View style={[styles.successColorDot, { backgroundColor: joinResult.color }]} />
+                                <Text style={styles.successValue}>{joinResult.color}</Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.successButtons}>
+                            <Button
+                                title={t('join.viewTable')}
+                                fullWidth
+                                size="large"
+                                onPress={goToGame}
+                            />
+                            <Button
+                                title={t('join.backToJoin')}
+                                variant="secondary"
+                                fullWidth
+                                onPress={() => setJoinResult(null)}
+                            />
+                        </View>
+                    </View>
+                </View>
+            </View>
+        );
+    }
 
     return (
         <View style={styles.container}>
@@ -324,7 +399,8 @@ export default function JoinGameScreen() {
                         <View style={styles.colorOptions}>
                             {colors.map((colorOption) => {
                                 const optionHue = hexToHue(colorOption.hexadecimal);
-                                const isSelectedOption = Math.abs(optionHue - hue) <= 5;
+                                const isSelectedOption =
+                                    selectedColor?.toUpperCase() === colorOption.hexadecimal.toUpperCase();
                                 return (
                                     <Pressable
                                         key={colorOption.id}
@@ -332,7 +408,10 @@ export default function JoinGameScreen() {
                                             styles.colorOptionChip,
                                             isSelectedOption && styles.colorOptionChipSelected,
                                         ]}
-                                        onPress={() => setHue(optionHue)}
+                                        onPress={() => {
+                                            setHue(optionHue);
+                                            setSelectedColorHex(colorOption.hexadecimal);
+                                        }}
                                     >
                                         <View
                                             style={[styles.colorSwatchChip, { backgroundColor: colorOption.hexadecimal }]}
@@ -648,5 +727,72 @@ const styles = StyleSheet.create({
         backgroundColor: palette.background,
         borderTopWidth: 1,
         borderTopColor: palette.accent,
+    },
+    successContainer: {
+        flex: 1,
+    },
+    successContent: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.xxxl,
+    },
+    successCard: {
+        width: '100%',
+        maxWidth: 420,
+        backgroundColor: 'rgba(12,12,12,0.75)',
+        borderRadius: BorderRadius.lg,
+        padding: Spacing.xl,
+        borderWidth: 1.5,
+        borderColor: palette.accent,
+        gap: Spacing.md,
+    },
+    successTitle: {
+        color: palette.text,
+        fontSize: Typography.h2.fontSize,
+        fontWeight: '800',
+        letterSpacing: 0.6,
+        textAlign: 'center',
+    },
+    successSubtitle: {
+        color: palette.secondaryText,
+        fontSize: Typography.bodyLarge.fontSize,
+        textAlign: 'center',
+    },
+    successRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: Spacing.md,
+    },
+    successLabel: {
+        color: palette.secondaryText,
+        fontSize: Typography.body.fontSize,
+        textTransform: 'uppercase',
+        letterSpacing: 0.4,
+        flex: 1,
+    },
+    successValue: {
+        color: palette.text,
+        fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: '700',
+        textAlign: 'right',
+    },
+    successColorValue: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.sm,
+    },
+    successColorDot: {
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        borderWidth: 1,
+        borderColor: palette.background,
+    },
+    successButtons: {
+        gap: Spacing.sm,
+        marginTop: Spacing.md,
     },
 });
