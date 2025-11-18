@@ -14,6 +14,7 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
 import palette from '../../src/theme/colors';
 import { useApiClient } from '../../src/hook/useApiClient';
+import { setPlayersList, getPlayersList} from "../../src/lib/playerStore";
 
 const INITIAL_LIFE = 40;
 
@@ -281,6 +282,7 @@ export default function GameScreen() {
                     await player.deletePlayer(self.user_uuid);
                 }
             }
+            setPlayersList([]) // vide la liste des joueurs quand tu quitte la partie
         } catch (err) {
             console.warn('[LeaveGame] Failed to leave game:', err);
         } finally {
