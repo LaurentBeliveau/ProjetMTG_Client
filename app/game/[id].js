@@ -8,6 +8,7 @@ import {
     Text,
     TouchableOpacity,
     ActivityIndicator,
+    Modal,
 } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
@@ -26,6 +27,7 @@ function normalizeParam(value) {
 function formatPlayers(rawPlayers, joinedPlayerId) {
     const formatted = (rawPlayers || []).map((player, index) => ({
         id: player.id,
+        game_id: player.game_id,
         name: player.name || `Joueur ${index + 1}`,
         life: typeof player.life === 'number' ? player.life : INITIAL_LIFE,
         color: player.color || '#f3f3f3',
@@ -54,6 +56,87 @@ export default function GameScreen() {
     const [gameTime, setGameTime] = useState(0);
     const [turnTime, setTurnTime] = useState(0);
     const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
+    const [hasFinished, setHasFinished] = useState(false);
+    const [gameDbId, setGameDbId] = useState(null);
+
+    const getGameDbId = async () => {
+        if (gameDbId) {
+            return gameDbId;
+        }
+
+        const { data: games, error } = await game.getGames();
+
+        if (error || !Array.isArray(games)) {
+            return null;
+        }
+
+        const currentGame = games.find(
+            (g) => String(g.pin) === String(gameId) || String(g.id) === String(gameId)
+        );
+
+        return currentGame ? currentGame.id : null;
+    };
+
+    const winner = useMemo(() => {
+        if (hasFinished) return null;
+        if (players.length < 2) return null;
+
+        const normalized = players.map((p) => ({
+            ...p,
+            life: Number(p.life) || 0,
+        }));
+
+        const alive = normalized.filter((p) => p.life > 0);
+
+        if (alive.length !== 1) return null;
+
+        const winnerCandidate = alive[0];
+
+        const allOthersDead = normalized.every(
+            (p) => p === winnerCandidate || p.life <= 0
+        );
+
+        return allOthersDead ? winnerCandidate : null;
+    }, [players, hasFinished]);
+
+    const handleFinishGame = async () => {
+        if (!winner) return;
+
+        try {
+            const resolvedId = await getGameDbId();
+
+            if (!resolvedId) {
+                Alert.alert(
+                    'Erreur',
+                    "Impossible de trouver la partie pour l'instant. Réessayez."
+                );
+                return;
+            }
+
+            const { error: finishError } = await game.finishGame(resolvedId, winner.id);
+
+            if (finishError) {
+                Alert.alert(
+                    'Erreur',
+                    "Impossible de terminer la partie pour l'instant. Réessayez."
+                );
+                return;
+            }
+
+            const { error: deleteError } = await game.deleteGame(resolvedId);
+            if (deleteError) {
+                console.warn('[handleFinishGame] Failed to delete game after finish:', deleteError);
+            }
+
+            setHasFinished(true);
+            router.push('/');
+        } catch {
+            Alert.alert(
+                'Erreur',
+                "Impossible de terminer la partie pour l'instant. Réessayez."
+            );
+        }
+    };
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -98,6 +181,10 @@ export default function GameScreen() {
                     Alert.alert('Partie', 'Impossible de récupérer les joueurs.');
                     setPlayers([]);
                     return;
+                }
+
+                if (Array.isArray(data) && data.length > 0 && data[0].game_id) {
+                    setGameDbId(data[0].game_id);
                 }
 
                 setPlayers(formatPlayers(data, joinedPlayerId));
@@ -184,20 +271,12 @@ export default function GameScreen() {
     const LeaveGame = async () => {
         try {
             if (joinedPlayerId == null) {
-
-                const { data: games } = await game.getGames();
-
-                const currentGame = (games || []).find(
-                    (g) => String(g.pin) === String(gameId) || String(g.id) === String(gameId)
-                );
-
-                const deleteId = currentGame ? currentGame.id : gameId;
+                const resolvedId = await getGameDbId();
+                const deleteId = resolvedId ?? gameId;
 
                 await game.deleteGame(deleteId);
             } else {
-
                 const self = players.find((p) => p.isSelf);
-
                 if (self?.user_uuid) {
                     await player.deletePlayer(self.user_uuid);
                 }
@@ -303,6 +382,27 @@ export default function GameScreen() {
                     />
                 </View>
             )}
+            {winner && joinedPlayerId == null && !hasFinished && (
+                <Modal
+                    animationType="fade"
+                    transparent
+                    visible
+                    onRequestClose={() => {}}
+                >
+                    <View style={styles.modalBackdrop}>
+                        <View style={styles.modalCard}>
+                            <Text style={styles.modalTitle}>Partie terminée</Text>
+                            <Text style={styles.modalText}>
+                                {winner.name} a gagné la partie !
+                            </Text>
+
+                            <TouchableOpacity style={styles.modalButton} onPress={handleFinishGame}>
+                                <Text style={styles.modalButtonText}>Terminer la partie</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </Modal>
+            )}
         </SafeAreaView>
     );
 }
@@ -370,5 +470,45 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         borderRadius: 10,
         overflow: 'hidden',
+    },
+    modalBackdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalCard: {
+        width: '80%',
+        maxWidth: 400,
+        backgroundColor: palette.surface,
+        borderRadius: 12,
+        padding: 24,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: palette.accent,
+    },
+    modalTitle: {
+        fontSize: 22,
+        fontWeight: '700',
+        color: palette.text,
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    modalText: {
+        fontSize: 16,
+        color: palette.secondaryText,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    modalButton: {
+        backgroundColor: palette.accent,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 8,
+    },
+    modalButtonText: {
+        color: palette.background,
+        fontSize: 16,
+        fontWeight: '700',
     },
 });
