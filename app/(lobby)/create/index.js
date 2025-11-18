@@ -187,6 +187,7 @@ export default function CreateGameScreen() {
     );
 
     const addPlayer = () => {
+        console.log(players)
         let added = false;
         setPlayers((prev) => {
             if (prev.length >= MAX_PLAYERS) {
@@ -194,15 +195,14 @@ export default function CreateGameScreen() {
             }
             const randomId = Date.now() + Math.floor(Math.random() * 1000);
             const color = pickColor(prev.map((p) => p.color));
-            const anonDeckId = selectedDeck?.id || deckOptions?.[0]?.id || null;
             added = true;
             return [
                 ...prev,
                 {
                     id: randomId,
                     user_uuid: `u-anon-${randomId}`,
-                    deck_id: anonDeckId,
-                    deck: selectedDeck || deckOptions?.[0] || null,
+                    deck_id: null,
+                    deck: null,
                     color,
                     anonymous: true,
                     anonNumber: anonCounter,

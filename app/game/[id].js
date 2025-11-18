@@ -41,7 +41,6 @@ function formatPlayers(rawPlayers, joinedPlayerId) {
     return formatted;
 }
 
-// TODO aller chercher le game pin avec l'id de la game
 // TODO faire logique fin de game
 // TODO changer affichage pour 4 players
 export default function GameScreen() {
