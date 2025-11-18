@@ -11,6 +11,7 @@ import {AppHeader} from "../../../src/components/AppHeader";
 import { BorderRadius, Spacing, Typography } from "../../../src/theme/design-tokens";
 import { Button } from "../../../src/components/ui/button";
 import { useAuth } from "../../../src/context/AuthContext";
+import { setPlayersList } from "../../../src/lib/playerStore";
 
 const MAX_PLAYERS = 5;
 const ANONYMOUS_COLORS = [
@@ -187,15 +188,14 @@ export default function CreateGameScreen() {
     );
 
     const addPlayer = () => {
-        console.log(players)
-        let added = false;
         setPlayers((prev) => {
             if (prev.length >= MAX_PLAYERS) {
                 return prev;
             }
+            const newAnonNumber = anonCounter;
             const randomId = Date.now() + Math.floor(Math.random() * 1000);
             const color = pickColor(prev.map((p) => p.color));
-            added = true;
+            setAnonCounter((prev) => prev + 1);
             return [
                 ...prev,
                 {
@@ -205,14 +205,11 @@ export default function CreateGameScreen() {
                     deck: null,
                     color,
                     anonymous: true,
-                    anonNumber: anonCounter,
-                    username: `${t('create.anonymousPrefix')} ${anonCounter}`,
+                    anonNumber: newAnonNumber,
+                    username: `${t('create.anonymousPrefix')} ${newAnonNumber}`,
                 },
             ];
         });
-        if (added) {
-            setAnonCounter((prev) => prev + 1);
-        }
     };
 
     const removePlayer = (id) => {
@@ -325,6 +322,9 @@ export default function CreateGameScreen() {
             setSubmitError(t('create.optionsError'));
             return;
         }
+
+        setPlayersList(players);
+
         router.push(`/game/${String(destinationId).replace(/\s+/g, '')}`);
     };
 
