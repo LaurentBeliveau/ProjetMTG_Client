@@ -47,7 +47,7 @@ export default function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
-    const { player, turn} = useApiClient();
+    const { player, turn, game} = useApiClient();
     // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
@@ -181,7 +181,33 @@ export default function GameScreen() {
 
     };
 
-    const LeaveGame = () => {router.push("/")};
+    const LeaveGame = async () => {
+        try {
+            if (joinedPlayerId == null) {
+
+                const { data: games } = await game.getGames();
+
+                const currentGame = (games || []).find(
+                    (g) => String(g.pin) === String(gameId) || String(g.id) === String(gameId)
+                );
+
+                const deleteId = currentGame ? currentGame.id : gameId;
+
+                await game.deleteGame(deleteId);
+            } else {
+
+                const self = players.find((p) => p.isSelf);
+
+                if (self?.user_uuid) {
+                    await player.deletePlayer(self.user_uuid);
+                }
+            }
+        } catch (err) {
+            console.warn('[LeaveGame] Failed to leave game:', err);
+        } finally {
+            router.push('/');
+        }
+    };
 
     const displayPlayers = useMemo(() => players.slice(0, 5), [players]);
     const [p1, p2, p3, p4, p5] = displayPlayers;

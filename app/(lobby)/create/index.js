@@ -359,6 +359,18 @@ export default function CreateGameScreen() {
         }
     };
 
+    const handleBack = async () => {
+        try {
+            if (gameId) {
+                await game.deleteGame(gameId);
+            }
+        } catch (err) {
+            console.warn('Failed to delete game on back:', err);
+        } finally {
+            router.back();
+        }
+    };
+
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
     const canAddPlayer = players.length < MAX_PLAYERS;
     const canStartGame = players.length >= 2 && players.length <= MAX_PLAYERS && (gameId || normalizedPin);
@@ -367,7 +379,7 @@ export default function CreateGameScreen() {
     return (
         <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
             <StatusBar style="light" />
-            <AppHeader onBack={() => router.back()}/>
+            <AppHeader onBack={handleBack} />
 
             <Modal visible={showSeatModal} transparent animationType="fade">
                 <View style={styles.modalBackdrop}>

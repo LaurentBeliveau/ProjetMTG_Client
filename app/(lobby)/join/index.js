@@ -266,7 +266,7 @@ export default function JoinGameScreen() {
                 gameId: sanitizedGameCode,
                 color: selectedColor,
                 deckName: selectedDeck.info?.name || selectedDeck.name,
-                playerId: String(joinedPlayer.id),
+                playerUuid: joinedPlayer.user_uuid,
             });
             Alert.alert(t('join.successTitle'), t('join.successDetails', { code: gameCode }));
         } catch (err) {
@@ -287,12 +287,20 @@ export default function JoinGameScreen() {
         });
     }, [joinResult, router]);
 
+    const handleSuccessBack = useCallback(async () => {
+        if (joinResult?.playerUuid) {
+            await player.deletePlayer(joinResult.playerUuid);
+        }
+
+        setJoinResult(null);
+    }, [joinResult, player]);
+
     if (joinResult) {
         const formattedCode = joinResult.gameId.replace(/(.{3})/g, '$1 ').trim();
         return (
             <View style={[styles.successContainer, { backgroundColor: joinResult.color || palette.background }]}>
                 <StatusBar style="light" />
-                <AppHeader onBack={() => setJoinResult(null)} />
+                <AppHeader onBack={() => handleSuccessBack()} />
                 <View style={styles.successContent}>
                     <View style={styles.successCard}>
                         <Text style={styles.successTitle}>{t('join.successTitle')}</Text>

@@ -31,12 +31,17 @@ export function usePlayerAPI() {
                 return { data: null, error: serverMessage };
             }
         },
-        deletePlayer: async (id) => {
+        deletePlayer: async (uuid) => {
+            console.log('API DELETE /players/' + uuid);
             try {
-                const res = await client.delete(`/players/${id}`);
+                const res = await client.delete(`/players/${uuid}`);
                 return { data: res.data, error: null };
             } catch (e) {
-                return { data: null, error: e.message };
+                const serverMessage =
+                    e.response?.data?.message ||
+                    e.response?.data?.error ||
+                    e.message;
+                return { data: null, error: serverMessage };
             }
         },
     };
