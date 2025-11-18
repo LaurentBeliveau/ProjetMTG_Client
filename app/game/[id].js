@@ -14,6 +14,7 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
 import palette from '../../src/theme/colors';
 import { useApiClient } from '../../src/hook/useApiClient';
+import { useTranslation } from '../../src/i18n/I18nProvider';
 import { setPlayersList, getPlayersList} from "../../src/lib/playerStore";
 
 const INITIAL_LIFE = 40;
@@ -25,11 +26,12 @@ function normalizeParam(value) {
     return value;
 }
 
-function formatPlayers(rawPlayers, joinedPlayerId) {
+function formatPlayers(rawPlayers, joinedPlayerId, t) {
     const formatted = (rawPlayers || []).map((player, index) => ({
         id: player.id,
         game_id: player.game_id,
-        name: player.name || `Joueur ${index + 1}`,
+        name: player.name || t('game.defaultPlayerName', { index: index + 1 }) ||
+            `Player ${index + 1}`,
         life: typeof player.life === 'number' ? player.life : INITIAL_LIFE,
         color: player.color || '#f3f3f3',
         isTurn: Boolean(player.isTurn),
@@ -51,6 +53,7 @@ export default function GameScreen() {
     const gameId = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
     const { player, turn, game} = useApiClient();
+    const { t } = useTranslation();
     // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
@@ -108,8 +111,8 @@ export default function GameScreen() {
 
             if (!resolvedId) {
                 Alert.alert(
-                    'Erreur',
-                    "Impossible de trouver la partie pour l'instant. Réessayez."
+                    t('game.errorTitle'),
+                    t('game.errorFindGame')
                 );
                 return;
             }
@@ -118,8 +121,8 @@ export default function GameScreen() {
 
             if (finishError) {
                 Alert.alert(
-                    'Erreur',
-                    "Impossible de terminer la partie pour l'instant. Réessayez."
+                    t('game.errorTitle'),
+                    t('game.errorFinish')
                 );
                 return;
             }
@@ -133,8 +136,8 @@ export default function GameScreen() {
             router.push('/');
         } catch {
             Alert.alert(
-                'Erreur',
-                "Impossible de terminer la partie pour l'instant. Réessayez."
+                t('game.errorTitle'),
+                t('game.errorFinish')
             );
         }
     };
@@ -154,7 +157,7 @@ export default function GameScreen() {
                 await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
             } catch (err) {
                 console.warn('Orientation lock failed:', err.message);
-                Alert.alert('Orientation', 'Le mode paysage est requis.');
+                Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
             }
         };
 
@@ -179,7 +182,7 @@ export default function GameScreen() {
 
                 if (error) {
                     console.error('Failed to fetch players:', error);
-                    Alert.alert('Partie', 'Impossible de récupérer les joueurs.');
+                    Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayers'));
                     setPlayers([]);
                     return;
                 }
@@ -188,13 +191,13 @@ export default function GameScreen() {
                     setGameDbId(data[0].game_id);
                 }
 
-                setPlayers(formatPlayers(data, joinedPlayerId));
+                setPlayers(formatPlayers(data, joinedPlayerId, t));
             } catch (err) {
                 if (!isMounted) {
                     return;
                 }
                 console.error('Unexpected error while loading players:', err);
-                Alert.alert('Partie', 'Une erreur est survenue lors du chargement des joueurs.');
+                Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayersGeneric'));
                 setPlayers([]);
             } finally {
                 if (isMounted) {
@@ -247,7 +250,7 @@ export default function GameScreen() {
             const { error } = await turn.addTurn(2, payload);
             if (error) {
                 console.error("Failed to send turn:", error);
-                Alert.alert("Erreur", "Impossible d'envoyer le tour au serveur.");
+                Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
             }
 
             setPlayers((prev) => {
@@ -265,6 +268,7 @@ export default function GameScreen() {
 
         }catch (error) {
             console.error("Failed to send turn:", error);
+            Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
         }
 
     };
@@ -285,6 +289,8 @@ export default function GameScreen() {
             setPlayersList([]) // vide la liste des joueurs quand tu quitte la partie
         } catch (err) {
             console.warn('[LeaveGame] Failed to leave game:', err);
+            Alert.alert(
+                t('game.errorTitle'), t('game.errorLeave'));
         } finally {
             router.push('/');
         }
@@ -298,7 +304,7 @@ export default function GameScreen() {
             {isLoadingPlayers ? (
                 <View style={styles.loadingContainer}>
                     <ActivityIndicator size="large" color={palette.accent} />
-                    <Text style={styles.loadingText}>Chargement des joueurs...</Text>
+                    <Text style={styles.loadingText}>{t('game.loadingPlayers')}</Text>
                 </View>
             ) : (
                 <View style={styles.containerPrincipal}>
@@ -334,10 +340,10 @@ export default function GameScreen() {
                     <View style={styles.middle}>
                         <Text style={styles.timerText}>{formatTime(gameTime)}</Text>
                         <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
-                            <Text style={styles.customButtonText}>Prochain Tour</Text>
+                            <Text style={styles.customButtonText}>{t('game.nextTurn')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.customButton} onPress={LeaveGame}>
-                            <Text style={styles.customButtonText}>Quitter</Text>
+                            <Text style={styles.customButtonText}>{t('game.leaveGame')}</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -393,13 +399,18 @@ export default function GameScreen() {
                 >
                     <View style={styles.modalBackdrop}>
                         <View style={styles.modalCard}>
-                            <Text style={styles.modalTitle}>Partie terminée</Text>
+                            <Text style={styles.modalTitle}>{t('game.finishModalTitle')}</Text>
                             <Text style={styles.modalText}>
-                                {winner.name} a gagné la partie !
+                                {
+                                    t('game.finishModalBody', {
+                                    name: winner.name,
+                                    })
+                                }
                             </Text>
 
                             <TouchableOpacity style={styles.modalButton} onPress={handleFinishGame}>
-                                <Text style={styles.modalButtonText}>Terminer la partie</Text>
+                                <Text style={styles.modalButtonText}>{t('game.finishModalButton')}
+                                </Text>
                             </TouchableOpacity>
                         </View>
                     </View>

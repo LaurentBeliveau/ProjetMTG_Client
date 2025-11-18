@@ -288,19 +288,26 @@ export default function JoinGameScreen() {
     }, [joinResult, router]);
 
     const handleSuccessBack = useCallback(async () => {
-        if (joinResult?.playerUuid) {
-            await player.deletePlayer(joinResult.playerUuid);
+        try {
+            if (joinResult?.gameId) {
+                const { data } = await game.getGames();
+                const found = data?.find(g =>
+                    g.pin == joinResult.gameId || g.id == joinResult.gameId
+                );
+                if (found) await game.deleteGame(found.id);
+            }
+        } finally {
+            setJoinResult(null);
+            router.back();
         }
-
-        setJoinResult(null);
-    }, [joinResult, player]);
+    }, [joinResult, game, router]);
 
     if (joinResult) {
         const formattedCode = joinResult.gameId.replace(/(.{3})/g, '$1 ').trim();
         return (
             <View style={[styles.successContainer, { backgroundColor: joinResult.color || palette.background }]}>
                 <StatusBar style="light" />
-                <AppHeader onBack={() => handleSuccessBack()} />
+                <AppHeader onBack={handleSuccessBack} />
                 <View style={styles.successContent}>
                     <View style={styles.successCard}>
                         <Text style={styles.successTitle}>{t('join.successTitle')}</Text>
@@ -329,7 +336,7 @@ export default function JoinGameScreen() {
                                 title={t('join.backToJoin')}
                                 variant="secondary"
                                 fullWidth
-                                onPress={() => setJoinResult(null)}
+                                onPress={handleSuccessBack}
                             />
                         </View>
                     </View>
