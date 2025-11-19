@@ -15,7 +15,7 @@ import PlayerCard from './playerCard';
 import palette from '../../src/theme/colors';
 import { useApiClient } from '../../src/hook/useApiClient';
 import { useTranslation } from '../../src/i18n/I18nProvider';
-import { setPlayersList, getPlayersList} from "../../src/lib/playerStore";
+import { setPlayersList, getPlayersList} from "../../src/lib/playerStore"; // list of players
 
 const INITIAL_LIFE = 40;
 console.log("LOADED SESSION PLAYERS:", getPlayersList());
@@ -582,3 +582,6 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
 });
+
+/* NEVER DELETE THIS LINE, I SPEND WAY TOO MUCH TIME TO FIGURE THIS OUT */
+export default GameScreen;
