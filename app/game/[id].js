@@ -18,6 +18,7 @@ import { useTranslation } from '../../src/i18n/I18nProvider';
 import { setPlayersList, getPlayersList} from "../../src/lib/playerStore";
 
 const INITIAL_LIFE = 40;
+console.log("LOADED SESSION PLAYERS:", getPlayersList());
 
 function normalizeParam(value) {
     if (Array.isArray(value)) {
@@ -48,12 +49,12 @@ function formatPlayers(rawPlayers, joinedPlayerId, t) {
 
 // TODO faire logique fin de game
 // TODO changer affichage pour 4 players
-export default function GameScreen() {
+export function GameScreen() {
     const params = useLocalSearchParams();
     const gameId = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
-    const { player, turn, game} = useApiClient();
-    const { t } = useTranslation();
+    const {player, turn, game} = useApiClient();
+    const {t} = useTranslation();
     // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
@@ -68,7 +69,7 @@ export default function GameScreen() {
             return gameDbId;
         }
 
-        const { data: games, error } = await game.getGames();
+        const {data: games, error} = await game.getGames();
 
         if (error || !Array.isArray(games)) {
             return null;
@@ -117,7 +118,7 @@ export default function GameScreen() {
                 return;
             }
 
-            const { error: finishError } = await game.finishGame(resolvedId, winner.id);
+            const {error: finishError} = await game.finishGame(resolvedId, winner.id);
 
             if (finishError) {
                 Alert.alert(
@@ -127,7 +128,7 @@ export default function GameScreen() {
                 return;
             }
 
-            const { error: deleteError } = await game.deleteGame(resolvedId);
+            const {error: deleteError} = await game.deleteGame(resolvedId);
             if (deleteError) {
                 console.warn('[handleFinishGame] Failed to delete game after finish:', deleteError);
             }
@@ -175,7 +176,7 @@ export default function GameScreen() {
         const loadPlayers = async () => {
             setIsLoadingPlayers(true);
             try {
-                const { data, error } = await player.getPlayers(gameId);
+                const {data, error} = await player.getPlayers(gameId);
                 if (!isMounted) {
                     return;
                 }
@@ -214,6 +215,61 @@ export default function GameScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [gameId, joinedPlayerId]);
 
+    // Check si la game existe encore en bd
+    useEffect(() => {
+        if (!gameId) return;
+
+        let interval = null;
+        let isChecking = false;
+        let hasRedirected = false;
+
+        const checkGameExists = async () => {
+            if (isChecking || hasRedirected) return;
+            isChecking = true;
+
+            try {
+                const {data: games, error} = await game.getGames();
+
+                if (error || !Array.isArray(games)) {
+                    isChecking = false;
+                    return;
+                }
+
+                // Check if the game exists by pin OR id
+                const stillExists = games.some(
+                    (g) =>
+                        String(g.pin) === String(gameId) ||
+                        String(g.id) === String(gameId)
+                );
+
+                if (!stillExists) {
+                    hasRedirected = true;
+
+                    // Clear players globally + locally
+                    setPlayersList([]);
+                    setPlayers([]);
+
+                    Alert.alert(
+                        t('game.errorTitle'),
+                        t('game.errorGameDeleted')
+                    );
+
+                    router.push('/');
+                }
+            } catch (err) {
+                console.warn("[checkGameExists] Error:", err);
+            } finally {
+                isChecking = false;
+            }
+        };
+
+        // Check every 5 seconds
+        interval = setInterval(checkGameExists, 5000);
+
+        return () => clearInterval(interval);
+    }, [gameId]);
+
+
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
         const secs = seconds % 60;
@@ -223,7 +279,7 @@ export default function GameScreen() {
     const incrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
-                p.id === id ? { ...p, life: p.life + 1 } : p
+                p.id === id ? {...p, life: p.life + 1} : p
             )
         );
     };
@@ -231,7 +287,7 @@ export default function GameScreen() {
     const decrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
-                p.id === id ? { ...p, life: Math.max(p.life - 1, 0) } : p
+                p.id === id ? {...p, life: Math.max(p.life - 1, 0)} : p
             )
         );
     };
@@ -247,7 +303,7 @@ export default function GameScreen() {
                 duration_seconds: turnTime.toString(),
             };
 
-            const { error } = await turn.addTurn(2, payload);
+            const {error} = await turn.addTurn(2, payload);
             if (error) {
                 console.error("Failed to send turn:", error);
                 Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
@@ -266,7 +322,7 @@ export default function GameScreen() {
             });
             setTurnTime(0);
 
-        }catch (error) {
+        } catch (error) {
             console.error("Failed to send turn:", error);
             Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
         }
@@ -303,7 +359,7 @@ export default function GameScreen() {
         <SafeAreaView style={styles.containerSafe}>
             {isLoadingPlayers ? (
                 <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color={palette.accent} />
+                    <ActivityIndicator size="large" color={palette.accent}/>
                     <Text style={styles.loadingText}>{t('game.loadingPlayers')}</Text>
                 </View>
             ) : (
@@ -395,7 +451,8 @@ export default function GameScreen() {
                     animationType="fade"
                     transparent
                     visible
-                    onRequestClose={() => {}}
+                    onRequestClose={() => {
+                    }}
                 >
                     <View style={styles.modalBackdrop}>
                         <View style={styles.modalCard}>
@@ -403,7 +460,7 @@ export default function GameScreen() {
                             <Text style={styles.modalText}>
                                 {
                                     t('game.finishModalBody', {
-                                    name: winner.name,
+                                        name: winner.name,
                                     })
                                 }
                             </Text>
