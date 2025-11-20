@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
         width: '85%',
         aspectRatio: 1,
         maxWidth: 320,
-        maxHeight:280S
+        maxHeight:280
     },
     alt: {display: 'none'}
 });
