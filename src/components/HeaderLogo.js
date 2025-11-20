@@ -12,16 +12,15 @@ export default function HeaderLogo() {
 }
 const styles = StyleSheet.create({
     wrap: {
-        flex: 1,
-        width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 24
+        gap: 12,
     },
     img: {
         width: '85%',
         aspectRatio: 1,
-        maxWidth: 320
+        maxWidth: 320,
+        maxHeight:280
     },
     alt: {display: 'none'}
 });
