@@ -1,4 +1,4 @@
-import {ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
@@ -317,6 +317,10 @@ export default function CreateGameScreen() {
     };
 
     const startGame = () => {
+        if (!hasRealPlayer) {
+            Alert.alert(t('create.realPlayerRequiredTitle'), t('create.realPlayerRequiredBody'));
+            return;
+        }
         const destinationId = normalizedPin || gameId;
         if (!destinationId) {
             setSubmitError(t('create.optionsError'));
@@ -372,6 +376,7 @@ export default function CreateGameScreen() {
         }
     };
 
+    const hasRealPlayer = players.some((p) => !p.anonymous);
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
     const canAddPlayer = players.length < MAX_PLAYERS;
     const canStartGame = players.length >= 2 && players.length <= MAX_PLAYERS && (gameId || normalizedPin);
@@ -514,6 +519,9 @@ export default function CreateGameScreen() {
                     onPress={startGame}
                     disabled={!canStartGame}
                 />
+                {!hasRealPlayer && players.length > 0 && (
+                    <Text style={styles.realPlayerHint}>{t('create.realPlayerHint')}</Text>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -759,5 +767,10 @@ const styles = StyleSheet.create({
         fontSize: Typography.body.fontSize,
         textAlign: 'center',
         fontWeight: '600',
+    },
+    realPlayerHint: {
+        color: colors.secondaryText,
+        textAlign: 'center',
+        marginTop: Spacing.sm,
     },
 });
