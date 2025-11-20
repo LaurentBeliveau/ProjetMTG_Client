@@ -38,7 +38,7 @@ export default function Home() {
                 </View>
 
                 <Pressable
-                    onPress={() => router.push('/(auth)/l ogout')}
+                    onPress={() => router.push('/(auth)/logout')}
                     style={[styles.logout, {top: top + 12, right: 24}]}
                 >
                     <Text style={styles.logoutText}>{t('home.logout')}</Text>
