@@ -167,6 +167,7 @@ export default function DeckScreen() {
                     setAllDecks(decksData);
                     setDecks(decksData);
                     setSuccessMessage("Deck importé avec succès !");
+                    setUsernameValue('');
                 } else {
                     setErrorMessage("Erreur lors de la récupération des decks");
                 }
@@ -174,7 +175,7 @@ export default function DeckScreen() {
         } catch (err) {
             setErrorMessage(`Erreur : ${err.message}`);
         } finally {
-            setUsernameValue('');
+            setIsImporting(false);
         }
     };
 
@@ -322,24 +323,31 @@ export default function DeckScreen() {
             <Dialog
                 visible={showImportModal}
                 onClose={() => {
-                    setShowImportModal(false);
-                    setErrorMessage('');
-                    setSuccessMessage('');
+                    if (!isImporting) {
+                        setShowImportModal(false);
+                        setErrorMessage('');
+                        setSuccessMessage('');
+                        setUsernameValue('');
+                    }
                 }}
                 title="Importer un deck Archidekt"
                 actions={[
                     {
                         label: "Annuler",
                         variant: "ghost",
+                        disabled: isImporting,
                         onPress: () => {
                             setShowImportModal(false);
                             setErrorMessage('');
                             setSuccessMessage('');
+                            setUsernameValue('');
                         },
                     },
                     {
-                        label: isImporting ? "Import..." : "Importer",
+                        label: isImporting ? "Import en cours..." : "Importer",
                         variant: "primary",
+                        disabled: isImporting,
+                        preventAutoClose: true,
                         onPress: handleImportDeck,
                     },
                 ]}
@@ -348,12 +356,13 @@ export default function DeckScreen() {
                     label="Nom d'utilisateur"
                     placeholder="Entrez le nom d'utilisateur"
                     value={usernameValue}
+                    editable={!isImporting}
                     onChangeText={(text) => {
                         setUsernameValue(text);
                         if (text.trim() !== '') setErrorMessage('');
                     }}
                     style={{
-                        backgroundColor: "#fff",
+                        backgroundColor: isImporting ? "#f0f0f0" : "#fff",
                         color: "#000",
                         borderRadius: 8,
                         padding: 10,
@@ -361,10 +370,15 @@ export default function DeckScreen() {
                     }}
                 />
 
-                {errorMessage ? (
-                    <Text style={{ color: "red", marginBottom: 10 }}>{errorMessage}</Text>
+                {isImporting ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                        <ActivityIndicator size="small" color="#2d7eff" />
+                        <Text style={{ color: "#fff", marginLeft: 10 }}>Import en cours...</Text>
+                    </View>
+                ) : errorMessage ? (
+                    <Text style={{ color: "#ff6b6b", marginBottom: 10, fontWeight: '600' }}>{errorMessage}</Text>
                 ) : successMessage ? (
-                    <Text style={{ color: "green", marginBottom: 10 }}>{successMessage}</Text>
+                    <Text style={{ color: "#51cf66", marginBottom: 10, fontWeight: '600' }}>{successMessage}</Text>
                 ) : null}
             </Dialog>
         </SafeAreaView>
