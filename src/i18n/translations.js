@@ -92,6 +92,7 @@ export const translations = {
         'follows.actions.cancel': 'Cancel',
         'follows.actions.remove': 'Unfollow',
         'follows.empty': 'You are not following anyone yet.',
+        'follows.stats' : 'Statistics',
 
         'game.title': 'Game {{id}}',
         'game.body': 'Show game details for the selected match.',
@@ -219,6 +220,7 @@ export const translations = {
         'follows.actions.cancel': 'Annuler',
         'follows.actions.remove': 'Ne plus suivre',
         'follows.empty': 'Vous ne suivez encore personne.',
+        'follows.stats' : 'Statistiques',
 
         'game.title': 'Partie {{id}}',
         'game.body': 'Affichez les détails de la partie sélectionnée.',
