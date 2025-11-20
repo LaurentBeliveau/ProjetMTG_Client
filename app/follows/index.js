@@ -124,7 +124,7 @@ export default function FollowsScreen() {
 
     const handleViewStats = (targetUser) => {
         if (targetUser?.uuid) {
-            router.push(`/stats/${targetUser.uuid}`);
+            router.push(`/friendStats?uuid=${targetUser.uuid}`);
         }
         setSelectedUser(null);
     };
