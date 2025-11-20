@@ -486,7 +486,7 @@ export function GameScreen() {
                         <View style={styles.modalCard}>
                             <Text style={styles.modalTitle}>{t('game.finishModalTitle')}</Text>
                             <Text style={styles.modalText}>
-                                {t('game.finishModalBody', { name: winner.name })}
+                                {t('game.finishModalBody', { name: winner.username })}
                             </Text>
 
                             <TouchableOpacity style={styles.modalButton} onPress={handleFinishGame}>
