@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import {router, useLocalSearchParams} from 'expo-router';
 import {
     StyleSheet,
     Alert,
@@ -8,13 +8,17 @@ import {
     Text,
     TouchableOpacity,
     ActivityIndicator,
+    Modal,
 } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import PlayerCard from './playerCard';
 import palette from '../../src/theme/colors';
 import { useApiClient } from '../../src/hook/useApiClient';
+import { useTranslation } from '../../src/i18n/I18nProvider';
+import { setPlayersList, getPlayersList} from "../../src/lib/playerStore"; // list of players
 
 const INITIAL_LIFE = 40;
+console.log("LOADED SESSION PLAYERS:", getPlayersList());
 
 function normalizeParam(value) {
     if (Array.isArray(value)) {
@@ -23,15 +27,18 @@ function normalizeParam(value) {
     return value;
 }
 
-function formatPlayers(rawPlayers, joinedPlayerId) {
+function formatPlayers(rawPlayers, joinedPlayerId, t) {
     const formatted = (rawPlayers || []).map((player, index) => ({
         id: player.id,
-        name: player.name || `Joueur ${index + 1}`,
+        game_id: player.game_id,
+        username: player.username || t('game.defaultPlayerName', { index: index + 1 }) ||
+            `Player ${index + 1}`,
         life: typeof player.life === 'number' ? player.life : INITIAL_LIFE,
         color: player.color || '#f3f3f3',
         isTurn: Boolean(player.isTurn),
         isSelf: joinedPlayerId != null && Number(player.id) === Number(joinedPlayerId),
         user_uuid: player.user_uuid,
+        anonymous: false
     }));
 
     if (formatted.length > 0 && !formatted.some((p) => p.isTurn)) {
@@ -41,19 +48,119 @@ function formatPlayers(rawPlayers, joinedPlayerId) {
     return formatted;
 }
 
-export default function GameScreen() {
+function formatAnonPlayer(player, t) {
+    return {
+        ...player,
+        username: player.username || `${t('create.anonymousPrefix')} ${player.anonNumber}`,
+        life: player.life ?? INITIAL_LIFE,  // or your game default HP
+        deck_id: player.deck_id ?? null,
+        deck: player.deck ?? null,
+        color: player.color ?? '#f3f3f3', // fallback if needed
+        isTurn: Boolean(player.isTurn),
+        anonymous: true
+    };
+}
+
+export function GameScreen() {
     const params = useLocalSearchParams();
-    const gameId = normalizeParam(params.id);
+    const gamePin = normalizeParam(params.id);
     const joinedPlayerId = normalizeParam(params.joinedPlayerId);
-    const { player } = useApiClient();
+    const {player, turn, game} = useApiClient();
+    const {t} = useTranslation();
+    // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
-    const [elapsedTime, setElapsedTime] = useState(0);
+    const [gameTime, setGameTime] = useState(0);
+    const [turnTime, setTurnTime] = useState(0);
     const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
+    const [hasFinished, setHasFinished] = useState(false);
+    const [gameDbId, setGameDbId] = useState(null);
+
+    const getGameDbId = async () => {
+        if (gameDbId) {
+            console.log('gameDbId', gameDbId);
+            return gameDbId;
+        }
+
+        const {data: games, error} = await game.getGames();
+
+        if (error || !Array.isArray(games)) {
+            return null;
+        }
+
+        const currentGame = games.find(
+            (g) => String(g.pin) === String(gamePin) || String(g.id) === String(gamePin)
+        );
+
+        console.log('currentGame', currentGame);
+        return currentGame ? currentGame.id : null;
+    };
+
+    const winner = useMemo(() => {
+        if (hasFinished) return null;
+        if (players.length < 2) return null;
+
+        const normalized = players.map((p) => ({
+            ...p,
+            life: Number(p.life) || 0,
+        }));
+
+        const alive = normalized.filter((p) => p.life > 0);
+
+        if (alive.length !== 1) return null;
+
+        const winnerCandidate = alive[0];
+
+        const allOthersDead = normalized.every(
+            (p) => p === winnerCandidate || p.life <= 0
+        );
+
+        return allOthersDead ? winnerCandidate : null;
+    }, [players, hasFinished]);
+
+    const handleFinishGame = async () => {
+        if (!winner) return;
+
+        try {
+            const resolvedId = await getGameDbId();
+
+            if (!resolvedId) {
+                Alert.alert(
+                    t('game.errorTitle'),
+                    t('game.errorFindGame')
+                );
+                return;
+            }
+
+            const {error: finishError} = await game.finishGame(resolvedId, winner.id);
+
+            if (finishError) {
+                Alert.alert(
+                    t('game.errorTitle'),
+                    t('game.errorFinish')
+                );
+                return;
+            }
+
+            const {error: deleteError} = await game.deleteGame(resolvedId);
+            if (deleteError) {
+                console.warn('[handleFinishGame] Failed to delete game after finish:', deleteError);
+            }
+
+            setHasFinished(true);
+            router.push('/');
+        } catch {
+            Alert.alert(
+                t('game.errorTitle'),
+                t('game.errorFinish')
+            );
+        }
+    };
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setElapsedTime((prev) => prev + 1);
+            setGameTime((prev) => prev + 1);
+            setTurnTime((prev) => prev + 1);
         }, 1000);
 
         return () => clearInterval(interval);
@@ -65,7 +172,7 @@ export default function GameScreen() {
                 await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
             } catch (err) {
                 console.warn('Orientation lock failed:', err.message);
-                Alert.alert('Orientation', 'Le mode paysage est requis.');
+                Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
             }
         };
 
@@ -74,48 +181,114 @@ export default function GameScreen() {
     }, []);
 
     useEffect(() => {
-        if (!gameId) {
+        if (!gamePin) {
             return;
         }
-
         let isMounted = true;
+
         const loadPlayers = async () => {
             setIsLoadingPlayers(true);
             try {
-                const { data, error } = await player.getPlayers(gameId);
+                const {data, error} = await player.getPlayers(gamePin);
                 if (!isMounted) {
                     return;
                 }
-
                 if (error) {
                     console.error('Failed to fetch players:', error);
-                    Alert.alert('Partie', 'Impossible de récupérer les joueurs.');
-                    setPlayers([]);
-                    return;
+                    Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayers'));
+                    setPlayers([]); return;
                 }
+                if (Array.isArray(data) && data.length > 0 && data[0].game_id) {
+                    setGameDbId(data[0].game_id);
+                }
+                const dbPlayers = formatPlayers(data, joinedPlayerId, t);
 
-                setPlayers(formatPlayers(data, joinedPlayerId));
+                // Build final list based on getPlayersList() order
+                const mergedPlayers = getPlayersList().map((p) => {
+                    if (p.anonymous) {
+                        // format anon player
+                        return formatAnonPlayer(p, t);
+                    } else {
+                        // find corresponding DB player by user_uuid
+                        const dbP = dbPlayers.find((db) => db.user_uuid === p.user_uuid);
+                        return dbP || p; // fallback to raw if not found
+                    }
+                });
+
+                console.log("merged players (position preserved): ", mergedPlayers);
+                setPlayers(mergedPlayers);
+                setPlayersList(mergedPlayers);
             } catch (err) {
                 if (!isMounted) {
                     return;
-                }
-                console.error('Unexpected error while loading players:', err);
-                Alert.alert('Partie', 'Une erreur est survenue lors du chargement des joueurs.');
-                setPlayers([]);
-            } finally {
-                if (isMounted) {
-                    setIsLoadingPlayers(false);
+                } console.error('Unexpected error while loading players:', err);
+                Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayersGeneric'));
+                setPlayers([]); } finally { if (isMounted) { setIsLoadingPlayers(false);
                 }
             }
         };
 
         loadPlayers();
+
         return () => {
             isMounted = false;
         };
-        // player client is stable during a session; disabling exhaustive-deps avoids infinite loops
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [gameId, joinedPlayerId]);
+    }, [gamePin, joinedPlayerId]);
+
+    // Check si la game existe encore en bd
+    useEffect(() => {
+        if (!gamePin) return;
+
+        let interval = null;
+        let isChecking = false;
+        let hasRedirected = false;
+
+        const checkGameExists = async () => {
+            if (isChecking || hasRedirected) return;
+            isChecking = true;
+
+            try {
+                const {data: games, error} = await game.getGames();
+
+                if (error || !Array.isArray(games)) {
+                    isChecking = false;
+                    return;
+                }
+
+                // Check if the game exists by pin OR id
+                const stillExists = games.some(
+                    (g) =>
+                        String(g.pin) === String(gamePin) ||
+                        String(g.id) === String(gamePin)
+                );
+
+                if (!stillExists) {
+                    hasRedirected = true;
+
+                    // Clear players globally + locally
+                    setPlayersList([]);
+                    setPlayers([]);
+
+                    Alert.alert(
+                        t('game.errorTitle'),
+                        t('game.errorGameDeleted')
+                    );
+
+                    router.push('/');
+                }
+            } catch (err) {
+                console.warn("[checkGameExists] Error:", err);
+            } finally {
+                isChecking = false;
+            }
+        };
+
+        // Check every 5 seconds
+        interval = setInterval(checkGameExists, 5000);
+
+        return () => clearInterval(interval);
+    }, [gamePin]);
+
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -126,7 +299,7 @@ export default function GameScreen() {
     const incrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
-                p.id === id ? { ...p, life: p.life + 1 } : p
+                p.id === id ? {...p, life: p.life + 1} : p
             )
         );
     };
@@ -134,123 +307,198 @@ export default function GameScreen() {
     const decrementLife = (id) => {
         setPlayers((prev) =>
             prev.map((p) =>
-                p.id === id ? { ...p, life: Math.max(p.life - 1, 0) } : p
+                p.id === id ? {...p, life: Math.max(p.life - 1, 0)} : p
             )
         );
     };
 
-    const nextTurn = () => {
-        setPlayers((prev) => {
-            if (!prev.length) {
-                return prev;
+    const nextTurn = async () => {
+
+        const currentPlayer = players.find(p => p.isTurn);
+        if (!currentPlayer) return;
+
+
+        try {
+            console.log("anonyme ? : ", currentPlayer.anonymous);
+            if (!currentPlayer.anonymous) {
+                const payload = {
+                    player_id: currentPlayer.id.toString(),
+                    duration_seconds: turnTime.toString(),
+                };
+
+                const { error } = await turn.addTurn(gameDbId, payload);
+                if (error) {
+                    console.error("Failed to send turn:", error);
+                    Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
+                }
             }
-            const currentIndex = prev.findIndex((p) => p.isTurn);
-            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % prev.length;
-            return prev.map((p, index) => ({
-                ...p,
-                isTurn: index === nextIndex,
-            }));
-        });
+
+            setPlayers((prev) => {
+                if (!prev.length) {
+                    return prev;
+                }
+                const currentIndex = prev.findIndex((p) => p.isTurn);
+                const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % prev.length;
+                return prev.map((p, index) => ({
+                    ...p,
+                    isTurn: index === nextIndex,
+                }));
+            });
+            setTurnTime(0);
+
+        } catch (error) {
+            console.error("Failed to send turn:", error);
+            Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
+        }
+
     };
 
-    const LeaveGame = () => {};
+    const LeaveGame = async () => {
+        try {
+            // removed if (joinedPlayerId == null)
+            const { data: dbPlayers } = await player.getPlayers(gamePin);
+            console.log("dbPlayers in leave game : ", dbPlayers);
+            for (const p of dbPlayers || []) {
+                if (!p.anonymous && p.user_uuid) {
+                    await player.deletePlayer(p.user_uuid);
+                }
+            }
 
-    const displayPlayers = useMemo(() => players.slice(0, 5), [players]);
-    const [p1, p2, p3, p4, p5] = displayPlayers;
+            const gameId = (await getGameDbId()) ?? gamePin;
+            await game.deleteGame(gameId);
+
+            setPlayersList([]) // vide la liste des joueurs quand tu quitte la partie
+            setPlayers([]);
+        } catch (err) {
+            console.warn('[LeaveGame] Failed to leave game:', err);
+            Alert.alert(
+                t('game.errorTitle'), t('game.errorLeave'));
+        } finally {
+            router.push('/');
+        }
+    };
+    function assignPlayerRoles(players) {
+        const top = [], edge = [], bottom = [];
+
+        switch (players.length) {
+            case 2:
+                top.push(players[0]); // P1
+                bottom.push(players[1]); // P2
+                break;
+            case 3:
+                top.push(players[0]); // P1
+                edge.push(players[1]); // P2
+                bottom.push(players[2]); // P3
+                break;
+            case 4:
+                top.push(players[0], players[1]); // P1, P2
+                bottom.push(players[3], players[2]); // P4, P5
+                break;
+            case 5:
+                top.push(players[0], players[1]); // P1, P2
+                edge.push(players[2]); // P3
+                bottom.push(players[4], players[3]); // P4, P5
+                break;
+        }
+
+        return { top, edge, bottom };
+    }
+
+    const displayPlayers = useMemo(() => formatPlayers(players), [players]);
+    const { top: topPlayers, edge: edgePlayers, bottom: bottomPlayers } = assignPlayerRoles(displayPlayers);
 
     return (
         <SafeAreaView style={styles.containerSafe}>
             {isLoadingPlayers ? (
                 <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color={palette.accent} />
-                    <Text style={styles.loadingText}>Chargement des joueurs...</Text>
+                    <ActivityIndicator size="large" color={palette.accent}/>
+                    <Text style={styles.loadingText}>{t('game.loadingPlayers')}</Text>
                 </View>
             ) : (
                 <View style={styles.containerPrincipal}>
                     <View style={styles.containerDoubleCard}>
-                        {p1 && (
+                        {topPlayers.map((p) => (
                             <PlayerCard
-                                key={p1.id}
-                                player={p1.name}
-                                life={p1.life}
-                                color={p1.color}
-                                isTurn={p1.isTurn}
-                                isSelf={p1.isSelf}
-                                onIncrement={() => incrementLife(p1.id)}
-                                onDecrement={() => decrementLife(p1.id)}
+                                key={p.id}
+                                player={p.username}
+                                life={p.life}
+                                color={p.color}
+                                isTurn={p.isTurn}
+                                isSelf={p.isSelf}
+                                onIncrement={() => incrementLife(p.id)}
+                                onDecrement={() => decrementLife(p.id)}
                                 isReversed
                             />
-                        )}
-                        {p2 && (
-                            <PlayerCard
-                                key={p2.id}
-                                player={p2.name}
-                                life={p2.life}
-                                color={p2.color}
-                                isTurn={p2.isTurn}
-                                isSelf={p2.isSelf}
-                                onIncrement={() => incrementLife(p2.id)}
-                                onDecrement={() => decrementLife(p2.id)}
-                                isReversed
-                            />
-                        )}
+                        ))}
                     </View>
 
                     <View style={styles.middle}>
-                        <Text style={styles.timerText}>{formatTime(elapsedTime)}</Text>
+                        <Text style={styles.timerText}>{formatTime(gameTime)}</Text>
                         <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
-                            <Text style={styles.customButtonText}>Prochain Tour</Text>
+                            <Text style={styles.customButtonText}>{t('game.nextTurn')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.customButton} onPress={LeaveGame}>
-                            <Text style={styles.customButtonText}>Quitter</Text>
+                            <Text style={styles.customButtonText}>{t('game.leaveGame')}</Text>
                         </TouchableOpacity>
                     </View>
 
                     <View style={styles.containerDoubleCard}>
-                        {p4 && (
+                        {bottomPlayers.map((p) => (
                             <PlayerCard
-                                key={p4.id}
-                                player={p4.name}
-                                life={p4.life}
-                                color={p4.color}
-                                isTurn={p4.isTurn}
-                                isSelf={p4.isSelf}
-                                onIncrement={() => incrementLife(p4.id)}
-                                onDecrement={() => decrementLife(p4.id)}
+                                key={p.id}
+                                player={p.username}
+                                life={p.life}
+                                color={p.color}
+                                isTurn={p.isTurn}
+                                isSelf={p.isSelf}
+                                onIncrement={() => incrementLife(p.id)}
+                                onDecrement={() => decrementLife(p.id)}
                             />
-                        )}
-                        {p5 && (
-                            <PlayerCard
-                                key={p5.id}
-                                player={p5.name}
-                                life={p5.life}
-                                color={p5.color}
-                                isTurn={p5.isTurn}
-                                isSelf={p5.isSelf}
-                                onIncrement={() => incrementLife(p5.id)}
-                                onDecrement={() => decrementLife(p5.id)}
-                            />
-                        )}
+                        ))}
                     </View>
                 </View>
             )}
-            {p3 && !isLoadingPlayers && (
-                <View style={styles.containerSimpleCard}>
+
+            {/* edge players are rendered outside the ternary */}
+            {edgePlayers.map((p) => (
+                <View key={p.id} style={styles.containerSimpleCard}>
                     <PlayerCard
-                        key={p3.id}
-                        player={p3.name}
-                        life={p3.life}
-                        color={p3.color}
-                        isTurn={p3.isTurn}
-                        isSelf={p3.isSelf}
-                        onIncrement={() => incrementLife(p3.id)}
-                        onDecrement={() => decrementLife(p3.id)}
+                        player={p.username}
+                        life={p.life}
+                        color={p.color}
+                        isTurn={p.isTurn}
+                        isSelf={p.isSelf}
+                        onIncrement={() => incrementLife(p.id)}
+                        onDecrement={() => decrementLife(p.id)}
                         isEdge
                     />
                 </View>
+            ))}
+
+            {winner && joinedPlayerId == null && !hasFinished && (
+                <Modal
+                    animationType="fade"
+                    transparent
+                    visible
+                    onRequestClose={() => {}}
+                >
+                    <View style={styles.modalBackdrop}>
+                        <View style={styles.modalCard}>
+                            <Text style={styles.modalTitle}>{t('game.finishModalTitle')}</Text>
+                            <Text style={styles.modalText}>
+                                {t('game.finishModalBody', { name: winner.username })}
+                            </Text>
+
+                            <TouchableOpacity style={styles.modalButton} onPress={handleFinishGame}>
+                                <Text style={styles.modalButtonText}>{t('game.finishModalButton')}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </Modal>
             )}
         </SafeAreaView>
     );
+
 }
 
 const styles = StyleSheet.create({
@@ -317,4 +565,47 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         overflow: 'hidden',
     },
+    modalBackdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalCard: {
+        width: '80%',
+        maxWidth: 400,
+        backgroundColor: palette.surface,
+        borderRadius: 12,
+        padding: 24,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: palette.accent,
+    },
+    modalTitle: {
+        fontSize: 22,
+        fontWeight: '700',
+        color: palette.text,
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    modalText: {
+        fontSize: 16,
+        color: palette.secondaryText,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    modalButton: {
+        backgroundColor: palette.accent,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 8,
+    },
+    modalButtonText: {
+        color: palette.background,
+        fontSize: 16,
+        fontWeight: '700',
+    },
 });
+
+/* NEVER DELETE THIS LINE, I SPEND WAY TOO MUCH TIME TO FIGURE THIS OUT */
+export default GameScreen;

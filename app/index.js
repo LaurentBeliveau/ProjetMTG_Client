@@ -1,4 +1,4 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
 import {useRouter} from 'expo-router';
@@ -31,6 +31,7 @@ export default function Home() {
     return (
         <LinearGradient colors={['#191714', '#0E0D0B']} style={styles.gradient}>
             <SafeAreaView style={[styles.safe, {paddingTop: top, paddingBottom: bottom}]}>
+
                 <View style={[styles.userInfo, {top: top + 12, left: 24}]}>
                     <Text style={styles.welcomeText}>{t('home.welcome')}</Text>
                     <Text style={styles.usernameText}>{username}</Text>
@@ -43,22 +44,31 @@ export default function Home() {
                     <Text style={styles.logoutText}>{t('home.logout')}</Text>
                 </Pressable>
 
-                <View style={styles.logoBlock}>
-                    <HeaderLogo/>
-                    <View style={styles.accentLine}/>
-                </View>
-
-                <View style={styles.quickActions}>
-                    <View style={styles.buttons}>
-                        {ACTIONS.map((action) => (
-                            <ActionButton
-                                key={action.route}
-                                label={t(action.label)}
-                                onPress={() => router.push(action.route)}
-                            />
-                        ))}
+                <ScrollView
+                    style={{width: '100%', flex: 1}}
+                    contentContainerStyle={[
+                        styles.scrollContent,
+                        {paddingTop: top + 16, paddingBottom: bottom + 32},
+                    ]}
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.logoBlock}>
+                        <HeaderLogo/>
+                        <View style={styles.accentLine}/>
                     </View>
-                </View>
+
+                    <View style={styles.quickActions}>
+                        <View style={styles.buttons}>
+                            {ACTIONS.map((action) => (
+                                <ActionButton
+                                    key={action.route}
+                                    label={t(action.label)}
+                                    onPress={() => router.push(action.route)}
+                                />
+                            ))}
+                        </View>
+                    </View>
+                </ScrollView>
 
                 <Pressable
                     onPress={toggleLanguage}
@@ -66,6 +76,7 @@ export default function Home() {
                 >
                     <Text style={styles.langText}>{t('home.languageToggle')}</Text>
                 </Pressable>
+
             </SafeAreaView>
         </LinearGradient>
     );
@@ -80,6 +91,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         gap: 32,
     },
+    scrollContent: {alignItems: 'center', gap: 24},
     userInfo: {
         position: 'absolute',
         zIndex: 10,

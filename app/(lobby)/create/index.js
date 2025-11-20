@@ -1,15 +1,17 @@
-import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import React, {useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
 import {useRouter} from "expo-router";
 import {AppHeader} from "../../../src/components/AppHeader";
 import { BorderRadius, Spacing, Typography } from "../../../src/theme/design-tokens";
 import { Button } from "../../../src/components/ui/button";
+import { useAuth } from "../../../src/context/AuthContext";
+import { setPlayersList } from "../../../src/lib/playerStore";
 
 const MAX_PLAYERS = 5;
 const ANONYMOUS_COLORS = [
@@ -45,35 +47,169 @@ const getPreviewImage = (count) => {
 export default function CreateGameScreen() {
     const {t} = useTranslation();
     const router = useRouter();
-    const { game } = useApiClient();
+    const { color, deck, game, player } = useApiClient();
+    const { user } = useAuth();
     const [players, setPlayers] = useState([]);
-    const [pin] = useState('316 002');
+    const [pin, setPin] = useState('');
+    const [gameId, setGameId] = useState(null);
     const [anonCounter, setAnonCounter] = useState(1);
+    const [colorOptions, setColorOptions] = useState([]);
+    const [deckOptions, setDeckOptions] = useState([]);
+    const [selectedColor, setSelectedColor] = useState(null);
+    const [selectedDeckId, setSelectedDeckId] = useState(null);
+    const [isLoadingOptions, setIsLoadingOptions] = useState(true);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [optionsError, setOptionsError] = useState(null);
+    const [showSeatModal, setShowSeatModal] = useState(true);
+    const [submitError, setSubmitError] = useState(null);
+
+    const normalizedPin = (pin || '').toString().replace(/\s+/g, '');
+    const formattedPin = normalizedPin
+        ? normalizedPin.replace(/(.{3})/g, '$1 ').trim()
+        : pin;
+
+    useEffect(() => {
+        let isMounted = true;
+        const extractPin = (data) =>
+            data?.pin ||
+            data?.game_pin ||
+            data?.game?.pin ||
+            data?.data?.pin ||
+            data?.code ||
+            data?.id ||
+            data?.game_id;
+        const extractId = (data) =>
+            data?.id ||
+            data?.game_id ||
+            data?.game?.id ||
+            data?.data?.id ||
+            data?.data?.game_id;
+
+        const loadOptionsAndCreateLobby = async () => {
+            setIsLoadingOptions(true);
+            try {
+                const [{ data: fetchedColors, error: colorError }, { data: fetchedDecks, error: deckError }] =
+                    await Promise.all([color.getColors(), deck.getDecks()]);
+
+                if (!isMounted) {
+                    return;
+                }
+
+                if (!colorError && !deckError) {
+                    // Deduplicate colors by hexadecimal to avoid doubles
+                    const uniqueColorsMap = new Map();
+                    (fetchedColors || []).forEach((c) => {
+                        if (!uniqueColorsMap.has(c.hexadecimal)) {
+                            uniqueColorsMap.set(c.hexadecimal, c);
+                        }
+                    });
+
+                    setOptionsError(null);
+                    setColorOptions(Array.from(uniqueColorsMap.values()));
+                    setDeckOptions(fetchedDecks || []);
+
+                    if (!selectedColor && (fetchedColors || []).length) {
+                        setSelectedColor(fetchedColors[0].hexadecimal);
+                    }
+                    if (!selectedDeckId && (fetchedDecks || []).length) {
+                        setSelectedDeckId(fetchedDecks[0].id);
+                    }
+                } else {
+                    setOptionsError(t('create.optionsError'));
+                    setColorOptions([]);
+                    setDeckOptions([]);
+                }
+
+                // Always create a fresh lobby to get pin/id
+                const { data, error } = await game.createGame({});
+                if (!isMounted) return;
+                if (error || !data) {
+                    setSubmitError(error || t('create.optionsError'));
+                } else {
+                    const nextPin = extractPin(data);
+                    const nextId = extractId(data);
+                    if (nextPin) setPin(String(nextPin));
+                    if (nextId) setGameId(String(nextId));
+                }
+            } catch (err) {
+                if (!isMounted) {
+                    return;
+                }
+                setOptionsError(t('create.optionsError'));
+                setColorOptions([]);
+                setDeckOptions([]);
+                setSubmitError(err.message || t('create.optionsError'));
+            } finally {
+                if (isMounted) {
+                    setIsLoadingOptions(false);
+                }
+            }
+        };
+
+        loadOptionsAndCreateLobby();
+        return () => {
+            isMounted = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        const createLobby = async () => {
+            if (isRefreshing || isLoadingOptions) {
+                return;
+            }
+            try {
+                setIsRefreshing(true);
+                const { data, error } = await game.createGame({});
+                if (error || !data) {
+                    setSubmitError(error || t('create.optionsError'));
+                    return;
+                }
+                if (data.pin) {
+                    setPin(String(data.pin));
+                }
+                if (data.id) {
+                    setGameId(String(data.id));
+                }
+            } catch (err) {
+                setSubmitError(err.message || t('create.optionsError'));
+            } finally {
+                setIsRefreshing(false);
+            }
+        };
+
+        createLobby();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const selectedDeck = useMemo(
+        () => deckOptions.find((d) => d.id === selectedDeckId) || null,
+        [deckOptions, selectedDeckId]
+    );
 
     const addPlayer = () => {
-        let added = false;
         setPlayers((prev) => {
             if (prev.length >= MAX_PLAYERS) {
                 return prev;
             }
+            const newAnonNumber = anonCounter;
             const randomId = Date.now() + Math.floor(Math.random() * 1000);
             const color = pickColor(prev.map((p) => p.color));
-            added = true;
+            setAnonCounter((prev) => prev + 1);
             return [
                 ...prev,
                 {
                     id: randomId,
                     user_uuid: `u-anon-${randomId}`,
                     deck_id: null,
+                    deck: null,
                     color,
                     anonymous: true,
-                    anonNumber: anonCounter,
+                    anonNumber: newAnonNumber,
+                    username: `${t('create.anonymousPrefix')} ${newAnonNumber}`,
                 },
             ];
         });
-        if (added) {
-            setAnonCounter((prev) => prev + 1);
-        }
     };
 
     const removePlayer = (id) => {
@@ -92,39 +228,208 @@ export default function CreateGameScreen() {
         });
     };
 
-    const startGame = async () => {
-        try {
-            const { data, error } = await game.createGame({
-                players: players.map(p => ({
-                    user_uuid: p.user_uuid || null,
-                    deck_id: p.deck_id || null,
-                    color: p.color || '#555555',
-                    anonymous: p.anonymous || false,
-                })),
-            });
+    const confirmSeat = async () => {
+        const fallbackDeckId = selectedDeck?.id || deckOptions?.[0]?.id || null;
+        if (!selectedColor || !fallbackDeckId) {
+            setSubmitError(t('create.deckRequired'));
+            return;
+        }
+        const playerUuid = user?.id ?? 'host-player';
+        const deckId = fallbackDeckId;
+        const targetPin = normalizedPin || gameId;
 
-            if (error) {
-                console.error('Error creating game:', error);
+        const seatPlayer = {
+            id: Date.now(),
+            user_uuid: playerUuid,
+            username: user?.username ?? t('create.defaultHostName'),
+            deck_id: deckId,
+            deck: selectedDeck || deckOptions?.[0] || null,
+            color: selectedColor,
+            anonymous: false,
+        };
+
+        setPlayers((prev) => {
+            const withoutExisting = prev.filter((p) => p.user_uuid !== playerUuid);
+            const next = [seatPlayer, ...withoutExisting];
+            return next.slice(0, MAX_PLAYERS);
+        });
+
+        if (targetPin && deckId) {
+            try {
+                await player.addPlayer(targetPin, {
+                    user_uuid: seatPlayer.user_uuid,
+                    name: seatPlayer.username,
+                    deck_id: seatPlayer.deck_id,
+                    color: seatPlayer.color,
+                    anonymous: seatPlayer.anonymous,
+                });
+            } catch (err) {
+                console.warn('Unable to save seat to backend:', err);
+                setSubmitError(err.message || t('create.optionsError'));
+            }
+        }
+
+        setShowSeatModal(false);
+    };
+
+    const renderColorChoice = (option) => {
+        const isSelected = option.hexadecimal === selectedColor;
+        return (
+            <Pressable
+                key={option.id}
+                style={[
+                    styles.colorChoice,
+                    isSelected && styles.colorChoiceSelected,
+                ]}
+                onPress={() => setSelectedColor(option.hexadecimal)}
+            >
+                <View style={[styles.colorDot, { backgroundColor: option.hexadecimal }]} />
+                <Text style={styles.colorName}>{option.name}</Text>
+            </Pressable>
+        );
+    };
+
+    const renderDeckChoice = (option) => {
+        const label = option.info?.name || option.name;
+        const isSelected = option.id === selectedDeckId;
+        return (
+            <Pressable
+                key={option.id}
+                style={[
+                    styles.deckChoice,
+                    isSelected && styles.deckChoiceSelected,
+                ]}
+                onPress={() => setSelectedDeckId(option.id)}
+            >
+                <Text style={styles.deckChoiceText}>{label}</Text>
+                {option.info?.colors?.length > 0 && (
+                    <View style={styles.deckColors}>
+                        {option.info.colors.map((c, index) => (
+                            <View
+                                key={`${option.id}-${index}`}
+                                style={[styles.deckColorDot, { backgroundColor: c.hex }]}
+                            />
+                        ))}
+                    </View>
+                )}
+            </Pressable>
+        );
+    };
+
+    const startGame = () => {
+        const destinationId = normalizedPin || gameId;
+        if (!destinationId) {
+            setSubmitError(t('create.optionsError'));
+            return;
+        }
+        console.log("DESTINATION ID:", destinationId);
+
+        setPlayersList(players);
+        console.log("STARTING GAME WITH:", players);
+        router.push(`/game/${String(destinationId).replace(/\s+/g, '')}`);
+    };
+
+    const refreshPlayers = async () => {
+        if (!normalizedPin) {
+            return;
+        }
+        setIsRefreshing(true);
+        try {
+            const { data: playersData, error: playersError } = await player.getPlayers(normalizedPin);
+            if (playersError) {
+                console.warn('Unable to refresh players:', playersError);
                 return;
             }
-
-            if (data && data.id) {
-                router.push(`/game/${data.id}`);
+            if (Array.isArray(playersData)) {
+                setPlayers(
+                    playersData.map((p, idx) => ({
+                        id: p.id || idx,
+                        user_uuid: p.user_uuid,
+                        username: p.user?.username || p.name || p.username || `Player ${idx + 1}`,
+                        deck_id: p.deck_id || selectedDeck?.id || deckOptions?.[0]?.id || null,
+                        deck: p.deck,
+                        color: p.color || '#555555',
+                        anonymous: Boolean(p.anonymous),
+                    }))
+                );
             }
         } catch (err) {
-            console.error('Unexpected error creating game:', err);
+            console.warn('Unexpected refresh error:', err);
+        } finally {
+            setIsRefreshing(false);
+        }
+    };
+
+    const handleBack = async () => {
+        try {
+            if (gameId) {
+                await game.deleteGame(gameId);
+            }
+        } catch (err) {
+            console.warn('Failed to delete game on back:', err);
+        } finally {
+            router.back();
         }
     };
 
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
     const canAddPlayer = players.length < MAX_PLAYERS;
-    const canStartGame = players.length > 0;
+    const canStartGame = players.length >= 2 && players.length <= MAX_PLAYERS && (gameId || normalizedPin);
     const previewSource = getPreviewImage(players.length);
 
     return (
         <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
             <StatusBar style="light" />
-            <AppHeader onBack={() => router.back()}/>
+            <AppHeader onBack={handleBack} />
+
+            <Modal visible={showSeatModal} transparent animationType="fade">
+                <View style={styles.modalBackdrop}>
+                    <View style={styles.modalCard}>
+                        <Pressable style={styles.modalClose} onPress={() => setShowSeatModal(false)}>
+                            <Text style={styles.modalCloseText}>×</Text>
+                        </Pressable>
+                        <Text style={styles.modalTitle}>{t('create.chooseSeatTitle')}</Text>
+                        <Text style={styles.modalSubtitle}>{t('create.chooseSeatSubtitle')}</Text>
+
+                        {isLoadingOptions ? (
+                            <View style={styles.modalLoading}>
+                                <ActivityIndicator color={colors.accent} />
+                                <Text style={styles.modalHint}>{t('create.loadingOptions')}</Text>
+                            </View>
+                        ) : optionsError ? (
+                            <Text style={styles.errorText}>{optionsError}</Text>
+                        ) : (
+                            <>
+                                <Text style={styles.modalLabel}>{t('create.selectColor')}</Text>
+                                <View style={styles.choicesRow}>
+                                    {colorOptions.length ? (
+                                        colorOptions.map(renderColorChoice)
+                                    ) : (
+                                        <Text style={styles.modalHint}>{t('create.noColors')}</Text>
+                                    )}
+                                </View>
+
+                                <Text style={styles.modalLabel}>{t('create.selectDeck')}</Text>
+                                <View style={styles.deckChoices}>
+                                    {deckOptions.length ? (
+                                        deckOptions.map(renderDeckChoice)
+                                    ) : (
+                                        <Text style={styles.modalHint}>{t('create.noDecks')}</Text>
+                                    )}
+                                </View>
+                            </>
+                        )}
+
+                        <Button
+                            title={t('create.confirmSeat')}
+                            onPress={confirmSeat}
+                        disabled={!selectedDeck || !selectedColor || isLoadingOptions}
+                        fullWidth
+                        size="large"
+                    />
+                    </View>
+                </View>
+            </Modal>
 
             <ScrollView
                 style={styles.scrollView}
@@ -139,7 +444,9 @@ export default function CreateGameScreen() {
 
                 <View style={styles.card}>
                     <Text style={styles.cardLabel}>{t('create.pinLabel')}</Text>
-                    <Text style={styles.pinValue}>{pin}</Text>
+                    <Text style={styles.pinValue}>
+                        {formattedPin || (isRefreshing || isLoadingOptions ? t('create.loadingOptions') : '— — —')}
+                    </Text>
                 </View>
 
                 <View style={styles.card}>
@@ -158,6 +465,15 @@ export default function CreateGameScreen() {
                         <Text style={styles.cardLabel}>{t('create.playersTitle')}</Text>
                         <Text style={styles.cardMeta}>{playerCountLabel}</Text>
                     </View>
+                    <Button
+                        title={t('create.refresh')}
+                        variant="primary"
+                        fullWidth
+                        onPress={refreshPlayers}
+                        disabled={isRefreshing || !pin}
+                        loading={isRefreshing}
+                        style={styles.addPlayerButton}
+                    />
                     {players.length ? (
                         <View style={styles.playerList}>
                             {players.map((item, index) => (
@@ -173,6 +489,14 @@ export default function CreateGameScreen() {
                     ) : (
                         <Text style={styles.emptyState}>{t('create.empty')}</Text>
                     )}
+                    {submitError && <Text style={styles.errorText}>{submitError}</Text>}
+                    <Button
+                        title={t('create.editSeat')}
+                        variant="primary"
+                        fullWidth
+                        onPress={() => setShowSeatModal(true)}
+                        style={styles.addPlayerButton}
+                    />
                     <Button
                         title={canAddPlayer ? t('create.addPlayer') : t('create.limitReached')}
                         variant="primary"
@@ -304,5 +628,136 @@ const styles = StyleSheet.create({
     },
     disabledButton: {
         opacity: 0.5,
+    },
+    modalBackdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: Spacing.xl,
+    },
+    modalCard: {
+        width: '100%',
+        maxWidth: 420,
+        backgroundColor: colors.surface,
+        borderRadius: BorderRadius.lg,
+        padding: Spacing.xl,
+        gap: Spacing.md,
+        borderWidth: 1.5,
+        borderColor: colors.accent,
+    },
+    modalClose: {
+        position: 'absolute',
+        top: Spacing.md,
+        right: Spacing.md,
+        padding: Spacing.xs,
+    },
+    modalCloseText: {
+        color: colors.text,
+        fontSize: 20,
+        fontWeight: '700',
+    },
+    modalTitle: {
+        color: colors.accent,
+        fontSize: Typography.h2.fontSize,
+        fontWeight: '800',
+        letterSpacing: 0.8,
+        textTransform: 'uppercase',
+        textAlign: 'center',
+    },
+    modalSubtitle: {
+        color: colors.secondaryText,
+        fontSize: Typography.bodyLarge.fontSize,
+        textAlign: 'center',
+    },
+    modalLabel: {
+        color: colors.text,
+        fontWeight: '700',
+        letterSpacing: 0.6,
+        fontSize: Typography.body.fontSize,
+        textTransform: 'uppercase',
+    },
+    choicesRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: Spacing.sm,
+    },
+    colorChoice: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.sm,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: `${colors.accent}44`,
+        backgroundColor: colors.surfaceHover,
+    },
+    colorChoiceSelected: {
+        borderColor: colors.accent,
+        backgroundColor: `${colors.accent}22`,
+    },
+    colorDot: {
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        borderWidth: 1,
+        borderColor: colors.background,
+    },
+    colorName: {
+        color: colors.text,
+        fontWeight: '600',
+    },
+    deckChoices: {
+        gap: Spacing.sm,
+    },
+    deckChoice: {
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.lg,
+        borderRadius: BorderRadius.md,
+        borderWidth: 1,
+        borderColor: `${colors.accent}44`,
+        backgroundColor: colors.surfaceHover,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: Spacing.md,
+    },
+    deckChoiceSelected: {
+        borderColor: colors.accent,
+        backgroundColor: `${colors.accent}1a`,
+    },
+    deckChoiceText: {
+        color: colors.text,
+        fontSize: Typography.bodyLarge.fontSize,
+        fontWeight: '700',
+        flex: 1,
+    },
+    deckColors: {
+        flexDirection: 'row',
+        gap: 6,
+    },
+    deckColorDot: {
+        width: 12,
+        height: 12,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: colors.background,
+    },
+    modalLoading: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: Spacing.lg,
+        gap: Spacing.sm,
+    },
+    modalHint: {
+        color: colors.secondaryText,
+        fontSize: Typography.body.fontSize,
+    },
+    errorText: {
+        color: '#ff6b6b',
+        fontSize: Typography.body.fontSize,
+        textAlign: 'center',
+        fontWeight: '600',
     },
 });

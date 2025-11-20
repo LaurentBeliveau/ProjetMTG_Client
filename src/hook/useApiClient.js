@@ -58,5 +58,6 @@ export function useApiClient() {
         friend: isMock ? friendMock : friendAPI,
         userMock: userMock,
         user: isMock ? userMock : userAPI,
+        userApi: isMock ? userMock : userAPI,
     };
 }
