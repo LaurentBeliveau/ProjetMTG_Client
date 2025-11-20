@@ -2,16 +2,14 @@ import client from "./api/client";
 
 export function useArchidektApi() {
     return {
-        importFromArchidekt: async ({ username, value }) => {
+        getUserDecks: async ({ username }) => {
             try {
-                const res = await client.post(`/import-archidekt`, { username, value });
-                return { data: res.data, error: null };
-            } catch (e) {
-                console.error("Erreur API import-archidekt:", e);
-                return {
-                    data: null,
-                    error: e.response?.data || e.message || "Erreur inconnue"
-                };
+                const response = await client.post('/import-archidekt', { username });
+                console.log("Réponse API Laravel:", response.data);
+                return { data: response.data, error: null };
+            } catch (err) {
+                console.error("Erreur lors de la récupération des decks:", err);
+                return { data: null, error: err.message };
             }
         }
     };

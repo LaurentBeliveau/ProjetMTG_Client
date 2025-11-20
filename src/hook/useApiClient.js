@@ -33,7 +33,7 @@ export function useApiClient() {
     const colorMock = useColorMock();
     const friendMock = useFriendMock();
     const userMock = useUserMock();
-    const archidecktMock = useArchidektMock();
+    const archidektMock = useArchidektMock();
 
     const authAPI = useAuthAPI();
     const deckAPI = useDeckAPI();
@@ -53,7 +53,7 @@ export function useApiClient() {
         player: isMock ? playerMock : playerAPI,
         turn: isMock ? turnMock : turnAPI,
         gameStat: isMock ? gameStatMock : gameStatAPI,
-        archidekt: isMock ? archidecktMock : archidektApi,
+        archidekt: isMock ? archidektMock : archidektApi,
         color: isMock ? colorMock : colorAPI,
         friend: isMock ? friendMock : friendAPI,
         userMock: userMock,

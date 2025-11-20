@@ -155,7 +155,7 @@ export default function DeckScreen() {
 
         setIsImporting(true);
         try {
-            const { data, error } = await archidekt.importFromArchidekt({
+            const { data, error } = await archidekt.getUserDecks({
                 username: usernameValue,
             });
 
@@ -175,7 +175,6 @@ export default function DeckScreen() {
             setErrorMessage(`Erreur : ${err.message}`);
         } finally {
             setUsernameValue('');
-            // Ne ferme PAS le popup
         }
     };
 
