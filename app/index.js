@@ -46,7 +46,10 @@ export default function Home() {
 
                 <ScrollView
                     style={{width: '100%', flex: 1}}
-                    contentContainerStyle={{alignItems: 'center', paddingTop: 80, paddingBottom: 120}}
+                    contentContainerStyle={[
+                        styles.scrollContent,
+                        {paddingTop: top + 16, paddingBottom: bottom + 32},
+                    ]}
                     showsVerticalScrollIndicator={false}
                 >
                     <View style={styles.logoBlock}>
@@ -88,6 +91,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         gap: 32,
     },
+    scrollContent: {alignItems: 'center', gap: 24},
     userInfo: {
         position: 'absolute',
         zIndex: 10,
