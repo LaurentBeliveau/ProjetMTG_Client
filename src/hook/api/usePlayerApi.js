@@ -49,7 +49,6 @@ export function usePlayerAPI() {
             }
         },
         deletePlayer: async (uuid) => {
-            console.log('API DELETE /players/' + uuid);
             try {
                 const res = await client.delete(`/players/${uuid}`);
                 return { data: res.data, error: null };

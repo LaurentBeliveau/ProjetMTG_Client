@@ -60,9 +60,6 @@ export default function StatsScreen() {
                     },
                 }));
 
-                console.log("Données transformées:", transformedData);
-                console.log("Données transformées:", transformedData);
-
                 if (transformedData.length > 0) {
                     setDeckStats(transformedData);
                     setSelectedStat(transformedData[0]);
@@ -79,12 +76,6 @@ export default function StatsScreen() {
                     setIsLoading(false);
                     return;
                 } else {
-                    console.log(
-                        "%cStats globales du joueur :",
-                        "color: #4ade80; font-weight: bold;"
-                    );
-                    console.log(JSON.stringify(userData, null, 2));
-
                     if (userData?.stats) {
                         setUserStats(userData.stats);
                     }

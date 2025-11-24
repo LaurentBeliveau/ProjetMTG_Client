@@ -21,7 +21,6 @@ import { useUserAPI } from "./api/useUserApi";
 import { useArchidektApi } from "./useArchidektApi";
 
 const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
-console.log('USE_MOCK', process.env.EXPO_PUBLIC_USE_MOCK)
 
 export function useApiClient() {
     const authMock = useAuthMock();
