@@ -361,10 +361,8 @@ export default function CreateGameScreen() {
             setSubmitError(t('create.optionsError'));
             return;
         }
-        console.log("DESTINATION ID:", destinationId);
 
         setPlayersList(players);
-        console.log("STARTING GAME WITH:", players);
         router.push(`/game/${String(destinationId).replace(/\s+/g, '')}`);
     };
 
