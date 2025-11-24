@@ -85,7 +85,20 @@ export const translations = {
         'decks.newName': 'Deck name',
         'decks.newPrice': 'Price',
         'decks.newSalt': 'Salt',
-
+        "decks.name": "Deck name is required",
+        "decks.price": "Price must be a positive number",
+        "decks.saltError": "Salt must be a positive integer",
+        "decks.colorError": "Select at least one color for the deck",
+        "decks.error": "Error while creating the deck",
+        "decks.usernameRequired": "Username is required",
+        "decks.userNotFound": "User not found",
+        "decks.success": "Deck imported successfully!",
+        "decks.failed": "Error while retrieving decks",
+        "decks.import": "Import an Archidekt deck",
+        "decks.waiting": "Importing...",
+        "decks.finish": "Import",
+        "decks.username": "Username",
+        "decks.inputUsername": "Enter the username",
 
         'stats.title': 'Stats',
         'stats.body': 'Track performance metrics here.',
@@ -107,6 +120,19 @@ export const translations = {
         'follows.actions.remove': 'Unfollow',
         'follows.empty': 'You are not following anyone yet.',
         'follows.stats' : 'Statistics',
+        "follows.helpTitle": "How does this page work?",
+        "follows.helpDescription": "This page allows you to search for players and add them to your list of followed players. When you follow someone, they appear in your list and gain permission to view some of your statistics, such as your win rate or average turn time. Conversely, if another player follows you, you will also gain access to part of their statistics.\n" +
+            "\n" +
+            "When searching, each suggestion displays three key pieces of information:\n" +
+            "\n" +
+            "top left: the player’s username;\n" +
+            "\n" +
+            "bottom left: their statistics access status, shown as public or private.\n" +
+            "A public status means the player follows you, and you can view their statistics.\n" +
+            "A private status means they do not follow you, and you cannot access their statistics.\n" +
+            "\n" +
+            "In the list of players you follow, the same public / private logic applies. A button is also available to view a player’s statistics, when their status allows it.",
+        "follows.button.close": "Close",
 
         'game.title': 'Game {{id}}',
         'game.body': 'Show game details for the selected match.',
@@ -141,6 +167,47 @@ export const translations = {
         'stats.colors': 'Colors',
         'stats.time': 'Time/Tour',
         'stats.status': 'Private',
+
+
+        "login.title": "Login",
+        "login.emailLabel": "Email",
+        "login.emailPlaceholder": "Enter your email",
+        "login.passwordLabel": "Password",
+        "login.passwordPlaceholder": "Enter your password",
+        "login.submit": "Login",
+        "login.anonymous": "Continue as Guest",
+        "login.or": "OR",
+        "login.noAccount": "Don't have an account? ",
+        "login.register": "Sign Up",
+        "login.emailRequired": "Email is required",
+        "login.emailInvalid": "Email is invalid",
+        "login.passwordRequired": "Password is required",
+        "login.passwordTooShort": "Password must be at least 6 characters",
+
+        "register.title": "Register",
+        "register.usernameLabel": "Username",
+        "register.usernamePlaceholder": "Choose a username",
+        "register.emailLabel": "Email",
+        "register.emailPlaceholder": "Enter your email",
+        "register.passwordLabel": "Password",
+        "register.passwordPlaceholder": "Create a password",
+        "register.confirmPasswordLabel": "Confirm Password",
+        "register.confirmPasswordPlaceholder": "Confirm your password",
+        "register.submit": "Create Account",
+        "register.anonymous": "Continue as Guest",
+        "register.or": "OR",
+        "register.alreadyHaveAccount": "Already have an account? ",
+        "register.login": "Login",
+        "register.usernameRequired": "Username is required",
+        "register.usernameTooShort": "Username must be at least 3 characters",
+        "register.emailRequired": "Email is required",
+        "register.emailInvalid": "Email is invalid",
+        "register.passwordRequired": "Password is required",
+        "register.passwordTooShort": "Password must be at least 6 characters",
+        "register.confirmPasswordRequired": "Please confirm your password",
+        "register.passwordsMismatch": "Passwords do not match",
+        "register.genericError": "An error occurred, please try again."
+
     },
     fr: {
         'home.welcome': 'Bonjour',
@@ -228,6 +295,20 @@ export const translations = {
         'decks.newName': 'Nom du deck',
         'decks.newPrice': 'Prix',
         'decks.newSalt': 'Sel',
+        'decks.name': 'Le nom du deck est obligatoire',
+        'decks.price': 'Le prix doit être un nombre positif',
+        'decks.saltError': 'Le sel doit être un entier positif',
+        'decks.colorError': 'Sélectionne au moins une couleur pour le deck',
+        'decks.error': 'Erreur lors de la création du deck',
+        'decks.usernameRequired': 'Le nom d\'utilisateur est obligatoire',
+        'decks.userNotFound': 'Utilisateur introuvable',
+        'decks.success': 'Deck importé avec succès !',
+        'decks.failed': 'Erreur lors de la récupération des decks',
+        'decks.import': 'Importer un deck Archidekt',
+        'decks.waiting': 'Import en cours...',
+        'decks.finish': 'Importer',
+        'decks.username': 'Nom d\'utilisateur',
+        'decks.inputUsername': 'Entrez le nom d\'utilisateur',
 
         'stats.title': 'Statistiques',
         'stats.body': 'Suivez vos indicateurs de performance ici.',
@@ -249,6 +330,19 @@ export const translations = {
         'follows.actions.remove': 'Ne plus suivre',
         'follows.empty': 'Vous ne suivez encore personne.',
         'follows.stats' : 'Statistiques',
+        "follows.helpTitle": "Comment fonctionne cette page ?",
+        "follows.helpDescription": "Cette page vous permet de rechercher des joueurs et de les ajouter à votre liste de joueurs suivis. Lorsque vous commencez à suivre un joueur, celui-ci apparaît dans votre liste, mais cela lui donne aussi l’autorisation de consulter certaines de vos statistiques, comme votre taux de victoire ou votre temps moyen par tour. À l’inverse, si un joueur vous suit, vous aurez également accès à certaines de ses statistiques.\n" +
+            "\n" +
+            "Lors de la recherche, chaque proposition affichée contient trois informations :\n" +
+            "\n" +
+            "en haut à gauche : le nom d’utilisateur du joueur ;\n" +
+            "\n" +
+            "en bas à gauche : le statut d’accès à ses statistiques, indiqué par public ou privé.\n" +
+            "Un statut public signifie que le joueur vous suit et que vous avez accès à ses statistiques.\n" +
+            "Un statut privé signifie que le joueur ne vous suit pas et que vous n’avez pas accès à ses statistiques.\n" +
+            "\n" +
+            "Dans la liste de vos joueurs suivis, la même logique public / privé s’applique. Un bouton permet également de consulter les statistiques du joueur, lorsqu’elles sont accessibles selon son statut.",
+        "follows.button.close": "Fermer",
 
         'game.title': 'Partie {{id}}',
         'game.body': 'Affichez les détails de la partie sélectionnée.',
@@ -283,6 +377,45 @@ export const translations = {
         'stats.colors': 'Couleurs',
         'stats.time': 'Temps/Tour',
         'stats.status': 'Privé',
+
+        "login.title": "Se connecter",
+        "login.emailLabel": "Email",
+        "login.emailPlaceholder": "Entrez votre email",
+        "login.passwordLabel": "Mot de passe",
+        "login.passwordPlaceholder": "Entrez votre mot de passe",
+        "login.submit": "Connexion",
+        "login.anonymous": "Continuer en tant qu'anonyme",
+        "login.or": "OU",
+        "login.noAccount": "Vous n'avez pas de compte ? ",
+        "login.register": "S'inscrire",
+        "login.emailRequired": "L'email est requis",
+        "login.emailInvalid": "L'email est invalide",
+        "login.passwordRequired": "Le mot de passe est requis",
+        "login.passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères",
+
+        "register.title": "S'inscrire",
+        "register.usernameLabel": "Nom d'utilisateur",
+        "register.usernamePlaceholder": "Choisissez un nom d'utilisateur",
+        "register.emailLabel": "Email",
+        "register.emailPlaceholder": "Entrez votre email",
+        "register.passwordLabel": "Mot de passe",
+        "register.passwordPlaceholder": "Créez un mot de passe",
+        "register.confirmPasswordLabel": "Confirmer le mot de passe",
+        "register.confirmPasswordPlaceholder": "Confirmez votre mot de passe",
+        "register.submit": "Créer un compte",
+        "register.anonymous": "Continuer en tant qu'anonyme",
+        "register.or": "OU",
+        "register.alreadyHaveAccount": "Vous avez déjà un compte ? ",
+        "register.login": "Se connecter",
+        "register.usernameRequired": "Le nom d'utilisateur est requis",
+        "register.usernameTooShort": "Le nom d'utilisateur doit contenir au moins 3 caractères",
+        "register.emailRequired": "L'email est requis",
+        "register.emailInvalid": "L'email est invalide",
+        "register.passwordRequired": "Le mot de passe est requis",
+        "register.passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères",
+        "register.confirmPasswordRequired": "Veuillez confirmer votre mot de passe",
+        "register.passwordsMismatch": "Les mots de passe ne correspondent pas",
+        "register.genericError": "Une erreur est survenue, veuillez réessayer."
     }
 };
 

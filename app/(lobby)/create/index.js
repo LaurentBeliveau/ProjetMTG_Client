@@ -63,6 +63,11 @@ export default function CreateGameScreen() {
     const [showSeatModal, setShowSeatModal] = useState(true);
     const [submitError, setSubmitError] = useState(null);
 
+    const selectedDeck = useMemo(
+        () => deckOptions.find((d) => d.id === selectedDeckId) || null,
+        [deckOptions, selectedDeckId]
+    );
+
     const normalizedPin = (pin || '').toString().replace(/\s+/g, '');
     const formattedPin = normalizedPin
         ? normalizedPin.replace(/(.{3})/g, '$1 ').trim()
@@ -195,11 +200,6 @@ export default function CreateGameScreen() {
         createLobby();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    const selectedDeck = useMemo(
-        () => deckOptions.find((d) => d.id === selectedDeckId) || null,
-        [deckOptions, selectedDeckId]
-    );
 
     const addPlayer = () => {
         setPlayers((prev) => {
@@ -361,10 +361,8 @@ export default function CreateGameScreen() {
             setSubmitError(t('create.optionsError'));
             return;
         }
-        console.log("DESTINATION ID:", destinationId);
 
         setPlayersList(players);
-        console.log("STARTING GAME WITH:", players);
         router.push(`/game/${String(destinationId).replace(/\s+/g, '')}`);
     };
 
@@ -442,11 +440,19 @@ export default function CreateGameScreen() {
             <AppHeader onBack={handleBack} />
 
             <Modal visible={showSeatModal} transparent animationType="fade">
-                <View style={styles.modalBackdrop}>
-                    <View style={styles.modalCard}>
+            <View style={styles.modalBackdrop}>
+                <View style={styles.modalCard}>
+
+                    {/* Scrollable content */}
+                    <ScrollView
+                        style={{ maxHeight: '87%' }}
+                        contentContainerStyle={{ paddingBottom: 20, gap: 12 }}
+                        showsVerticalScrollIndicator={false}
+                    >
                         <Pressable style={styles.modalClose} onPress={() => setShowSeatModal(false)}>
                             <Text style={styles.modalCloseText}>×</Text>
                         </Pressable>
+
                         <Text style={styles.modalTitle}>{t('create.chooseSeatTitle')}</Text>
                         <Text style={styles.modalSubtitle}>{t('create.chooseSeatSubtitle')}</Text>
 
@@ -459,6 +465,7 @@ export default function CreateGameScreen() {
                             <Text style={styles.errorText}>{optionsError}</Text>
                         ) : (
                             <>
+                                {/* Colors */}
                                 <Text style={styles.modalLabel}>{t('create.selectColor')}</Text>
                                 <View style={styles.choicesRow}>
                                     {colorOptions.length ? (
@@ -468,6 +475,7 @@ export default function CreateGameScreen() {
                                     )}
                                 </View>
 
+                                {/* Decks */}
                                 <Text style={styles.modalLabel}>{t('create.selectDeck')}</Text>
                                 <View style={styles.deckChoices}>
                                     {deckOptions.length ? (
@@ -478,17 +486,19 @@ export default function CreateGameScreen() {
                                 </View>
                             </>
                         )}
+                    </ScrollView>
 
-                        <Button
-                            title={t('create.confirmSeat')}
-                            onPress={confirmSeat}
+                    {/* Fixed bottom button */}
+                    <Button
+                        title={t('create.confirmSeat')}
+                        onPress={confirmSeat}
                         disabled={!selectedDeck || !selectedColor || isLoadingOptions}
                         fullWidth
                         size="large"
                     />
-                    </View>
                 </View>
-            </Modal>
+            </View>
+        </Modal>
 
             <ScrollView
                 style={styles.scrollView}
@@ -704,6 +714,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.surface,
         borderRadius: BorderRadius.lg,
         padding: Spacing.xl,
+        paddingBottom: 0,
         gap: Spacing.md,
         borderWidth: 1.5,
         borderColor: colors.accent,

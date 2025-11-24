@@ -27,11 +27,12 @@ import {
  *         actions={[
  *           { label: "View stats", variant: "ghost", onPress: () => console.log("stats") },
  *           { label: "Add friend", variant: "primary", onPress: () => console.log("add friend") },
+ *           { label: "Import", variant: "primary", onPress: handleImport, preventAutoClose: true },
  *         ]}
  * />
  *
  * @typedef {"primary" | "danger" | "ghost"} DialogActionVariant
- * @typedef {{label: string; onPress?: () => void; variant?: DialogActionVariant}} DialogAction
+ * @typedef {{label: string; onPress?: () => void; variant?: DialogActionVariant; preventAutoClose?: boolean; disabled?: boolean}} DialogAction
  *
  * @param {{
  *  visible: boolean;
@@ -43,7 +44,7 @@ import {
  *
  * @author Maxim Duchesne
  */
-export default function Dialog({ visible, title, onClose, actions = [] }) {
+export default function Dialog({ visible, title, onClose, actions = [], children }) {
     return (
         <Modal
             transparent
@@ -61,19 +62,25 @@ export default function Dialog({ visible, title, onClose, actions = [] }) {
 
                             <Text style={styles.title}>{title}</Text>
 
+                            {children}
+
                             <View style={styles.actions}>
                                 {actions.map((a, i) => (
                                     <Pressable
                                         key={i}
+                                        disabled={a.disabled}
                                         onPress={() => {
                                             a.onPress && a.onPress();
-                                            onClose && onClose();
+                                            if (!a.preventAutoClose) {
+                                                onClose && onClose();
+                                            }
                                         }}
                                         style={[
                                             styles.btn,
                                             a.variant === "primary" && styles.btnPrimary,
                                             a.variant === "danger" && styles.btnDanger,
                                             a.variant === "ghost" && styles.btnGhost,
+                                            a.disabled && styles.btnDisabled,
                                         ]}
                                     >
                                         <Text
@@ -81,6 +88,7 @@ export default function Dialog({ visible, title, onClose, actions = [] }) {
                                                 styles.btnText,
                                                 (a.variant === "primary" || a.variant === "danger") &&
                                                 styles.btnTextPrimary,
+                                                a.disabled && styles.btnTextDisabled,
                                             ]}
                                         >
                                             {a.label}
@@ -132,6 +140,8 @@ const styles = StyleSheet.create({
     btnPrimary: { backgroundColor: "#2d7eff", borderColor: "#2d7eff" },
     btnDanger: { backgroundColor: "#e03a3a", borderColor: "#e03a3a" },
     btnGhost: { backgroundColor: "transparent" },
+    btnDisabled: { backgroundColor: "#999", borderColor: "#999", opacity: 0.5 },
     btnText: { color: "#222", fontWeight: "600" },
     btnTextPrimary: { color: "#fff" },
+    btnTextDisabled: { color: "#ccc" },
 });

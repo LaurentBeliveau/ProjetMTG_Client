@@ -11,9 +11,6 @@ export default function UserStatsBox({ username, winRate, timePerTour }) {
         <View style={styles.card}>
             <View style={styles.headerRow}>
                 <Text style={styles.username}>{username}</Text>
-                <View style={styles.badge}>
-                    <Text style={styles.badgeText}>Privé</Text>
-                </View>
             </View>
 
             <View style={styles.statGrid}>

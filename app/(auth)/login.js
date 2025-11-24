@@ -1,6 +1,8 @@
 import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { useTranslation } from "../../src/i18n/I18nProvider";
+
 import {
     KeyboardAvoidingView,
     Platform,
@@ -16,27 +18,27 @@ import { useAuth } from "../../src/context/AuthContext";
 import { Colors, Spacing, Typography } from "../../src/theme/design-tokens";
 
 export default function LoginScreen() {
-    const { login, loginAnonymous } = useAuth();
+    const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const { t } = useTranslation();
 
     const validateForm = () => {
         const newErrors = {};
         const regexEmail = /\S+@\S+\.\S+/;
 
         if (!email) {
-            newErrors.email = "L'email est requis";
+            newErrors.email = t("login.emailRequired");
         } else if (!regexEmail.test(email)) {
-            newErrors.email = "L'email est invalide";
+            newErrors.email = t("login.emailInvalid");
         }
 
         if (!password) {
-            newErrors.password = "Le mot de passe est requis";
+            newErrors.password = t("login.passwordRequired");
         } else if (password.length < 6) {
-            newErrors.password =
-                "Le mot de passe doit contenir au moins 6 caractères";
+            newErrors.password = t("login.passwordTooShort");
         }
 
         setErrors(newErrors);
@@ -56,13 +58,6 @@ export default function LoginScreen() {
         // Navigation will be handled by the auth context
     };
 
-    const handleAnonymousLogin = async () => {
-        setLoading(true);
-        await loginAnonymous();
-        setLoading(false);
-        // Navigation will be handled by the auth context
-    };
-
     return (
         <View style={styles.container}>
             <StatusBar style="light" />
@@ -77,11 +72,11 @@ export default function LoginScreen() {
                 >
                     {/* Form Section */}
                     <View style={styles.formContainer}>
-                        <Text style={styles.formTitle}>Se connecter</Text>
+                        <Text style={styles.formTitle}>{t("login.title")}</Text>
 
                         <TextInput
-                            label="Email"
-                            placeholder="Entrez votre email"
+                            label={t("login.emailLabel")}
+                            placeholder={t("login.emailPlaceholder")}
                             value={email}
                             onChangeText={(text) => {
                                 setEmail(text);
@@ -95,8 +90,8 @@ export default function LoginScreen() {
                         />
 
                         <PasswordInput
-                            label="Mot de passe"
-                            placeholder="Entrez votre mot de passe"
+                            label={t("login.passwordLabel")}
+                            placeholder={t("login.passwordPlaceholder")}
                             value={password}
                             onChangeText={(text) => {
                                 setPassword(text);
@@ -112,7 +107,7 @@ export default function LoginScreen() {
                         />
 
                         <Button
-                            title="Connexion"
+                            title={t("login.submit")}
                             onPress={handleLogin}
                             loading={loading}
                             fullWidth
@@ -120,30 +115,14 @@ export default function LoginScreen() {
                             style={styles.loginButton}
                         />
 
-                        <View style={styles.divider}>
-                            <View style={styles.dividerLine} />
-                            <Text style={styles.dividerText}>OU</Text>
-                            <View style={styles.dividerLine} />
-                        </View>
-
-                        <Button
-                            title="Continuer en tant qu'anonyme"
-                            variant="secondary"
-                            onPress={handleAnonymousLogin}
-                            loading={loading}
-                            fullWidth
-                            size="large"
-                        />
-
                         <View style={styles.footer}>
                             <Text style={styles.footerText}>
-                                Vous n&apos;avez pas de compte?{" "}
+                                {t("login.noAccount")}
                             </Text>
+
                             <Link href="/(auth)/register" asChild>
                                 <TouchableOpacity>
-                                    <Text style={styles.footerLink}>
-                                        S&apos;inscrire
-                                    </Text>
+                                    <Text style={styles.footerLink}>{t("login.register")}</Text>
                                 </TouchableOpacity>
                             </Link>
                         </View>
@@ -181,21 +160,6 @@ const styles = StyleSheet.create({
     loginButton: {
         marginTop: Spacing.xl,
         marginBottom: Spacing.lg,
-    },
-    divider: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginVertical: Spacing.xl,
-    },
-    dividerLine: {
-        flex: 1,
-        height: 1,
-        backgroundColor: Colors.border.default,
-    },
-    dividerText: {
-        color: Colors.text.secondary,
-        fontSize: Typography.label.fontSize,
-        marginHorizontal: Spacing.lg,
     },
     footer: {
         flexDirection: "row",

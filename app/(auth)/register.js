@@ -14,6 +14,7 @@ import { Button } from "../../src/components/ui/button";
 import { PasswordInput, TextInput } from "../../src/components/ui/text-input";
 import { Colors, Spacing, Typography } from "../../src/theme/design-tokens";
 import { useAuth } from "../../src/context/AuthContext"
+import { useTranslation } from "../../src/i18n/I18nProvider";
 
 
 export default function RegisterScreen() {
@@ -27,6 +28,8 @@ export default function RegisterScreen() {
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState(null);
+    const { t } = useTranslation();
+
 
     const updateField = (field, value) => {
         setFormData({ ...formData, [field]: value });
@@ -40,30 +43,27 @@ export default function RegisterScreen() {
         const regexEmail = /\S+@\S+\.\S+/;
 
         if (!formData.username) {
-            newErrors.username = "Le nom d'utilisateur est requis";
+            newErrors.username = t("register.usernameRequired");
         } else if (formData.username.length < 3) {
-            newErrors.username =
-                "Le nom d'utilisateur doit contenir au moins 3 caractères";
+            newErrors.username = t("register.usernameTooShort");
         }
 
         if (!formData.email) {
-            newErrors.email = "L'email est requis";
+            newErrors.email = t("register.emailRequired");
         } else if (!regexEmail.test(formData.email)) {
-            newErrors.email = "L'email est invalide";
+            newErrors.email = t("register.emailInvalid");
         }
 
         if (!formData.password) {
-            newErrors.password = "Le mot de passe est requis";
+            newErrors.password = t("register.passwordRequired");
         } else if (formData.password.length < 6) {
-            newErrors.password =
-                "Le mot de passe doit contenir au moins 6 caractères";
+            newErrors.password = t("register.passwordTooShort");
         }
 
         if (!formData.confirmPassword) {
-            newErrors.confirmPassword = "Veuillez confirmer votre mot de passe";
+            newErrors.confirmPassword = t("register.confirmPasswordRequired");
         } else if (formData.password !== formData.confirmPassword) {
-            newErrors.confirmPassword =
-                "Les mots de passe ne correspondent pas";
+            newErrors.confirmPassword = t("register.passwordsMismatch");
         }
 
         setErrors(newErrors);
@@ -86,7 +86,7 @@ export default function RegisterScreen() {
         if (success) {
             router.push("/(auth)/login");
         } else {
-            const message = error || "Une erreur est survenue, veuillez réessayer.";
+            const message = error || t("register.genericError");
             setSubmitError(message);
             console.error("Erreur d'inscription:", message);
         }
@@ -106,11 +106,11 @@ export default function RegisterScreen() {
                 >
                     {/* Form Section */}
                     <View style={styles.formContainer}>
-                        <Text style={styles.formTitle}>S&apos;inscrire</Text>
+                        <Text style={styles.formTitle}>{t("register.title")}</Text>
 
                         <TextInput
-                            label="Nom d'utilisateur"
-                            placeholder="Choisissez un nom d'utilisateur"
+                            label={t("register.usernameLabel")}
+                            placeholder={t("register.usernamePlaceholder")}
                             value={formData.username}
                             onChangeText={(text) =>
                                 updateField("username", text)
@@ -121,8 +121,8 @@ export default function RegisterScreen() {
                         />
 
                         <TextInput
-                            label="Email"
-                            placeholder="Entrez votre email"
+                            label={t("register.emailLabel")}
+                            placeholder={t("register.emailPlaceholder")}
                             value={formData.email}
                             onChangeText={(text) => updateField("email", text)}
                             error={errors.email}
@@ -132,8 +132,8 @@ export default function RegisterScreen() {
                         />
 
                         <PasswordInput
-                            label="Mot de passe"
-                            placeholder="Créez un mot de passe"
+                            label={t("register.passwordLabel")}
+                            placeholder={t("register.passwordPlaceholder")}
                             value={formData.password}
                             onChangeText={(text) =>
                                 updateField("password", text)
@@ -144,8 +144,8 @@ export default function RegisterScreen() {
                         />
 
                         <PasswordInput
-                            label="Confirmer le mot de passe"
-                            placeholder="Confirmez votre mot de passe"
+                            label={t("register.confirmPasswordLabel")}
+                            placeholder={t("register.confirmPasswordPlaceholder")}
                             value={formData.confirmPassword}
                             onChangeText={(text) =>
                                 updateField("confirmPassword", text)
@@ -156,7 +156,7 @@ export default function RegisterScreen() {
                         />
 
                         <Button
-                            title="Créer un compte"
+                            title={t("register.submit")}
                             onPress={handleRegister}
                             loading={loading}
                             fullWidth
@@ -170,12 +170,12 @@ export default function RegisterScreen() {
 
                         <View style={styles.divider}>
                             <View style={styles.dividerLine} />
-                            <Text style={styles.dividerText}>OU</Text>
+                            <Text style={styles.dividerText}>{t("register.or")}</Text>
                             <View style={styles.dividerLine} />
                         </View>
 
                         <Button
-                            title="Continuer en tant qu'anonyme"
+                            title={t("register.anonymous")}
                             variant="secondary"
                             onPress={() => router.push("/")}
                             fullWidth
@@ -184,12 +184,12 @@ export default function RegisterScreen() {
 
                         <View style={styles.footer}>
                             <Text style={styles.footerText}>
-                                Vous avez déjà un compte?{" "}
+                                {t("register.alreadyHaveAccount")}
                             </Text>
                             <Link href="/login" asChild>
                                 <TouchableOpacity>
                                     <Text style={styles.footerLink}>
-                                        Se connecter
+                                        {t("register.login")}
                                     </Text>
                                 </TouchableOpacity>
                             </Link>
