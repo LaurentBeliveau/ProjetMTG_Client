@@ -70,7 +70,6 @@ export function GameScreen() {
     // make it so it use the turn somewhere in this function
 
     const [players, setPlayers] = useState([]);
-    const [gameTime, setGameTime] = useState(0);
     const [turnTime, setTurnTime] = useState(0);
     const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
     const [hasFinished, setHasFinished] = useState(false);
@@ -115,6 +114,11 @@ export function GameScreen() {
             (p) => p === winnerCandidate || p.life <= 0
         );
 
+        // TODO accepter l'id null en bd pour que ça marche ici
+        if(winnerCandidate.anonymous === true) {
+            winnerCandidate.id = null;
+        }
+
         return allOthersDead ? winnerCandidate : null;
     }, [players, hasFinished]);
 
@@ -142,12 +146,13 @@ export function GameScreen() {
                 return;
             }
 
-            const {error: deleteError} = await game.deleteGame(resolvedId);
-            if (deleteError) {
-                console.warn('[handleFinishGame] Failed to delete game after finish:', deleteError);
-            }
+            //const {error: deleteError} = await game.deleteGame(resolvedId);
+            // if (deleteError) {
+            //     console.warn('[handleFinishGame] Failed to delete game after finish:', deleteError);
+            // }
 
             setHasFinished(true);
+            await handleScreenOrientationAfterGame()
             router.push('/');
         } catch {
             Alert.alert(
@@ -159,7 +164,6 @@ export function GameScreen() {
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setGameTime((prev) => prev + 1);
             setTurnTime((prev) => prev + 1);
         }, 1000);
 
@@ -289,6 +293,14 @@ export function GameScreen() {
         return () => clearInterval(interval);
     }, [gamePin]);
 
+    const handleScreenOrientationAfterGame = async () => {
+        try {
+            await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT);
+        } catch (err) {
+            console.warn('Orientation lock failed:', err.message);
+            Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
+        }
+    }
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -364,8 +376,8 @@ export function GameScreen() {
                 }
             }
 
-            const gameId = (await getGameDbId()) ?? gamePin;
-            await game.deleteGame(gameId);
+            //const gameId = (await getGameDbId()) ?? gamePin;
+            //await game.deleteGame(gameId);
 
             setPlayersList([]) // vide la liste des joueurs quand tu quitte la partie
             setPlayers([]);
@@ -374,6 +386,7 @@ export function GameScreen() {
             Alert.alert(
                 t('game.errorTitle'), t('game.errorLeave'));
         } finally {
+            await handleScreenOrientationAfterGame()
             router.push('/');
         }
     };
@@ -433,7 +446,7 @@ export function GameScreen() {
                     </View>
 
                     <View style={styles.middle}>
-                        <Text style={styles.timerText}>{formatTime(gameTime)}</Text>
+                        <Text style={styles.timerText}>{formatTime(turnTime)}</Text>
                         <TouchableOpacity style={styles.customButton} onPress={nextTurn}>
                             <Text style={styles.customButtonText}>{t('game.nextTurn')}</Text>
                         </TouchableOpacity>
@@ -505,14 +518,14 @@ const styles = StyleSheet.create({
     containerSafe: {
         flex: 1,
         backgroundColor: palette.background,
-        paddingTop: 20,
+        //paddingTop: 20,
         flexDirection: 'row',
     },
     loadingContainer: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 12,
+        //gap: 12,
     },
     loadingText: {
         color: palette.secondaryText,
@@ -522,7 +535,7 @@ const styles = StyleSheet.create({
     containerPrincipal: {
         flex: 1,
         paddingHorizontal: 20,
-        gap: 20,
+        //gap: 20,
     },
     containerDoubleCard: {
         flex: 1,
