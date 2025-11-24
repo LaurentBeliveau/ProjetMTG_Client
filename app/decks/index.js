@@ -36,13 +36,11 @@ export default function DeckScreen() {
     const [availableColors, setAvailableColors] = useState([]);
     const [selectedColorIds, setSelectedColorIds] = useState([]);
     const [showImportModal, setShowImportModal] = useState(false);
-    const [importValue, setImportValue] = useState('');
     const [isImporting, setIsImporting] = useState(false);
     const [usernameValue, setUsernameValue] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
-    // Fetch initial decks and colors
     useEffect(() => {
         const fetchDecksAndColors = async () => {
             try {
@@ -93,7 +91,7 @@ export default function DeckScreen() {
     // Création d'un deck
     const handleCreateDeck = async () => {
         if (!newName.trim()) {
-            console.warn('Le nom du deck est obligatoire');
+            setErrorMessage(t('decks.name'));
             return;
         }
 
@@ -101,17 +99,17 @@ export default function DeckScreen() {
         const saltNumber = parseInt(newSalt, 10);
 
         if (isNaN(priceNumber) || priceNumber < 0) {
-            console.warn('Le prix doit être un nombre positif');
+            setErrorMessage(t('decks.price'));
             return;
         }
 
         if (isNaN(saltNumber) || saltNumber < 0) {
-            console.warn('Le salt doit être un entier positif');
+            setErrorMessage(t('decks.saltError'));
             return;
         }
 
         if (selectedColorIds.length === 0) {
-            console.warn('Sélectionne au moins une couleur pour le deck');
+            setErrorMessage(t('decks.colorError'));
             return;
         }
 
@@ -129,7 +127,7 @@ export default function DeckScreen() {
         setIsCreating(false);
 
         if (error) {
-            console.error('Erreur lors de la création du deck :', error);
+            setErrorMessage(t('decks.error'));
             return;
         }
 
@@ -149,7 +147,7 @@ export default function DeckScreen() {
         setSuccessMessage('');
 
         if (!usernameValue.trim()) {
-            setErrorMessage("Le nom d'utilisateur est obligatoire");
+            setErrorMessage(t('decks.usernameRequired'));
             return;
         }
 
@@ -160,16 +158,16 @@ export default function DeckScreen() {
             });
 
             if (error || !data.success) {
-                setErrorMessage(data?.message || "Utilisateur introuvable");
+                setErrorMessage(data?.message || t('decks.userNotFound'));
             } else {
                 const { data: decksData, error: fetchError } = await deck.getDecks();
                 if (!fetchError && decksData) {
                     setAllDecks(decksData);
                     setDecks(decksData);
-                    setSuccessMessage("Deck importé avec succès !");
+                    setSuccessMessage(t('decks.success'));
                     setUsernameValue('');
                 } else {
-                    setErrorMessage("Erreur lors de la récupération des decks");
+                    setErrorMessage(t('decks.failed'));
                 }
             }
         } catch (err) {
@@ -210,23 +208,29 @@ export default function DeckScreen() {
                 {/* Manage Deck */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>{t('decks.manage')}</Text>
+                    {errorMessage ? (
+                        <Text style={{ color: "#ff6b6b", fontWeight: "600", marginBottom: 8 }}>
+                            {errorMessage}
+                        </Text>
+                    ) : null}
+
 
                     <View style={{ gap: Spacing.sm }}>
                         <TextInput
-                            placeholder={t('decks.newName') ?? 'Nom du deck'}
+                            placeholder={t('decks.newName')}
                             value={newName}
                             onChangeText={setNewName}
                         />
 
                         <TextInput
-                            placeholder={t('decks.newPrice') ?? 'Prix'}
+                            placeholder={t('decks.newPrice')}
                             value={newPrice}
                             onChangeText={setNewPrice}
                             keyboardType="numeric"
                         />
 
                         <TextInput
-                            placeholder={t('decks.newSalt') ?? 'Salt'}
+                            placeholder={t('decks.newSalt')}
                             value={newSalt}
                             onChangeText={setNewSalt}
                             keyboardType="numeric"
@@ -235,7 +239,7 @@ export default function DeckScreen() {
 
                     {/* Color selection */}
                     <View style={styles.colorsSelectorContainer}>
-                        <Text style={styles.colorsLabel}>{t('decks.color') ?? 'Couleurs'}</Text>
+                        <Text style={styles.colorsLabel}>{t('decks.color')}</Text>
                         <View style={styles.colorsRow}>
                             {availableColors.map(c => {
                                 const isSelected = selectedColorIds.includes(c.id);
@@ -290,7 +294,6 @@ export default function DeckScreen() {
                                 <Pressable
                                     key={d.id}
                                     style={({ pressed }) => [styles.deckCard, pressed && styles.deckCardPressed]}
-                                    onPress={() => console.log('Deck selected:', d.id)}
                                 >
                                     <View style={styles.deckHeader}>
                                         <Text style={styles.deckName}>{d.info.name}</Text>
@@ -330,10 +333,10 @@ export default function DeckScreen() {
                         setUsernameValue('');
                     }
                 }}
-                title="Importer un deck Archidekt"
+                title={t('decks.import')}
                 actions={[
                     {
-                        label: "Annuler",
+                        label: t('decks.cancel'),
                         variant: "ghost",
                         disabled: isImporting,
                         onPress: () => {
@@ -344,7 +347,7 @@ export default function DeckScreen() {
                         },
                     },
                     {
-                        label: isImporting ? "Import en cours..." : "Importer",
+                        label: isImporting ? t('decks.waiting') : t('decks.finish'),
                         variant: "primary",
                         disabled: isImporting,
                         preventAutoClose: true,
@@ -353,8 +356,8 @@ export default function DeckScreen() {
                 ]}
             >
                 <TextInput
-                    label="Nom d'utilisateur"
-                    placeholder="Entrez le nom d'utilisateur"
+                    label={t('decks.username')}
+                    placeholder={t('decks.inputUsername')}
                     value={usernameValue}
                     editable={!isImporting}
                     onChangeText={(text) => {
@@ -373,7 +376,7 @@ export default function DeckScreen() {
                 {isImporting ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
                         <ActivityIndicator size="small" color="#2d7eff" />
-                        <Text style={{ color: "#fff", marginLeft: 10 }}>Import en cours...</Text>
+                        <Text style={{ color: "#fff", marginLeft: 10 }}>{t('decks.waiting')}</Text>
                     </View>
                 ) : errorMessage ? (
                     <Text style={{ color: "#ff6b6b", marginBottom: 10, fontWeight: '600' }}>{errorMessage}</Text>
@@ -385,7 +388,6 @@ export default function DeckScreen() {
     );
 }
 
-// Styles inchangés
 const styles = StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.background },
     scrollView: { flex: 1 },
