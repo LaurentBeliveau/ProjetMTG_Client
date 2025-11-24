@@ -114,6 +114,7 @@ export function GameScreen() {
             (p) => p === winnerCandidate || p.life <= 0
         );
 
+        // TODO accepter l'id null en bd pour que ça marche ici
         if(winnerCandidate.anonymous === true) {
             winnerCandidate.id = null;
         }
