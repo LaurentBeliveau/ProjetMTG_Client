@@ -7,10 +7,12 @@ import { Spacing, Typography, BorderRadius } from '../../src/theme/design-tokens
 import { AppHeader } from '../../src/components/AppHeader';
 import { FollowSearchBar } from '../../src/components/follows/FollowSearchBar';
 import { FollowList } from '../../src/components/follows/FollowList';
-import Dialog from '../../src/components/DialogPopUp';
+import Dialog from '../../src/components/follows/DialogPopUp';
 import { useApiClient } from '../../src/hook/useApiClient';
 import { useAuth } from '../../src/context/AuthContext';
 import colors from '../../src/theme/colors';
+
+
 
 export default function FollowsScreen() {
     const { t } = useTranslation();
@@ -28,6 +30,7 @@ export default function FollowsScreen() {
     const [isLoading, setIsLoading] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
     const [followToRemove, setFollowToRemove] = useState(null);
+    const [showHelp, setShowHelp] = useState(false);
 
     const mapFollow = useCallback((item, index) => {
         const uuid =
@@ -154,7 +157,17 @@ export default function FollowsScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 <View style={styles.headerSection}>
-                    <Text style={styles.title}>{t('follows.listTitle')}</Text>
+                    <View style={styles.titleRow}>
+                        <Text style={styles.title}>{t('follows.listTitle')}</Text>
+
+                        <Text
+                            style={styles.helpButton}
+                            onPress={() => setShowHelp(true)}
+                        >
+                            ?
+                        </Text>
+                    </View>
+
                     <Text style={styles.subtitle}>{t('follows.body')}</Text>
                     <View style={styles.accentLine} />
                 </View>
@@ -236,6 +249,22 @@ export default function FollowsScreen() {
                     },
                 ]}
             />
+            <Dialog
+                visible={showHelp}
+                onClose={() => setShowHelp(false)}
+                title={t('follows.helpTitle')}
+                actions={[
+                    {
+                        label: t('follows.button.close'),
+                        variant: 'primary',
+                        onPress: () => setShowHelp(false),
+                    },
+                ]}
+            >
+                <Text style={{ color: colors.text }}>
+                    {t('follows.helpDescription')}
+                </Text>
+            </Dialog>
 
         </SafeAreaView>
     );
@@ -309,5 +338,23 @@ const styles = StyleSheet.create({
         fontSize: Typography.body.fontSize,
         textAlign: 'center',
         marginTop: Spacing.md,
+    },
+
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
+
+    helpButton: {
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        backgroundColor: colors.accent,
+        color: 'white',
+        textAlign: 'center',
+        lineHeight: 18,
+        fontSize: 12,
+        fontWeight: '800',
     },
 });
