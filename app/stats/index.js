@@ -14,7 +14,6 @@ export default function StatsScreen() {
     const router = useRouter();
 
     const { deck, user: userApi } = useApiClient();
-
     const { user } = useAuth();
 
     const [deckStats, setDeckStats] = useState([]);
@@ -37,35 +36,44 @@ export default function StatsScreen() {
             const { data, error } = await deck.getDecks();
 
             if (error) {
-                console.error("Erreur lors du chargement des stats de decks :", error);
+                console.error("Erreur lors du chargement des decks :", error);
                 setError("Impossible de charger les decks");
                 setIsLoading(false);
                 return;
             } else {
-                const transformedData = data.map(deck => ({
-                    id: deck.id,
-                    deck_id: deck.id,
+                const transformedData = data.map(d => ({
+                    id: d.id,
+                    deck_id: d.id,
                     info: {
-                        name: deck.info?.name ?? "Unknown Deck",
-                        price: deck.info?.price ?? 0,
-                        salt: deck.info?.salt ?? 0,
-                        colors: deck.info?.colors ?? [],
+                        name: d.info?.name ?? "Unknown Deck",
+                        price: d.info?.price ?? 0,
+                        salt: d.info?.salt ?? 0,
+                        colors: d.info?.colors ?? [],
                     },
                     stats: {
-                        game_played: deck.stats?.game_played ?? 0,
-                        win: deck.stats?.win ?? 0,
-                        lose: deck.stats?.lose ?? 0,
-                        win_rate: (deck.stats?.win_rate ?? 0) / 100,
-                        time_per_turn: deck.stats?.time_per_turn ?? 0,
+                        game_played: d.stats?.game_played ?? 0,
+                        win: d.stats?.win ?? 0,
+                        lose: d.stats?.lose ?? 0,
+                        win_rate: (d.stats?.win_rate ?? 0) / 100,
+                        time_per_turn: d.stats?.time_per_turn ?? 0,
                     },
                 }));
 
-                console.log("Données transformées:", transformedData);
-                console.log("Données transformées:", transformedData);
+                console.log(
+                    "Decks reçus depuis /decks :",
+                    JSON.stringify(transformedData, null, 2)
+                );
+                console.log(
+                    "Nombre de decks côté StatsScreen:",
+                    transformedData.length
+                );
 
                 if (transformedData.length > 0) {
                     setDeckStats(transformedData);
                     setSelectedStat(transformedData[0]);
+                } else {
+                    setDeckStats([]);
+                    setSelectedStat(null);
                 }
             }
 
@@ -101,12 +109,15 @@ export default function StatsScreen() {
         fetchData();
     }, [user]);
 
+
     if (!user) {
         return (
             <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
                 <AppHeader onBack={() => router.back()} />
                 <View style={styles.centerContainer}>
-                    <Text style={styles.errorText}>Vous devez être connecté pour voir les stats</Text>
+                    <Text style={styles.errorText}>
+                        Vous devez être connecté pour voir les stats
+                    </Text>
                 </View>
             </SafeAreaView>
         );
@@ -117,7 +128,9 @@ export default function StatsScreen() {
             <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
                 <AppHeader onBack={() => router.back()} />
                 <View style={styles.centerContainer}>
-                    <Text style={styles.loadingText}>Chargement des statistiques...</Text>
+                    <Text style={styles.loadingText}>
+                        Chargement des statistiques...
+                    </Text>
                 </View>
             </SafeAreaView>
         );
@@ -228,4 +241,3 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
 });
-
