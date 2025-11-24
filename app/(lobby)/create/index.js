@@ -1,9 +1,9 @@
-import {ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from '../../../src/i18n/I18nProvider';
 import colors from '../../../src/theme/colors';
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useApiClient} from "../../../src/hook/useApiClient";
 import PlayerBubble from "../../../src/components/game/PlayerBubble";
 import {useRouter} from "expo-router";
@@ -67,6 +67,20 @@ export default function CreateGameScreen() {
     const formattedPin = normalizedPin
         ? normalizedPin.replace(/(.{3})/g, '$1 ').trim()
         : pin;
+
+    const mapPlayersFromApi = useCallback(
+        (playersData) =>
+            playersData.map((p, idx) => ({
+                id: p.id || idx,
+                user_uuid: p.user_uuid,
+                username: p.user?.username || p.name || p.username || `Player ${idx + 1}`,
+                deck_id: p.deck_id || selectedDeck?.id || deckOptions?.[0]?.id || null,
+                deck: p.deck,
+                color: p.color || '#555555',
+                anonymous: Boolean(p.anonymous),
+            })),
+        [deckOptions, selectedDeck]
+    );
 
     useEffect(() => {
         let isMounted = true;
@@ -235,11 +249,12 @@ export default function CreateGameScreen() {
             return;
         }
         const playerUuid = user?.id ?? 'host-player';
+        const existingPlayer = players.find((p) => p.user_uuid === playerUuid);
         const deckId = fallbackDeckId;
         const targetPin = normalizedPin || gameId;
 
-        const seatPlayer = {
-            id: Date.now(),
+        let seatPlayer = {
+            id: existingPlayer?.id || Date.now(),
             user_uuid: playerUuid,
             username: user?.username ?? t('create.defaultHostName'),
             deck_id: deckId,
@@ -248,26 +263,46 @@ export default function CreateGameScreen() {
             anonymous: false,
         };
 
-        setPlayers((prev) => {
-            const withoutExisting = prev.filter((p) => p.user_uuid !== playerUuid);
-            const next = [seatPlayer, ...withoutExisting];
-            return next.slice(0, MAX_PLAYERS);
-        });
-
         if (targetPin && deckId) {
             try {
-                await player.addPlayer(targetPin, {
+                const payload = {
                     user_uuid: seatPlayer.user_uuid,
                     name: seatPlayer.username,
                     deck_id: seatPlayer.deck_id,
                     color: seatPlayer.color,
                     anonymous: seatPlayer.anonymous,
-                });
+                };
+
+                const result = existingPlayer?.id
+                    ? await player.updatePlayer(targetPin, existingPlayer.id, payload)
+                    : await player.addPlayer(targetPin, payload);
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                if (result.data) {
+                    seatPlayer = {
+                        ...seatPlayer,
+                        id: result.data.id ?? seatPlayer.id,
+                        deck_id: result.data.deck_id ?? seatPlayer.deck_id,
+                        deck: result.data.deck ?? seatPlayer.deck,
+                        color: result.data.color ?? seatPlayer.color,
+                    };
+                }
+                setSubmitError(null);
             } catch (err) {
                 console.warn('Unable to save seat to backend:', err);
                 setSubmitError(err.message || t('create.optionsError'));
+                return;
             }
         }
+
+        setPlayers((prev) => {
+            const withoutExisting = prev.filter((p) => p.user_uuid !== playerUuid);
+            const next = [seatPlayer, ...withoutExisting];
+            return next.slice(0, MAX_PLAYERS);
+        });
 
         setShowSeatModal(false);
     };
@@ -317,6 +352,10 @@ export default function CreateGameScreen() {
     };
 
     const startGame = () => {
+        if (!hasRealPlayer) {
+            Alert.alert(t('create.realPlayerRequiredTitle'), t('create.realPlayerRequiredBody'));
+            return;
+        }
         const destinationId = normalizedPin || gameId;
         if (!destinationId) {
             setSubmitError(t('create.optionsError'));
@@ -341,17 +380,7 @@ export default function CreateGameScreen() {
                 return;
             }
             if (Array.isArray(playersData)) {
-                setPlayers(
-                    playersData.map((p, idx) => ({
-                        id: p.id || idx,
-                        user_uuid: p.user_uuid,
-                        username: p.user?.username || p.name || p.username || `Player ${idx + 1}`,
-                        deck_id: p.deck_id || selectedDeck?.id || deckOptions?.[0]?.id || null,
-                        deck: p.deck,
-                        color: p.color || '#555555',
-                        anonymous: Boolean(p.anonymous),
-                    }))
-                );
+                setPlayers(mapPlayersFromApi(playersData));
             }
         } catch (err) {
             console.warn('Unexpected refresh error:', err);
@@ -359,6 +388,35 @@ export default function CreateGameScreen() {
             setIsRefreshing(false);
         }
     };
+
+    useEffect(() => {
+        if (!normalizedPin) {
+            return;
+        }
+        let isCancelled = false;
+        const loadPlayers = async () => {
+            setIsRefreshing(true);
+            try {
+                const { data: playersData, error: playersError } = await player.getPlayers(normalizedPin);
+                if (!isCancelled && !playersError && Array.isArray(playersData)) {
+                    setPlayers(mapPlayersFromApi(playersData));
+                }
+            } catch (err) {
+                if (!isCancelled) {
+                    console.warn('Unable to load players for game:', err);
+                }
+            } finally {
+                if (!isCancelled) {
+                    setIsRefreshing(false);
+                }
+            }
+        };
+
+        loadPlayers();
+        return () => {
+            isCancelled = true;
+        };
+    }, [mapPlayersFromApi, normalizedPin]);
 
     const handleBack = async () => {
         try {
@@ -372,6 +430,7 @@ export default function CreateGameScreen() {
         }
     };
 
+    const hasRealPlayer = players.some((p) => !p.anonymous);
     const playerCountLabel = t('create.playerCount', { count: players.length, max: MAX_PLAYERS });
     const canAddPlayer = players.length < MAX_PLAYERS;
     const canStartGame = players.length >= 2 && players.length <= MAX_PLAYERS && (gameId || normalizedPin);
@@ -514,6 +573,9 @@ export default function CreateGameScreen() {
                     onPress={startGame}
                     disabled={!canStartGame}
                 />
+                {!hasRealPlayer && players.length > 0 && (
+                    <Text style={styles.realPlayerHint}>{t('create.realPlayerHint')}</Text>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -759,5 +821,10 @@ const styles = StyleSheet.create({
         fontSize: Typography.body.fontSize,
         textAlign: 'center',
         fontWeight: '600',
+    },
+    realPlayerHint: {
+        color: colors.secondaryText,
+        textAlign: 'center',
+        marginTop: Spacing.sm,
     },
 });
