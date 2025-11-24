@@ -46,11 +46,6 @@ export default function DeckScreen() {
                 if (!error && data) {
                     setAllDecks(data);
                     setDecks(data);
-                    console.log(
-                        "%c📦 Réponse brute /decks :",
-                        "color: #4ade80; font-weight: bold;"
-                    );
-                    console.log(JSON.stringify(data, null, 2));
                 }
 
                 const { data: colorsData, error: colorsError } =
@@ -125,7 +120,6 @@ export default function DeckScreen() {
         };
 
         const { data, error } = await deck.createDeck(payload);
-        console.log(JSON.stringify(data, null, 2));
 
         setIsCreating(false);
 

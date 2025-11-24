@@ -18,7 +18,6 @@ import { useTranslation } from '../../src/i18n/I18nProvider';
 import { setPlayersList, getPlayersList} from "../../src/lib/playerStore"; // list of players
 
 const INITIAL_LIFE = 40;
-console.log("LOADED SESSION PLAYERS:", getPlayersList());
 
 function normalizeParam(value) {
     if (Array.isArray(value)) {
@@ -78,7 +77,6 @@ export function GameScreen() {
 
     const getGameDbId = async () => {
         if (gameDbId) {
-            console.log('gameDbId', gameDbId);
             return gameDbId;
         }
 
@@ -92,7 +90,6 @@ export function GameScreen() {
             (g) => String(g.pin) === String(gamePin) || String(g.id) === String(gamePin)
         );
 
-        console.log('currentGame', currentGame);
         return currentGame ? currentGame.id : null;
     };
 
@@ -215,7 +212,6 @@ export function GameScreen() {
                     }
                 });
 
-                console.log("merged players (position preserved): ", mergedPlayers);
                 setPlayers(mergedPlayers);
                 setPlayersList(mergedPlayers);
             } catch (err) {
@@ -319,7 +315,6 @@ export function GameScreen() {
 
 
         try {
-            console.log("anonyme ? : ", currentPlayer.anonymous);
             if (!currentPlayer.anonymous) {
                 const payload = {
                     player_id: currentPlayer.id.toString(),
@@ -357,7 +352,6 @@ export function GameScreen() {
         try {
             // removed if (joinedPlayerId == null)
             const { data: dbPlayers } = await player.getPlayers(gamePin);
-            console.log("dbPlayers in leave game : ", dbPlayers);
             for (const p of dbPlayers || []) {
                 if (!p.anonymous && p.user_uuid) {
                     await player.deletePlayer(p.user_uuid);
