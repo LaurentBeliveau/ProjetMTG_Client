@@ -31,6 +31,23 @@ export function usePlayerAPI() {
                 return { data: null, error: serverMessage };
             }
         },
+        updatePlayer: async (gamePin, playerId, payload) => {
+            try {
+                const res = await client.put(`/games/${gamePin}/players/${playerId}`, payload);
+                return { data: res.data, error: null };
+            } catch (e) {
+                const validation = e.response?.data;
+                const firstValidationMessage = validation?.errors
+                    ? Object.values(validation.errors)[0]?.[0]
+                    : null;
+                const serverMessage =
+                    firstValidationMessage ||
+                    validation?.message ||
+                    validation?.error ||
+                    e.message;
+                return { data: null, error: serverMessage };
+            }
+        },
         deletePlayer: async (uuid) => {
             console.log('API DELETE /players/' + uuid);
             try {

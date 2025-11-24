@@ -17,10 +17,10 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     img: {
-        width: '85%',
+        width: '100%',
         aspectRatio: 1,
         maxWidth: 320,
-        maxHeight:280
+        maxHeight:250
     },
     alt: {display: 'none'}
 });

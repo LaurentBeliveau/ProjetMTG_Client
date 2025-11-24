@@ -37,6 +37,9 @@ export const translations = {
         'create.defaultHostName': 'Host',
         'create.refresh': 'Refresh',
         'create.deckRequired': 'Deck is required for each player.',
+        'create.realPlayerRequiredTitle': 'Add a real player',
+        'create.realPlayerRequiredBody': 'At least one registered player must be seated before the game can start.',
+        'create.realPlayerHint': 'Seat yourself or another real player to enable the start button.',
 
         'join.title': 'Join Game',
         'join.body': 'Connect this screen to your join flow.',
@@ -177,6 +180,9 @@ export const translations = {
         'create.defaultHostName': 'Hôte',
         'create.refresh': 'Rafraîchir',
         'create.deckRequired': 'Le deck est obligatoire pour chaque joueur.',
+        'create.realPlayerRequiredTitle': 'Ajoutez un joueur réel',
+        'create.realPlayerRequiredBody': 'Au moins un joueur réel doit être assis avant de démarrer la partie.',
+        'create.realPlayerHint': 'Ajoutez-vous ou un autre joueur réel pour activer le bouton Démarrer.',
 
         'join.title': 'Rejoindre une partie',
         'join.body': 'Connectez cet écran à votre parcours de participation.',

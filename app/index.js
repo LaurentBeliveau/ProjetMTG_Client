@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
         width: '100%',
         alignItems: 'center',
         gap: 12,
+        marginBottom: 24,
     },
     accentLine: {
         width: 120,

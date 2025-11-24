@@ -95,6 +95,32 @@ export function usePlayerMock() {
                 error: null,
             };
         },
+        updatePlayer: async (gameId, playerId, payload) => {
+            const key = String(gameId ?? 'default');
+            const players = ensureGamePlayers(key);
+            const idx = players.findIndex((p) => p.id === playerId);
+
+            if (idx === -1) {
+                return {
+                    data: null,
+                    error: 'Player not found',
+                };
+            }
+
+            const updated = {
+                ...players[idx],
+                ...payload,
+                name: payload?.name ?? players[idx].name,
+                username: payload?.username ?? players[idx].username,
+            };
+
+            players[idx] = updated;
+
+            return {
+                data: { ...updated },
+                error: null,
+            };
+        },
 
         deletePlayer: async (id) => {
             playersByGame.forEach((players, key) => {

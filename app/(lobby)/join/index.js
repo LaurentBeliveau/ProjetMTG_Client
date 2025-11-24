@@ -267,6 +267,7 @@ export default function JoinGameScreen() {
                 color: selectedColor,
                 deckName: selectedDeck.info?.name || selectedDeck.name,
                 playerUuid: joinedPlayer.user_uuid,
+                playerId: joinedPlayer.id ?? null,
             });
             Alert.alert(t('join.successTitle'), t('join.successDetails', { code: gameCode }));
         } catch (err) {
@@ -277,39 +278,19 @@ export default function JoinGameScreen() {
         }
     }, [joinDisabled, game, router, sanitizedGameCode, selectedDeck, selectedColor, player, t, user]);
 
-    const goToGame = useCallback(() => {
-        if (!joinResult) {
-            return;
-        }
-        router.push({
-            pathname: '/game/[id]',
-            params: { id: joinResult.gameId, joinedPlayerId: joinResult.playerId },
-        });
-    }, [joinResult, router]);
-
-    const handleSuccessBack = useCallback(async () => {
-        try {
-            if (joinResult?.gameId) {
-                const { data } = await game.getGames();
-                const found = data?.find(g =>
-                    g.pin == joinResult.gameId || g.id == joinResult.gameId
-                );
-                if (found) await game.deleteGame(found.id);
-            }
-        } finally {
-            setJoinResult(null);
-            router.back();
-        }
-    }, [joinResult, game, router]);
+    const handleSuccessBack = useCallback(() => {
+        setJoinResult(null);
+        router.replace('/');
+    }, [router]);
 
     if (joinResult) {
         const formattedCode = joinResult.gameId.replace(/(.{3})/g, '$1 ').trim();
         return (
-            <View style={[styles.successContainer, { backgroundColor: joinResult.color || palette.background }]}>
+            <View style={styles.container}>
                 <StatusBar style="light" />
                 <AppHeader onBack={handleSuccessBack} />
-                <View style={styles.successContent}>
-                    <View style={styles.successCard}>
+                <View style={styles.successWrapper}>
+                    <View style={[styles.card, styles.successCard]}>
                         <Text style={styles.successTitle}>{t('join.successTitle')}</Text>
                         <Text style={styles.successSubtitle}>{t('join.successDetails', { code: formattedCode })}</Text>
 
@@ -323,21 +304,6 @@ export default function JoinGameScreen() {
                                 <View style={[styles.successColorDot, { backgroundColor: joinResult.color }]} />
                                 <Text style={styles.successValue}>{joinResult.color}</Text>
                             </View>
-                        </View>
-
-                        <View style={styles.successButtons}>
-                            <Button
-                                title={t('join.viewTable')}
-                                fullWidth
-                                size="large"
-                                onPress={goToGame}
-                            />
-                            <Button
-                                title={t('join.backToJoin')}
-                                variant="secondary"
-                                fullWidth
-                                onPress={handleSuccessBack}
-                            />
                         </View>
                     </View>
                 </View>
@@ -743,24 +709,18 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: palette.accent,
     },
-    successContainer: {
+    successWrapper: {
         flex: 1,
-    },
-    successContent: {
-        flex: 1,
+        width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: Spacing.xl,
         paddingBottom: Spacing.xxxl,
+        paddingTop: Spacing.xl,
     },
     successCard: {
         width: '100%',
-        maxWidth: 420,
-        backgroundColor: 'rgba(12,12,12,0.75)',
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.xl,
-        borderWidth: 1.5,
-        borderColor: palette.accent,
+        maxWidth: 360,
         gap: Spacing.md,
     },
     successTitle: {
@@ -805,9 +765,5 @@ const styles = StyleSheet.create({
         borderRadius: 9,
         borderWidth: 1,
         borderColor: palette.background,
-    },
-    successButtons: {
-        gap: Spacing.sm,
-        marginTop: Spacing.md,
     },
 });
