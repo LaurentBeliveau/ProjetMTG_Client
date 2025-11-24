@@ -120,6 +120,19 @@ export const translations = {
         'follows.actions.remove': 'Unfollow',
         'follows.empty': 'You are not following anyone yet.',
         'follows.stats' : 'Statistics',
+        "follows.helpTitle": "How does this page work?",
+        "follows.helpDescription": "This page allows you to search for players and add them to your list of followed players. When you follow someone, they appear in your list and gain permission to view some of your statistics, such as your win rate or average turn time. Conversely, if another player follows you, you will also gain access to part of their statistics.\n" +
+            "\n" +
+            "When searching, each suggestion displays three key pieces of information:\n" +
+            "\n" +
+            "top left: the player’s username;\n" +
+            "\n" +
+            "bottom left: their statistics access status, shown as public or private.\n" +
+            "A public status means the player follows you, and you can view their statistics.\n" +
+            "A private status means they do not follow you, and you cannot access their statistics.\n" +
+            "\n" +
+            "In the list of players you follow, the same public / private logic applies. A button is also available to view a player’s statistics, when their status allows it.",
+        "follows.button.close": "Close",
 
         'game.title': 'Game {{id}}',
         'game.body': 'Show game details for the selected match.',
@@ -317,6 +330,19 @@ export const translations = {
         'follows.actions.remove': 'Ne plus suivre',
         'follows.empty': 'Vous ne suivez encore personne.',
         'follows.stats' : 'Statistiques',
+        "follows.helpTitle": "Comment fonctionne cette page ?",
+        "follows.helpDescription": "Cette page vous permet de rechercher des joueurs et de les ajouter à votre liste de joueurs suivis. Lorsque vous commencez à suivre un joueur, celui-ci apparaît dans votre liste, mais cela lui donne aussi l’autorisation de consulter certaines de vos statistiques, comme votre taux de victoire ou votre temps moyen par tour. À l’inverse, si un joueur vous suit, vous aurez également accès à certaines de ses statistiques.\n" +
+            "\n" +
+            "Lors de la recherche, chaque proposition affichée contient trois informations :\n" +
+            "\n" +
+            "en haut à gauche : le nom d’utilisateur du joueur ;\n" +
+            "\n" +
+            "en bas à gauche : le statut d’accès à ses statistiques, indiqué par public ou privé.\n" +
+            "Un statut public signifie que le joueur vous suit et que vous avez accès à ses statistiques.\n" +
+            "Un statut privé signifie que le joueur ne vous suit pas et que vous n’avez pas accès à ses statistiques.\n" +
+            "\n" +
+            "Dans la liste de vos joueurs suivis, la même logique public / privé s’applique. Un bouton permet également de consulter les statistiques du joueur, lorsqu’elles sont accessibles selon son statut.",
+        "follows.button.close": "Fermer",
 
         'game.title': 'Partie {{id}}',
         'game.body': 'Affichez les détails de la partie sélectionnée.',
