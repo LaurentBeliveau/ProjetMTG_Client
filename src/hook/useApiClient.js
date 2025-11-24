@@ -7,6 +7,7 @@ import { useGameStatMock } from './mock/useGameStatMock';
 import { useColorMock } from './mock/useColorMock';
 import { useFriendMock } from './mock/useFriendMock';
 import { useUserMock } from "./mock/useUserMock";
+import { useArchidektMock} from "./mock/useArchidektMock";
 
 import { useAuthAPI } from "./api/useAuthApi";
 import { useDeckAPI } from "./api/useDeckApi";
@@ -17,6 +18,7 @@ import { useGameStatAPI } from "./api/useGameStatApi";
 import { useColorAPI } from "./api/useColorApi";
 import { useFriendAPI } from "./api/useFriendApi";
 import { useUserAPI } from "./api/useUserApi";
+import { useArchidektApi } from "./useArchidektApi";
 
 const isMock = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 
@@ -30,6 +32,7 @@ export function useApiClient() {
     const colorMock = useColorMock();
     const friendMock = useFriendMock();
     const userMock = useUserMock();
+    const archidektMock = useArchidektMock();
 
     const authAPI = useAuthAPI();
     const deckAPI = useDeckAPI();
@@ -40,6 +43,7 @@ export function useApiClient() {
     const colorAPI = useColorAPI();
     const friendAPI = useFriendAPI();
     const userAPI = useUserAPI();
+    const archidektApi = useArchidektApi();
 
     return {
         auth: isMock ? authMock : authAPI,
@@ -48,6 +52,7 @@ export function useApiClient() {
         player: isMock ? playerMock : playerAPI,
         turn: isMock ? turnMock : turnAPI,
         gameStat: isMock ? gameStatMock : gameStatAPI,
+        archidekt: isMock ? archidektMock : archidektApi,
         color: isMock ? colorMock : colorAPI,
         friend: isMock ? friendMock : friendAPI,
         userMock: userMock,
