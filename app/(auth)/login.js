@@ -18,7 +18,7 @@ import { useAuth } from "../../src/context/AuthContext";
 import { Colors, Spacing, Typography } from "../../src/theme/design-tokens";
 
 export default function LoginScreen() {
-    const { login, loginAnonymous } = useAuth();
+    const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -55,13 +55,6 @@ export default function LoginScreen() {
         if (!result.success) {
             setErrors({ ...errors, password: result.error });
         }
-        // Navigation will be handled by the auth context
-    };
-
-    const handleAnonymousLogin = async () => {
-        setLoading(true);
-        await loginAnonymous();
-        setLoading(false);
         // Navigation will be handled by the auth context
     };
 
@@ -122,21 +115,6 @@ export default function LoginScreen() {
                             style={styles.loginButton}
                         />
 
-                        <View style={styles.divider}>
-                            <View style={styles.dividerLine} />
-                            <Text style={styles.dividerText}>{t("login.or")}</Text>
-                            <View style={styles.dividerLine} />
-                        </View>
-
-                        <Button
-                            title={t("login.anonymous")}
-                            variant="secondary"
-                            onPress={handleAnonymousLogin}
-                            loading={loading}
-                            fullWidth
-                            size="large"
-                        />
-
                         <View style={styles.footer}>
                             <Text style={styles.footerText}>
                                 {t("login.noAccount")}
@@ -182,21 +160,6 @@ const styles = StyleSheet.create({
     loginButton: {
         marginTop: Spacing.xl,
         marginBottom: Spacing.lg,
-    },
-    divider: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginVertical: Spacing.xl,
-    },
-    dividerLine: {
-        flex: 1,
-        height: 1,
-        backgroundColor: Colors.border.default,
-    },
-    dividerText: {
-        color: Colors.text.secondary,
-        fontSize: Typography.label.fontSize,
-        marginHorizontal: Spacing.lg,
     },
     footer: {
         flexDirection: "row",

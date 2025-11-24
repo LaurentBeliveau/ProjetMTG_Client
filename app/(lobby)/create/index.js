@@ -63,6 +63,11 @@ export default function CreateGameScreen() {
     const [showSeatModal, setShowSeatModal] = useState(true);
     const [submitError, setSubmitError] = useState(null);
 
+    const selectedDeck = useMemo(
+        () => deckOptions.find((d) => d.id === selectedDeckId) || null,
+        [deckOptions, selectedDeckId]
+    );
+
     const normalizedPin = (pin || '').toString().replace(/\s+/g, '');
     const formattedPin = normalizedPin
         ? normalizedPin.replace(/(.{3})/g, '$1 ').trim()
@@ -195,11 +200,6 @@ export default function CreateGameScreen() {
         createLobby();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    const selectedDeck = useMemo(
-        () => deckOptions.find((d) => d.id === selectedDeckId) || null,
-        [deckOptions, selectedDeckId]
-    );
 
     const addPlayer = () => {
         setPlayers((prev) => {
