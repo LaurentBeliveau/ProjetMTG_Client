@@ -216,7 +216,7 @@ export const translations = {
         'decks.newSalt': 'Sel',
         'decks.name': 'Le nom du deck est obligatoire',
         'decks.price': 'Le prix doit être un nombre positif',
-        'decks.saltError': 'Le salt doit être un entier positif',
+        'decks.saltError': 'Le sel doit être un entier positif',
         'decks.colorError': 'Sélectionne au moins une couleur pour le deck',
         'decks.error': 'Erreur lors de la création du deck',
         'decks.usernameRequired': 'Le nom d\'utilisateur est obligatoire',
