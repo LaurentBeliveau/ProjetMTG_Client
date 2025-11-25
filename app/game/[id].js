@@ -27,11 +27,11 @@ function normalizeParam(value) {
 }
 
 function formatPlayers(rawPlayers, joinedPlayerId, t) {
+    console.log("raw players", rawPlayers);
     const formatted = (rawPlayers || []).map((player, index) => ({
         id: player.id,
         game_id: player.game_id,
-        username: player.username || t('game.defaultPlayerName', { index: index + 1 }) ||
-            `Player ${index + 1}`,
+        username: player.username || player.user.username,
         life: typeof player.life === 'number' ? player.life : INITIAL_LIFE,
         color: player.color || '#f3f3f3',
         isTurn: Boolean(player.isTurn),
@@ -111,7 +111,6 @@ export function GameScreen() {
             (p) => p === winnerCandidate || p.life <= 0
         );
 
-        // TODO accepter l'id null en bd pour que ça marche ici
         if(winnerCandidate.anonymous === true) {
             winnerCandidate.id = null;
         }
@@ -203,6 +202,7 @@ export function GameScreen() {
                     setGameDbId(data[0].game_id);
                 }
                 const dbPlayers = formatPlayers(data, joinedPlayerId, t);
+                console.log('loadPlayers', dbPlayers);
 
                 // Build final list based on getPlayersList() order
                 const mergedPlayers = getPlayersList().map((p) => {
@@ -370,8 +370,8 @@ export function GameScreen() {
                 }
             }
 
-            //const gameId = (await getGameDbId()) ?? gamePin;
-            //await game.deleteGame(gameId);
+            const gameId = (await getGameDbId()) ?? gamePin;
+            await game.deleteGame(gameId);
 
             setPlayersList([]) // vide la liste des joueurs quand tu quitte la partie
             setPlayers([]);
