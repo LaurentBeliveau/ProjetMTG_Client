@@ -4,9 +4,9 @@ import {
     Text,
     View,
     ScrollView,
-    Pressable,
     ActivityIndicator,
     TouchableOpacity,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -177,6 +177,71 @@ export default function DeckScreen() {
         }
     };
 
+    const handleDeleteDeck = (deckId) => {
+        const deckToDelete = allDecks.find((d) => d.id === deckId);
+        const deckName = deckToDelete?.info?.name || 'Deck';
+
+        Alert.alert(
+            t('decks.deleteConfirmTitle'),
+            t('decks.deleteConfirmMessage', { name: deckName }),
+            [
+                {
+                    text: t('decks.cancel'),
+                    style: 'cancel',
+                },
+                {
+                    text: t('decks.delete'),
+                    style: 'destructive',
+                    onPress: async () => {
+                        const { error } = await deck.deleteDeck(deckId);
+
+                        if (error) {
+                            console.error('Erreur lors de la suppression du deck:', error);
+                            Alert.alert(t('decks.info'), t('decks.errorDelete'));
+                            return;
+                        }
+
+                        setAllDecks((prev) => prev.filter((d) => d.id !== deckId));
+                        setDecks((prev) => prev.filter((d) => d.id !== deckId));
+                    },
+                },
+            ]
+        );
+    };
+
+    const handleDeleteAllDecks = () => {
+        if (allDecks.length === 0) {
+            Alert.alert(t('decks.info'), t('decks.deleteAllNoDecks'));
+            return;
+        }
+
+        Alert.alert(
+            t('decks.deleteAllConfirmTitle'),
+            t('decks.deleteAllConfirmMessage', { count: allDecks.length }),
+            [
+                {
+                    text: t('decks.cancel'),
+                    style: 'cancel',
+                },
+                {
+                    text: t('decks.deleteAllButton'),
+                    style: 'destructive',
+                    onPress: async () => {
+                        for (const d of allDecks) {
+                            const { error } = await deck.deleteDeck(d.id);
+                            if (error) {
+                                console.error(`Erreur lors de la suppression du deck ${d.id}:`, error);
+                            }
+                        }
+
+                        setAllDecks([]);
+                        setDecks([]);
+                    },
+                },
+            ]
+        );
+    };
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
             <AppHeader onBack={() => router.back()} />
@@ -276,6 +341,13 @@ export default function DeckScreen() {
                             textStyle={{ color: '#000' }}
                         />
                     </View>
+                    <Button
+                        title={t('decks.deleteAll')}
+                        onPress={handleDeleteAllDecks}
+                        variant="primary"
+                        size="medium"
+                        style={styles.actionButton}
+                    />
                 </View>
 
                 {/* Deck List */}
@@ -291,14 +363,23 @@ export default function DeckScreen() {
                     ) : (
                         <View style={styles.decksList}>
                             {decks.map(d => (
-                                <Pressable
+                                <View
                                     key={d.id}
-                                    style={({ pressed }) => [styles.deckCard, pressed && styles.deckCardPressed]}
+                                    style={styles.deckCard}
                                 >
                                     <View style={styles.deckHeader}>
                                         <Text style={styles.deckName}>{d.info.name}</Text>
-                                        <View style={styles.deckPrice}>
-                                            <Text style={styles.deckPriceText}>{d.info.price}$</Text>
+                                        <View style={styles.deckHeaderActions}>
+                                            <View style={styles.deckPrice}>
+                                                <Text style={styles.deckPriceText}>{d.info.price}$</Text>
+                                            </View>
+                                            <TouchableOpacity
+                                                style={styles.deleteButton}
+                                                onPress={() => handleDeleteDeck(d.id)}
+                                                activeOpacity={0.7}
+                                            >
+                                                <Text style={styles.deleteButtonText}>✕</Text>
+                                            </TouchableOpacity>
                                         </View>
                                     </View>
                                     <View style={styles.deckInfo}>
@@ -315,7 +396,7 @@ export default function DeckScreen() {
                                             <Text style={styles.deckValue}>{d.info.salt}</Text>
                                         </View>
                                     </View>
-                                </Pressable>
+                                </View>
                             ))}
                         </View>
                     )}
@@ -407,9 +488,12 @@ const styles = StyleSheet.create({
     deckCard: { backgroundColor: colors.surfaceHover, borderRadius: BorderRadius.md, borderWidth: 1, borderColor: colors.accent, padding: Spacing.lg, gap: Spacing.md },
     deckCardPressed: { backgroundColor: colors.surface, opacity: 0.8 },
     deckHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    deckHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     deckName: { color: colors.text, fontSize: Typography.h3.fontSize, fontWeight: '700', flex: 1 },
     deckPrice: { backgroundColor: colors.accent, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: BorderRadius.sm },
     deckPriceText: { color: colors.background, fontSize: Typography.label.fontSize, fontWeight: '700' },
+    deleteButton: { backgroundColor: colors.error || '#ef4444', width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
+    deleteButtonText: { color: '#fff', fontSize: 14, fontWeight: '700' },
     deckInfo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: `${colors.accent}33` },
     deckInfoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     deckLabel: { color: colors.secondaryText, fontSize: Typography.caption.fontSize, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4 },
