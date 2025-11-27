@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import colors from '../../theme/colors';
+import { BorderRadius, Spacing } from '../../theme/design-tokens';
 
 export default function DialogPopUp({
                                         visible,
@@ -57,42 +58,44 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'rgba(0,0,0,0.85)',
     },
     container: {
         width: '80%',
         backgroundColor: colors.surface,
-        borderRadius: 12,
-        padding: 20,
+        borderRadius: BorderRadius.lg,
+        padding: Spacing.lg,
+        borderWidth: 2,
+        borderColor: colors.accent,
     },
     title: {
         fontSize: 18,
         fontWeight: '700',
-        marginBottom: 10,
+        marginBottom: Spacing.md,
         color: colors.text,
         textAlign: 'center',
     },
     body: {
-        marginBottom: 20,
+        marginBottom: Spacing.lg,
     },
     actions: {
         flexDirection: 'row',
         justifyContent: 'flex-end',
-        gap: 10,
+        gap: Spacing.md,
     },
     button: {
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 8,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.sm,
     },
     primary: {
         backgroundColor: colors.accent,
     },
     danger: {
-        backgroundColor: colors.danger ?? '#dc2626',
+        backgroundColor: '#c41e3a',
     },
     buttonText: {
-        color: 'white',
+        color: colors.background,
         fontWeight: '600',
     },
 });
