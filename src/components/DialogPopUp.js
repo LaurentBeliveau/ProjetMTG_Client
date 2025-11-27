@@ -7,6 +7,8 @@ import {
     StyleSheet,
     TouchableWithoutFeedback
 } from "react-native";
+import colors from '../theme/colors';
+import { BorderRadius, Spacing } from '../theme/design-tokens';
 
 /**
  * Dialog Pop Up
@@ -107,41 +109,44 @@ export default function Dialog({ visible, title, onClose, actions = [], children
 const styles = StyleSheet.create({
     backdrop: {
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.45)",
+        backgroundColor: "rgba(0,0,0,0.85)",
         alignItems: "center",
         justifyContent: "center",
-        padding: 16,
+        padding: Spacing.lg,
     },
     card: {
         width: "100%",
         maxWidth: 360,
-        backgroundColor: "#4b4b4b",
-        borderRadius: 12,
-        padding: 16,
+        backgroundColor: colors.surface,
+        borderRadius: BorderRadius.lg,
+        padding: Spacing.lg,
+        borderWidth: 2,
+        borderColor: colors.accent,
     },
     close: { position: "absolute", top: 6, right: 10 },
-    closeText: { fontSize: 22, color: "#e6e6e6" },
+    closeText: { fontSize: 22, color: colors.text },
     title: {
-        color: "#fff",
+        color: colors.text,
         fontSize: 16,
+        fontWeight: '600',
         textAlign: "center",
         marginTop: 6,
         marginBottom: 14,
     },
-    actions: { flexDirection: "row", gap: 8, justifyContent: "center", flexWrap: "wrap" },
+    actions: { flexDirection: "row", gap: Spacing.sm, justifyContent: "center", flexWrap: "wrap" },
     btn: {
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 6,
+        paddingVertical: Spacing.sm,
+        paddingHorizontal: Spacing.md,
+        borderRadius: BorderRadius.sm,
         borderWidth: 1,
-        borderColor: "#cfcfcf",
-        backgroundColor: "#e6e6e6",
+        borderColor: colors.accent,
+        backgroundColor: colors.surfaceHover,
     },
-    btnPrimary: { backgroundColor: "#2d7eff", borderColor: "#2d7eff" },
-    btnDanger: { backgroundColor: "#e03a3a", borderColor: "#e03a3a" },
-    btnGhost: { backgroundColor: "transparent" },
-    btnDisabled: { backgroundColor: "#999", borderColor: "#999", opacity: 0.5 },
-    btnText: { color: "#222", fontWeight: "600" },
-    btnTextPrimary: { color: "#fff" },
-    btnTextDisabled: { color: "#ccc" },
+    btnPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
+    btnDanger: { backgroundColor: "#c41e3a", borderColor: "#c41e3a" },
+    btnGhost: { backgroundColor: "transparent", borderColor: colors.accent + '60' },
+    btnDisabled: { backgroundColor: colors.box, borderColor: colors.box, opacity: 0.5 },
+    btnText: { color: colors.text, fontWeight: "600" },
+    btnTextPrimary: { color: colors.background },
+    btnTextDisabled: { color: colors.secondaryText },
 });

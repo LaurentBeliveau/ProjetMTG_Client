@@ -47,8 +47,9 @@ export default function DeckScreen() {
                 setIsLoading(true);
                 const { data, error } = await deck.getDecks();
                 if (!error && data) {
-                    setAllDecks(data);
-                    setDecks(data);
+                    const decksList = Array.isArray(data) ? data : [];
+                    setAllDecks(decksList);
+                    setDecks(decksList);
                 }
 
                 const { data: colorsData, error: colorsError } = await color.getColors();
@@ -132,8 +133,8 @@ export default function DeckScreen() {
         }
 
         if (data) {
-            setAllDecks(prev => [...prev, data]);
-            setDecks(prev => [...prev, data]);
+            setAllDecks(prev => Array.isArray(prev) ? [...prev, data] : [data]);
+            setDecks(prev => Array.isArray(prev) ? [...prev, data] : [data]);
 
             setNewName('');
             setNewPrice('');
@@ -162,8 +163,9 @@ export default function DeckScreen() {
             } else {
                 const { data: decksData, error: fetchError } = await deck.getDecks();
                 if (!fetchError && decksData) {
-                    setAllDecks(decksData);
-                    setDecks(decksData);
+                    const decksList = Array.isArray(decksData) ? decksData : [];
+                    setAllDecks(decksList);
+                    setDecks(decksList);
                     setSuccessMessage(t('decks.success'));
                     setUsernameValue('');
                 } else {
@@ -201,8 +203,8 @@ export default function DeckScreen() {
                             return;
                         }
 
-                        setAllDecks((prev) => prev.filter((d) => d.id !== deckId));
-                        setDecks((prev) => prev.filter((d) => d.id !== deckId));
+                        setAllDecks((prev) => Array.isArray(prev) ? prev.filter((d) => d.id !== deckId) : []);
+                        setDecks((prev) => Array.isArray(prev) ? prev.filter((d) => d.id !== deckId) : []);
                     },
                 },
             ]
@@ -358,7 +360,7 @@ export default function DeckScreen() {
                         <View style={styles.loaderContainer}>
                             <ActivityIndicator color={colors.accent} size="large" />
                         </View>
-                    ) : decks.length === 0 ? (
+                    ) : !Array.isArray(decks) || decks.length === 0 ? (
                         <Text style={styles.emptyState}>{t('decks.empty')}</Text>
                     ) : (
                         <View style={styles.decksList}>
@@ -444,13 +446,6 @@ export default function DeckScreen() {
                     onChangeText={(text) => {
                         setUsernameValue(text);
                         if (text.trim() !== '') setErrorMessage('');
-                    }}
-                    style={{
-                        backgroundColor: isImporting ? "#f0f0f0" : "#fff",
-                        color: "#000",
-                        borderRadius: 8,
-                        padding: 10,
-                        marginBottom: 10,
                     }}
                 />
 
