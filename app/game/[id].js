@@ -125,20 +125,20 @@ export function GameScreen() {
             const resolvedId = await getGameDbId();
 
             if (!resolvedId) {
-                Alert.alert(
+                /*Alert.alert(
                     t('game.errorTitle'),
                     t('game.errorFindGame')
-                );
+                );*/
                 return;
             }
 
             const {error: finishError} = await game.finishGame(resolvedId, winner.id);
 
             if (finishError) {
-                Alert.alert(
-                    t('game.errorTitle'),
-                    t('game.errorFinish')
-                );
+                // Alert.alert(
+                //     t('game.errorTitle'),
+                //     t('game.errorFinish')
+                // );
                 return;
             }
 
@@ -151,10 +151,10 @@ export function GameScreen() {
             await handleScreenOrientationAfterGame()
             router.push('/');
         } catch {
-            Alert.alert(
-                t('game.errorTitle'),
-                t('game.errorFinish')
-            );
+            // Alert.alert(
+            //     t('game.errorTitle'),
+            //     t('game.errorFinish')
+            // );
         }
     };
 
@@ -172,7 +172,7 @@ export function GameScreen() {
                 await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
             } catch (err) {
                 console.warn('Orientation lock failed:', err.message);
-                Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
+                //Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
             }
         };
 
@@ -195,7 +195,7 @@ export function GameScreen() {
                 }
                 if (error) {
                     console.error('Failed to fetch players:', error);
-                    Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayers'));
+                    //Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayers'));
                     setPlayers([]); return;
                 }
                 if (Array.isArray(data) && data.length > 0 && data[0].game_id) {
@@ -222,7 +222,7 @@ export function GameScreen() {
                 if (!isMounted) {
                     return;
                 } console.error('Unexpected error while loading players:', err);
-                Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayersGeneric'));
+                //Alert.alert(t('game.errorGameTitle'), t('game.errorLoadPlayersGeneric'));
                 setPlayers([]); } finally { if (isMounted) { setIsLoadingPlayers(false);
                 }
             }
@@ -269,10 +269,7 @@ export function GameScreen() {
                     setPlayersList([]);
                     setPlayers([]);
 
-                    Alert.alert(
-                        t('game.errorTitle'),
-                        t('game.errorGameDeleted')
-                    );
+                    //
 
                     router.push('/');
                 }
@@ -294,7 +291,7 @@ export function GameScreen() {
             await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT);
         } catch (err) {
             console.warn('Orientation lock failed:', err.message);
-            Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
+            //Alert.alert(t('game.orientationTitle'), t('game.orientationRequired'));
         }
     }
 
@@ -336,7 +333,7 @@ export function GameScreen() {
                 const { error } = await turn.addTurn(gameDbId, payload);
                 if (error) {
                     console.error("Failed to send turn:", error);
-                    Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
+                    //Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
                 }
             }
 
@@ -355,7 +352,7 @@ export function GameScreen() {
 
         } catch (error) {
             console.error("Failed to send turn:", error);
-            Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
+            //Alert.alert(t('game.errorTitle'), t('game.errorSendTurn'));
         }
 
     };
@@ -377,8 +374,8 @@ export function GameScreen() {
             setPlayers([]);
         } catch (err) {
             console.warn('[LeaveGame] Failed to leave game:', err);
-            Alert.alert(
-                t('game.errorTitle'), t('game.errorLeave'));
+            // Alert.alert(
+            //     t('game.errorTitle'), t('game.errorLeave'));
         } finally {
             await handleScreenOrientationAfterGame()
             router.push('/');
